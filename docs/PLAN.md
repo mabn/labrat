@@ -470,7 +470,7 @@ that the conformance suite catches.
 - The same URL paths as GitLab, so `web_url` in an API response opens the right page.
 - EE features show in CE mode (`--noee`) too, disabled, with a note.
 
-**CI pipelines and jobs** (roadmap phases 7 to 10; phase 7 is CE, the rest come later)
+**CI pipelines and jobs** (roadmap phases 7 to 10; phases 7 and 8 are done, 9 and 10 come later)
 
 labrat runs no CI and reads no CI configuration. A test describes a pipeline run through the
 labrat test endpoints, and GitLab's APIs report it exactly as GitLab reports a real one. The
@@ -531,7 +531,12 @@ below applies to its pipelines too.
   delete, retry, cancel, erase), the MR's Pipelines tab and its widget. The MR page has a
   "Randomize pipeline" button that sets a random pipeline for the MR's head; any other state
   is set through the test endpoints.
-- **Phase 8:** the same for EE: EE's extra fields, statuses, GraphQL schema and webhooks.
+- **Phase 8:** the same for EE. Recorded against EE, every phase 7 scenario answers as on CE:
+  REST, webhooks, statuses and the GraphQL fields both editions have. EE adds GraphQL fields
+  only: `Pipeline`'s security and code quality reports, `computeMinutes`, `dastProfile` and
+  `troubleshootJobWithAi`, and `CiRunner`'s cost factors, `tokenRotationDeadline` and
+  `upgradeStatus`. labrat answers them as EE does for a pipeline with no reports (no findings,
+  no scans enabled, `0.0` minutes). Reports themselves stay out of scope.
 - **Phase 9** (CE): pipeline definitions. A project gets definitions of pipelines (stages and
   jobs, each with a run time, a log, artifacts and an outcome, failing at a given time with a
   given reason) and the events that create them, as GitLab's `rules` and `workflow` would:
@@ -754,8 +759,8 @@ Items marked **done** are implemented and covered by conformance scenarios.
 
 The UI grows with each phase rather than being a phase of its own.
 
-**Status (2026-11-27):** phases 0 to 7 are delivered. Phase 5 continues as demand appears;
-phases 8 to 10 come later. A stage's "Run all manual" action is reported in its detailed
+**Status (2026-11-28):** phases 0 to 8 are delivered. Phase 5 continues as demand appears;
+phases 9 and 10 come later. A stage's "Run all manual" action is reported in its detailed
 status, but the action itself is a web route GitLab has no API for, so labrat doesn't serve
 it.
 

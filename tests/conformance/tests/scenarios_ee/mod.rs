@@ -17,3 +17,4 @@ mod auto_merge_approval;
 mod merge_train_gaps;
 mod merge_train_gaps_2;
 mod random_walk_trains;
+mod ci_graphql_ee;

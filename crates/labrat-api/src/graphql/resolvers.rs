@@ -2095,6 +2095,23 @@ impl Object for PipelineObj {
                 Out::obj(super::ci::StatusObj::new(super::ci::pipeline_status(cx.c, p, pl, read)?, pl.id.to_string()))
             }
             "jobArtifacts" => super::ci::pipeline_artifacts(cx, p, &builds)?,
+            // EE's fields. labrat's pipelines carry no reports and use no compute quota: EE
+            // answers these for such a pipeline, as created, running or finished.
+            "computeMinutes" => Out::val(0.0),
+            "troubleshootJobWithAi" => Out::val(false),
+            "codeQualityReportSummary" | "codeQualityReports" | "dastProfile" | "securityReportFinding" => Out::Null,
+            "enabledSecurityScans" | "enabledPartialSecurityScans" => Out::obj(JsonObj::new(
+                "EnabledSecurityScans",
+                json!({"apiFuzzing": false, "clusterImageScanning": false, "containerScanning": false, "coverageFuzzing": false, "dast": false,
+                    "dependencyScanning": false, "ready": true, "sarif": false, "sast": false, "secretDetection": false}),
+            )),
+            "securityReportSummary" => Out::obj(JsonObj::new(
+                "SecurityReportSummary",
+                json!({"apiFuzzing": null, "clusterImageScanning": null, "containerScanning": null, "containerScanningForRegistry": null,
+                    "coverageFuzzing": null, "dast": null, "dependencyScanning": null, "generic": null, "sarif": null, "sast": null,
+                    "secretDetection": null}),
+            )),
+            "securityReportFindings" => Out::obj(Conn::new("PipelineSecurityReportFindingConnection", vec![], _args)?),
             _ => return Err(not_implemented("Pipeline", field)),
         })
     }

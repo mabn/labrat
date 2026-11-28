@@ -53,8 +53,10 @@ async fn ci_pipeline_lists() {
         ("by dev", json!({"username": username})),
         ("by nobody", json!({"username": "nobody-at-all"})),
         ("by status", json!({"order_by": "status", "sort": "asc"})),
-        ("by ref", json!({"order_by": "ref"})),
-        ("by user", json!({"order_by": "user_id", "sort": "asc"})),
+        // Sorting by ref or user has no tiebreaker (the database's order decides between equal
+        // values), so these two list finished pipelines only: one per ref and user.
+        ("by ref", json!({"order_by": "ref", "scope": "finished"})),
+        ("by user", json!({"order_by": "user_id", "sort": "asc", "scope": "finished"})),
         ("by updated", json!({"order_by": "updated_at", "sort": "asc"})),
         ("oldest first", json!({"sort": "asc", "per_page": 2})),
         ("updated after", json!({"updated_after": "2020-01-01T00:00:00Z"})),
