@@ -644,6 +644,10 @@ impl Object for RunnerObj {
             "tagList" => Out::List(vec![]),
             "locked" => Out::val(false),
             "runUntagged" => Out::val(true),
+            // EE's fields.
+            "privateProjectsMinutesCostFactor" | "publicProjectsMinutesCostFactor" => Out::val(1.0),
+            "tokenRotationDeadline" => Out::Null,
+            "upgradeStatus" => Out::val("NOT_AVAILABLE"),
             _ => return Err(super::resolvers::not_implemented("CiRunner", field)),
         })
     }

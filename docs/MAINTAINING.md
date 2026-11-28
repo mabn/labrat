@@ -19,8 +19,8 @@ says otherwise.
   behaves. When GitLab's documentation and the instance disagree, the instance wins; record such
   cases in [discrepancies.md](discrepancies.md).
 - **Scenarios** (`tests/conformance/tests/scenarios/*.rs`): sequences of API calls, GraphQL queries,
-  git pushes and webhook deliveries. Scenarios in `scenarios_ce/` are recorded against CE only
-  (the CI pipeline scenarios, until they are recorded against EE).
+  git pushes and webhook deliveries. They are recorded against both CE and EE; EE-only ones are
+  in `scenarios_ee/`.
 - **Fixtures** (`tests/conformance/fixtures/<scenario>.json`): one recording per scenario, made by
   running the scenario against the reference instance. The harness normalizes ids, times, tokens,
   SHAs, the base URL and the per-run name suffix into placeholders such as `<project:1>`, `<TIME>`
@@ -206,13 +206,20 @@ Recording settings, all read from the environment:
 | `GITLAB_SSH_PORT` | The port in its `ssh_url_to_repo` (default 2424) |
 | `GITLAB_EXTRA_HEADERS` | `Name: value; Name: value`: headers an access proxy in front of the instance needs |
 | `HOOK_PUBLIC_URL`, `HOOK_LISTEN_PORT` | A tunnel URL that forwards to this local port, for webhook deliveries |
-| `GITLAB_RUNNER_TOKEN` | The token of the fake runner (merge train scenarios) |
+| `GITLAB_RUNNER_TOKEN` | The token of the fake runner (CI and merge train scenarios) |
 
 **The fake runner (merge trains).** The merge train scenarios need CI on the instance:
 
-- **Register the runner:** an instance runner, registered once with
-  `POST /user/runners {"runner_type": "instance_type", "run_untagged": true}`. Keep its token
-  outside the repository.
+- **Register the runner:** an instance runner, registered once as `claude` with
+  `POST /user/runners {"runner_type": "instance_type", "run_untagged": true, "description":
+  "labrat-fake-runner"}`. Keep its token outside the repository.
+  - Jobs show the runner's `created_by`, and labrat reports `claude`; a runner registered by
+    another user records a different one.
+  - Don't record with a runner registered less than an hour ago. GitLab stores what a runner
+    announces (`cancel_gracefully` among it) on its first contact, then only every 40 to 55
+    minutes. A first contact without the harness's `runner_info` (`POST /runners/verify`, for
+    one) leaves the features unset that long, and a running job cancels straight to `canceled`
+    instead of `canceling`. Afterwards, let the harness make the first job request.
 - **During recording:**
   - the harness commits a one-job `.gitlab-ci.yml` (`ci_enable`);
   - it plays the runner through the runner API: `POST /jobs/request` picks jobs and
@@ -223,8 +230,8 @@ Recording settings, all read from the environment:
 - **When replaying:** labrat's fake CI stands in for both (`/-/labrat/projects/:id/ci`,
   `/-/labrat/ci/pick`, `/-/labrat/ci/finish`).
 
-**CI pipelines and jobs.** The pipeline scenarios (`scenarios_ce/ci_*.rs`) use the same runner
-token, with no `.gitlab-ci.yml` that runs anything:
+**CI pipelines and jobs.** The pipeline scenarios (`scenarios/ci_*.rs`, recorded against CE and
+EE) use the same runner token, with no `.gitlab-ci.yml` that runs anything:
 
 - `ci_pipeline` commits a `.gitlab-ci.yml` built from the scenario's jobs (stages, `when`,
   `allow_failure`, a `coverage` pattern, `manual_confirmation`; every script is an `echo`)
@@ -352,7 +359,9 @@ Rules:
 Some differences come from timing on GitLab's side, not from labrat. They show up as a value that
 changes between two recordings of the same scenario with no code change: typically `updated_at`
 appearing or missing in a webhook's `changes`, `subscribed`, or a merge status read while a job was
-still running.
+still running. Another one: a job's log becomes a `trace` artifact through a worker scheduled
+two minutes after the job finishes, and Sidekiq runs it a few seconds after that. labrat archives
+at exactly two minutes, so a job list read in between shows a `trace` in labrat but not in GitLab.
 
 To tell timing noise from a real difference:
 
@@ -421,6 +430,9 @@ The harness API (`tests/conformance/src/lib.rs`):
 Tips:
 - Use the user `claude` (`s.admin()`) for setup, and create other users with `POST /users` plus a
   token when a scenario needs a non-admin.
+- Don't record what GitLab leaves to the database, such as the order of equal values when a
+  list is sorted by a column without a tiebreaker (pipelines by `ref` or `user_id`). CE and EE
+  can answer it differently, and so can two runs. Filter the list so the values differ.
 - Write scenarios that check one behaviour each. For interactions, the `random_walk*` scenarios run
   a fixed-seed sequence of operations; copy one and change the seed or the operations.
 
