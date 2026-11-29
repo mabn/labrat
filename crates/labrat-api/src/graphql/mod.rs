@@ -129,6 +129,14 @@ fn handle_sync(req: Req) -> axum::response::Response {
     if req.maybe_user().is_err() {
         return json_utf8(401, br#"{"errors":[{"message":"Invalid token"}]}"#.to_vec());
     }
+    // `SessionlessAuthentication#sessionless_sign_in`: a token on GraphQL signs its (human)
+    // owner in for the request, which Devise tracks.
+    if (req.token.is_some() || req.oauth.is_some())
+        && let Some(u) = &req.user
+        && u.user_type == 0
+    {
+        let _ = req.app.db.tx(|c| labrat_core::services::users::track_sign_in(c, u));
+    }
     // `limit_query_size`: 10,000 characters (12,000 for a few work-item operations); a
     // multiplex counts all its queries together.
     let chars = |b: &Value| b["query"].as_str().map(|q| q.chars().count()).unwrap_or(0);

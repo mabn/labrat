@@ -22,6 +22,8 @@ pub mod members;
 pub mod mentions;
 pub mod merge_requests;
 pub mod notes;
+pub mod oauth;
+pub mod oidc;
 pub mod paths;
 pub mod policies;
 pub mod positions;

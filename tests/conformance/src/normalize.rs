@@ -20,11 +20,11 @@ static SSH: LazyLock<Regex> =
 static RUNNERS: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"GR1348941[A-Za-z0-9_\-]{20}").unwrap());
 static API_ID: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"/(projects|groups|users|namespaces|members|all|access_tokens|personal_access_tokens|award_emoji|draft_notes|suggestions|notes|versions|hooks|todos|discussions|milestones|pipelines|uploads|statuses|resource_label_events|resource_state_events|resource_milestone_events|resource_state_events|resource_label_events|resource_milestone_events|approval_rules|blocks|jobs)/(\d+)").unwrap()
+    Regex::new(r"/(projects|groups|users|namespaces|members|all|access_tokens|personal_access_tokens|award_emoji|draft_notes|suggestions|notes|versions|hooks|todos|discussions|milestones|pipelines|uploads|statuses|resource_label_events|resource_state_events|resource_milestone_events|resource_state_events|resource_label_events|resource_milestone_events|approval_rules|blocks|jobs|applications|authorized_applications|impersonation_tokens)/(\d+)").unwrap()
 });
 /// Query params holding user, project or pipeline ids, possibly inside `not[...]`.
 static QUERY_REF_ID: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"([?&]|%5B)(source_project_id|project_id|assignee_id|reviewer_id|author_id|merge_user_id|pipeline_id|job_id)((?:%5D)?)=(\d+)").unwrap()
+    Regex::new(r"([?&]|%5B)(source_project_id|project_id|assignee_id|reviewer_id|author_id|merge_user_id|pipeline_id|job_id|user_id)((?:%5D)?)=(\d+)").unwrap()
 });
 /// Upload secrets (`/uploads/<32 hex>/`) and project ids in upload paths.
 static UPLOAD_SECRET: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"/uploads/([0-9a-f]{32})/").unwrap());
@@ -52,6 +52,19 @@ static HTML_DATA_ID: LazyLock<Regex> =
 static NOTE_ANCHOR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"#note_(\d+)").unwrap());
 static UUID: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b").unwrap());
+/// OAuth application secrets.
+static OAUTH_SECRET: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"gloas-[0-9a-f]{64}").unwrap());
+/// OAuth values passed in URLs: codes, client ids, tokens, device user codes.
+static OAUTH_QUERY: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"[?&#](?:code|client_id|device_code|access_token|refresh_token|token|user_code|client_secret)=([A-Za-z0-9_\-.~]{6,})").unwrap()
+});
+/// Fields holding OAuth secrets and key material, compared as `<OAUTH:n>`.
+const OAUTH_KEYS: &[&str] = &[
+    "access_token", "refresh_token", "application_id", "secret", "uid", "client_id", "client_secret",
+    "device_code", "user_code", "kid", "n", "sub_legacy", "registration_access_token", "jti",
+];
+/// Unix times in OAuth responses and JWT claims.
+const EPOCH_KEYS: &[&str] = &["created_at", "iat", "exp", "auth_time", "nbf", "client_id_issued_at", "updated_at"];
 static HTTP_DATE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT").unwrap());
 
@@ -67,6 +80,8 @@ pub struct Normalizer {
     /// Short SHAs in "added N commits" lists whose full SHA never appeared.
     short_only: HashMap<String, usize>,
     secrets: HashMap<String, usize>,
+    /// OAuth secrets (application ids and secrets, codes, tokens) in the order they appeared.
+    oauth: Vec<String>,
 }
 
 /// Maps a field name to the kind of id it holds.
@@ -82,6 +97,7 @@ fn id_kind(field: &str, parent_kind: &str) -> Option<String> {
         "projectId" | "sourceProjectId" | "targetProjectId" => "project",
         "noteableId" => "mr",
         "pipeline_id" | "head_pipeline_id" => "pipeline",
+        "resource_owner_id" => "user",
         "namespace_id" | "parent_id" | "group_id" => "namespace",
         f if f.ends_with("_id") => return Some(format!("other:{f}")),
         _ => return None,
@@ -135,7 +151,54 @@ impl Normalizer {
             shas: HashMap::new(),
             short_only: HashMap::new(),
             secrets: HashMap::new(),
+            oauth: vec![],
         }
+    }
+
+    /// Compares `value` as `<OAUTH:n>` from now on (n counts distinct secrets).
+    pub fn register_secret(&mut self, value: &str) {
+        if value.len() >= 6 && !self.oauth.iter().any(|v| v == value) {
+            self.oauth.push(value.to_string());
+        }
+    }
+
+    fn oauth_secrets(&mut self, out: &str) -> String {
+        let found: Vec<String> = OAUTH_SECRET.find_iter(out).map(|m| m.as_str().to_string()).collect();
+        for f in found {
+            self.register_secret(&f);
+        }
+        let found: Vec<String> = OAUTH_QUERY.captures_iter(out).map(|c| c[1].to_string()).collect();
+        for f in found {
+            self.register_secret(&f);
+        }
+        let mut out = out.to_string();
+        // Longest first, so a secret containing another is replaced whole.
+        let mut order: Vec<usize> = (0..self.oauth.len()).collect();
+        order.sort_by_key(|&i| std::cmp::Reverse(self.oauth[i].len()));
+        for i in order {
+            if out.contains(self.oauth[i].as_str()) {
+                out = out.replace(self.oauth[i].as_str(), &format!("<OAUTH:{}>", i + 1));
+            }
+        }
+        out
+    }
+
+    /// A JWT as its decoded header and claims (the signature is left out).
+    fn jwt(&mut self, token: &str) -> Option<Value> {
+        use base64::Engine;
+        let mut parts = token.split('.');
+        let (h, c) = (parts.next()?, parts.next()?);
+        parts.next()?;
+        let dec = |p: &str| -> Option<Value> {
+            let raw = base64::engine::general_purpose::URL_SAFE_NO_PAD.decode(p.trim_end_matches('=')).ok()?;
+            serde_json::from_slice(&raw).ok()
+        };
+        let mut v = json!({"header": dec(h)?, "claims": dec(c)?});
+        if let Some(sub) = v["claims"]["sub"].as_str().and_then(|x| x.parse::<i64>().ok()) {
+            v["claims"]["sub"] = Value::String(self.id("user", sub));
+        }
+        self.value_kind(&mut v, "jwt");
+        Some(v)
     }
 
     fn id(&mut self, kind: &str, value: i64) -> String {
@@ -163,6 +226,7 @@ impl Normalizer {
         for (from, to) in &self.aliases {
             out = out.replace(from, to);
         }
+        let out = self.oauth_secrets(&out);
         let mut out = out.replace(&self.base, "<BASE>");
         out = UUID.replace_all(&out, "<UUID>").into_owned();
         out = HTTP_DATE.replace_all(&out, "<HTTP_DATE>").into_owned();
@@ -313,7 +377,7 @@ impl Normalizer {
             let id_kind = match kind.as_str() {
                 "members" | "all" => "user",
                 "award_emoji" => "award",
-                "access_tokens" | "personal_access_tokens" => "token",
+                "access_tokens" | "personal_access_tokens" | "impersonation_tokens" => "token",
                 "draft_notes" => "draft",
                 "suggestions" => "suggestion",
                 "notes" | "discussions" => "note",
@@ -327,6 +391,7 @@ impl Normalizer {
                 "uploads" => "upload",
                 "approval_rules" => "rule",
                 "blocks" => "block",
+                "applications" | "authorized_applications" => "application",
                 k => k,
             };
             let ph = self.id(id_kind, id);
@@ -455,9 +520,42 @@ impl Normalizer {
                 if m.get("file_type").or(m.get("fileType")).and_then(Value::as_str).is_some_and(|t| t.eq_ignore_ascii_case("metadata")) && m.contains_key("size") {
                     m.insert("size".to_string(), json!("<SIZE>"));
                 }
+                // OAuth: secrets are registered before anything else in the object uses them.
+                for k in OAUTH_KEYS {
+                    if let Some(v) = m.get(*k).and_then(Value::as_str) {
+                        let v = v.to_string();
+                        self.register_secret(&v);
+                    }
+                }
                 let keys: Vec<String> = m.keys().cloned().collect();
                 for k in keys {
                     let entry = m.get_mut(&k).unwrap();
+                    if k == "id_token"
+                        && let Some(t) = entry.as_str().map(str::to_string)
+                        && let Some(v) = self.jwt(&t)
+                    {
+                        *entry = v;
+                        continue;
+                    }
+                    // OpenID `groups` claims: GitLab's query has no order, so neither does the
+                    // comparison.
+                    if (k == "groups" || k == "groups_direct" || k.starts_with("https://gitlab.org/claims/groups/"))
+                        && let Value::Array(a) = entry
+                        && a.iter().all(Value::is_string)
+                    {
+                        a.sort_by(|x, y| x.as_str().cmp(&y.as_str()));
+                    }
+                    // OpenID subjects: the user's id as a string.
+                    if k == "sub"
+                        && let Some(n) = entry.as_str().and_then(|x| x.parse::<i64>().ok())
+                    {
+                        *entry = Value::String(self.id("user", n));
+                        continue;
+                    }
+                    if EPOCH_KEYS.contains(&k.as_str()) && entry.as_i64().is_some_and(|n| n > 1_000_000_000) {
+                        *entry = Value::String("<EPOCH>".into());
+                        continue;
+                    }
                     // On-disk repository sizes depend on how Git packed the objects.
                     if k == "root_repository_size" && entry.is_number() {
                         *entry = json!("<BYTES>");
@@ -601,6 +699,13 @@ pub fn diff(expected: &Value, actual: &Value, path: &str) -> Option<String> {
             None
         }
         (a, b) if a == b => None,
+        // OAuth lifetimes count down in seconds while a recording runs.
+        (Value::Number(a), Value::Number(b))
+            if (path.ends_with(".expires_in") || path.ends_with(".expires_in_seconds"))
+                && a.as_i64().zip(b.as_i64()).is_some_and(|(x, y)| (x - y).abs() <= 2) =>
+        {
+            None
+        }
         // Durations (pipelines, jobs, merge train cars) are differences of timestamps, which are
         // compared as `<TIME>`: they follow the reference's background job timing, so they
         // only need to be close.

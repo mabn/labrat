@@ -1,0 +1,2281 @@
+{
+  "scenario": "auth_random_walk_5",
+  "base": "http://localhost:8929",
+  "ssh_port": 2224,
+  "run": "r2e844b",
+  "steps": [
+    {
+      "label": "ana",
+      "request": "POST /users",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<user:1>",
+        "username": "ana-<RUN>",
+        "public_email": null,
+        "name": "ana",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/ana-<RUN>",
+        "created_at": "<TIME>",
+        "bio": "",
+        "location": "",
+        "linkedin": "",
+        "twitter": "",
+        "discord": "",
+        "website_url": "",
+        "github": "",
+        "job_title": "",
+        "pronouns": null,
+        "organization": "",
+        "bot": false,
+        "work_information": null,
+        "followers": 0,
+        "following": 0,
+        "is_followed": false,
+        "local_time": null,
+        "last_sign_in_at": null,
+        "confirmed_at": "<TIME>",
+        "last_activity_on": null,
+        "email": "ana-<RUN>@example.com",
+        "theme_id": "<other:theme_id:1>",
+        "color_scheme_id": "<other:color_scheme_id:1>",
+        "projects_limit": 100000,
+        "current_sign_in_at": null,
+        "identities": [],
+        "can_create_group": true,
+        "can_create_project": true,
+        "two_factor_enabled": false,
+        "external": false,
+        "private_profile": false,
+        "commit_email": "ana-<RUN>@example.com",
+        "preferred_language": "en",
+        "shared_runners_minutes_limit": null,
+        "extra_shared_runners_minutes_limit": null,
+        "scim_identities": [],
+        "is_admin": false,
+        "note": null,
+        "namespace_id": "<namespace:1>",
+        "created_by": {
+          "id": "<user:2>",
+          "username": "claude",
+          "public_email": null,
+          "name": "Claude",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+          "web_url": "<BASE>/claude"
+        },
+        "using_license_seat": false,
+        "is_auditor": false,
+        "provisioned_by_group_id": null,
+        "enterprise_group_id": null,
+        "enterprise_group_associated_at": null
+      }
+    },
+    {
+      "label": "ana token",
+      "request": "POST /users/<user:1>/personal_access_tokens",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<token:1>",
+        "name": "t",
+        "revoked": false,
+        "created_at": "<TIME>",
+        "description": null,
+        "scopes": [
+          "api"
+        ],
+        "user_id": "<user:1>",
+        "last_used_at": null,
+        "active": true,
+        "granular": false,
+        "expires_at": "2027-11-29",
+        "token": "<TOKEN>"
+      }
+    },
+    {
+      "label": "ben",
+      "request": "POST /users",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<user:3>",
+        "username": "ben-<RUN>",
+        "public_email": null,
+        "name": "ben",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/ben-<RUN>",
+        "created_at": "<TIME>",
+        "bio": "",
+        "location": "",
+        "linkedin": "",
+        "twitter": "",
+        "discord": "",
+        "website_url": "",
+        "github": "",
+        "job_title": "",
+        "pronouns": null,
+        "organization": "",
+        "bot": false,
+        "work_information": null,
+        "followers": 0,
+        "following": 0,
+        "is_followed": false,
+        "local_time": null,
+        "last_sign_in_at": null,
+        "confirmed_at": "<TIME>",
+        "last_activity_on": null,
+        "email": "ben-<RUN>@example.com",
+        "theme_id": "<other:theme_id:1>",
+        "color_scheme_id": "<other:color_scheme_id:1>",
+        "projects_limit": 100000,
+        "current_sign_in_at": null,
+        "identities": [],
+        "can_create_group": true,
+        "can_create_project": true,
+        "two_factor_enabled": false,
+        "external": false,
+        "private_profile": false,
+        "commit_email": "ben-<RUN>@example.com",
+        "preferred_language": "en",
+        "shared_runners_minutes_limit": null,
+        "extra_shared_runners_minutes_limit": null,
+        "scim_identities": [],
+        "is_admin": false,
+        "note": null,
+        "namespace_id": "<namespace:2>",
+        "created_by": {
+          "id": "<user:2>",
+          "username": "claude",
+          "public_email": null,
+          "name": "Claude",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+          "web_url": "<BASE>/claude"
+        },
+        "using_license_seat": false,
+        "is_auditor": false,
+        "provisioned_by_group_id": null,
+        "enterprise_group_id": null,
+        "enterprise_group_associated_at": null
+      }
+    },
+    {
+      "label": "ben token",
+      "request": "POST /users/<user:3>/personal_access_tokens",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<token:2>",
+        "name": "t",
+        "revoked": false,
+        "created_at": "<TIME>",
+        "description": null,
+        "scopes": [
+          "api"
+        ],
+        "user_id": "<user:3>",
+        "last_used_at": null,
+        "active": true,
+        "granular": false,
+        "expires_at": "2027-11-29",
+        "token": "<TOKEN>"
+      }
+    },
+    {
+      "label": "group",
+      "request": "POST /groups",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<namespace:3>",
+        "web_url": "<BASE>/groups/aw-<RUN>",
+        "name": "aw-<RUN>",
+        "path": "aw-<RUN>",
+        "description": null,
+        "visibility": "private",
+        "share_with_group_lock": false,
+        "require_two_factor_authentication": false,
+        "two_factor_grace_period": 48,
+        "project_creation_level": "developer",
+        "auto_devops_enabled": null,
+        "subgroup_creation_level": "maintainer",
+        "emails_disabled": false,
+        "emails_enabled": true,
+        "show_diff_preview_in_email": true,
+        "mentions_disabled": null,
+        "lfs_enabled": true,
+        "archived": false,
+        "math_rendering_limits_enabled": true,
+        "lock_math_rendering_limits_enabled": false,
+        "default_branch": null,
+        "default_branch_protection": 2,
+        "default_branch_protection_defaults": {
+          "allowed_to_push": [
+            {
+              "access_level": 40
+            }
+          ],
+          "allow_force_push": false,
+          "allowed_to_merge": [
+            {
+              "access_level": 40
+            }
+          ],
+          "developer_can_initial_push": false
+        },
+        "avatar_url": null,
+        "request_access_enabled": true,
+        "full_name": "aw-<RUN>",
+        "full_path": "aw-<RUN>",
+        "created_at": "<TIME>",
+        "parent_id": null,
+        "organization_id": "<other:organization_id:1>",
+        "shared_runners_setting": "enabled",
+        "max_artifacts_size": null,
+        "marked_for_deletion_on": null,
+        "ldap_cn": null,
+        "ldap_access": null,
+        "wiki_access_level": "enabled",
+        "repository_storage": null,
+        "duo_core_features_enabled": null,
+        "duo_features_enabled": true,
+        "lock_duo_features_enabled": false,
+        "duo_namespace_access_rules": [],
+        "shared_with_groups": [],
+        "prevent_sharing_groups_outside_hierarchy": false,
+        "shared_runners_minutes_limit": null,
+        "extra_shared_runners_minutes_limit": null,
+        "prevent_forking_outside_group": false,
+        "service_access_tokens_expiration_enforced": true,
+        "experiment_features_enabled": false,
+        "membership_lock": false,
+        "ip_restriction_ranges": null,
+        "allowed_email_domains_list": null,
+        "only_allow_merge_if_pipeline_succeeds": false,
+        "allow_merge_on_skipped_pipeline": false,
+        "only_allow_merge_if_all_discussions_are_resolved": false,
+        "unique_project_download_limit": 0,
+        "unique_project_download_limit_interval_in_seconds": 0,
+        "unique_project_download_limit_allowlist": [],
+        "unique_project_download_limit_alertlist": [
+          "<user:2>"
+        ],
+        "auto_ban_user_on_excessive_projects_download": false
+      }
+    },
+    {
+      "label": "project",
+      "request": "POST /projects",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<project:1>",
+        "description": null,
+        "name": "app",
+        "name_with_namespace": "aw-<RUN> / app",
+        "path": "app",
+        "path_with_namespace": "aw-<RUN>/app",
+        "created_at": "<TIME>",
+        "default_branch": "main",
+        "tag_list": [],
+        "topics": [],
+        "ssh_url_to_repo": "<SSH>/aw-<RUN>/app.git",
+        "http_url_to_repo": "<BASE>/aw-<RUN>/app.git",
+        "web_url": "<BASE>/aw-<RUN>/app",
+        "readme_url": "<BASE>/aw-<RUN>/app/-/blob/main/README.md",
+        "forks_count": 0,
+        "avatar_url": null,
+        "star_count": 0,
+        "last_activity_at": "<TIME>",
+        "visibility": "private",
+        "namespace": {
+          "id": "<namespace:3>",
+          "name": "aw-<RUN>",
+          "path": "aw-<RUN>",
+          "kind": "group",
+          "full_path": "aw-<RUN>",
+          "parent_id": null,
+          "avatar_url": null,
+          "web_url": "<BASE>/groups/aw-<RUN>"
+        },
+        "repository_storage": "default",
+        "_links": {
+          "self": "<BASE>/api/v4/projects/<project:1>",
+          "issues": "<BASE>/api/v4/projects/<project:1>/issues",
+          "merge_requests": "<BASE>/api/v4/projects/<project:1>/merge_requests",
+          "repo_branches": "<BASE>/api/v4/projects/<project:1>/repository/branches",
+          "labels": "<BASE>/api/v4/projects/<project:1>/labels",
+          "events": "<BASE>/api/v4/projects/<project:1>/events",
+          "members": "<BASE>/api/v4/projects/<project:1>/members",
+          "cluster_agents": "<BASE>/api/v4/projects/<project:1>/cluster_agents"
+        },
+        "marked_for_deletion_at": null,
+        "marked_for_deletion_on": null,
+        "packages_enabled": true,
+        "empty_repo": false,
+        "archived": false,
+        "resolve_outdated_diff_discussions": false,
+        "container_expiration_policy": {
+          "cadence": "1d",
+          "enabled": false,
+          "keep_n": 10,
+          "older_than": "90d",
+          "name_regex": ".*",
+          "name_regex_keep": null,
+          "next_run_at": "<TIME>"
+        },
+        "repository_object_format": "sha1",
+        "issues_enabled": true,
+        "merge_requests_enabled": true,
+        "wiki_enabled": true,
+        "jobs_enabled": true,
+        "snippets_enabled": true,
+        "container_registry_enabled": true,
+        "service_desk_enabled": false,
+        "service_desk_address": null,
+        "can_create_merge_request_in": true,
+        "issues_access_level": "enabled",
+        "repository_access_level": "enabled",
+        "merge_requests_access_level": "enabled",
+        "forking_access_level": "enabled",
+        "wiki_access_level": "enabled",
+        "builds_access_level": "enabled",
+        "snippets_access_level": "enabled",
+        "pages_access_level": "private",
+        "analytics_access_level": "enabled",
+        "container_registry_access_level": "enabled",
+        "security_and_compliance_access_level": "private",
+        "releases_access_level": "enabled",
+        "environments_access_level": "enabled",
+        "feature_flags_access_level": "enabled",
+        "infrastructure_access_level": "enabled",
+        "monitor_access_level": "enabled",
+        "model_experiments_access_level": "enabled",
+        "model_registry_access_level": "enabled",
+        "package_registry_access_level": "enabled",
+        "emails_disabled": false,
+        "emails_enabled": true,
+        "show_diff_preview_in_email": true,
+        "shared_runners_enabled": true,
+        "lfs_enabled": true,
+        "creator_id": "<user:2>",
+        "import_url": null,
+        "import_type": null,
+        "import_status": "none",
+        "import_error": null,
+        "open_issues_count": 0,
+        "description_html": "",
+        "updated_at": "<TIME>",
+        "ci_default_git_depth": 20,
+        "ci_delete_pipelines_in_seconds": null,
+        "ci_forward_deployment_enabled": true,
+        "ci_forward_deployment_rollback_allowed": true,
+        "ci_job_token_scope_enabled": false,
+        "ci_separated_caches": true,
+        "ci_allow_fork_pipelines_to_run_in_parent_project": true,
+        "ci_id_token_sub_claim_components": [
+          "project_path",
+          "ref_type",
+          "ref"
+        ],
+        "build_git_strategy": "fetch",
+        "keep_latest_artifact": true,
+        "restrict_user_defined_variables": false,
+        "ci_pipeline_variables_minimum_override_role": "developer",
+        "runner_token_expiration_interval": null,
+        "group_runners_enabled": true,
+        "resource_group_default_process_mode": "unordered",
+        "auto_cancel_pending_pipelines": "enabled",
+        "build_timeout": 3600,
+        "auto_devops_enabled": true,
+        "auto_devops_deploy_strategy": "continuous",
+        "ci_push_repository_for_job_token_allowed": false,
+        "protect_merge_request_pipelines": true,
+        "ci_display_pipeline_variables": false,
+        "runners_token": "<RUNNERS_TOKEN>",
+        "ci_config_path": null,
+        "public_jobs": true,
+        "shared_with_groups": [],
+        "only_allow_merge_if_pipeline_succeeds": false,
+        "allow_merge_on_skipped_pipeline": null,
+        "request_access_enabled": true,
+        "only_allow_merge_if_all_discussions_are_resolved": false,
+        "remove_source_branch_after_merge": true,
+        "printing_merge_request_link_enabled": true,
+        "merge_method": "merge",
+        "squash_option": "default_off",
+        "enforce_auth_checks_on_uploads": true,
+        "suggestion_commit_message": null,
+        "merge_commit_template": null,
+        "squash_commit_template": null,
+        "issue_branch_template": null,
+        "warn_about_potentially_unwanted_characters": true,
+        "autoclose_referenced_issues": true,
+        "max_artifacts_size": null,
+        "approvals_before_merge": 0,
+        "mirror": false,
+        "external_authorization_classification_label": null,
+        "requirements_enabled": true,
+        "requirements_access_level": "enabled",
+        "security_and_compliance_enabled": true,
+        "secret_push_protection_enabled": false,
+        "pre_receive_secret_detection_enabled": false,
+        "compliance_frameworks": [],
+        "issues_template": null,
+        "merge_requests_template": null,
+        "ci_restrict_pipeline_cancellation_role": "developer",
+        "merge_pipelines_enabled": false,
+        "merge_trains_enabled": false,
+        "merge_trains_skip_train_allowed": false,
+        "only_allow_merge_if_all_status_checks_passed": false,
+        "allow_pipeline_trigger_approve_deployment": false,
+        "prevent_merge_without_jira_issue": false,
+        "duo_remote_flows_enabled": true,
+        "duo_foundational_flows_enabled": true,
+        "duo_sast_fp_detection_enabled": false,
+        "duo_secret_detection_fp_enabled": false,
+        "duo_sast_vr_workflow_enabled": false,
+        "spp_repository_pipeline_access": true,
+        "security_policy_pipeline_must_succeed": false,
+        "merge_request_title_regex": null,
+        "merge_request_title_regex_description": null
+      }
+    },
+    {
+      "label": "ana developer",
+      "request": "POST /projects/<project:1>/members",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<user:1>",
+        "username": "ana-<RUN>",
+        "public_email": null,
+        "name": "ana",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/ana-<RUN>",
+        "access_level": 30,
+        "created_at": "<TIME>",
+        "created_by": {
+          "id": "<user:2>",
+          "username": "claude",
+          "public_email": null,
+          "name": "Claude",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+          "web_url": "<BASE>/claude"
+        },
+        "expires_at": null,
+        "email": "ana-<RUN>@example.com",
+        "membership_state": "active"
+      }
+    },
+    {
+      "label": "00 op13",
+      "request": "GET /personal_access_tokens",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "0",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "20",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/personal_access_tokens?page=1&per_page=20&sort=last_used_desc&state=inactive>; rel=\"first\", <<BASE>/api/v4/personal_access_tokens?page=1&per_page=20&sort=last_used_desc&state=inactive>; rel=\"last\""
+      },
+      "body": []
+    },
+    {
+      "label": "01 op13",
+      "request": "GET /personal_access_tokens",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "1",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "20",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/personal_access_tokens?page=1&per_page=20&sort=created_asc&state=active>; rel=\"first\", <<BASE>/api/v4/personal_access_tokens?page=1&per_page=20&sort=created_asc&state=active>; rel=\"last\""
+      },
+      "body": [
+        {
+          "id": "<token:1>",
+          "name": "t",
+          "revoked": false,
+          "created_at": "<TIME>",
+          "description": null,
+          "scopes": [
+            "api"
+          ],
+          "user_id": "<user:1>",
+          "last_used_at": "<TIME>",
+          "active": true,
+          "granular": false,
+          "expires_at": "2027-11-29",
+          "last_used_ips": [
+            "<IP>"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "02 op12",
+      "request": "GET /personal_access_tokens",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "1",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "20",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/personal_access_tokens?page=1&per_page=20&sort=expires_asc&state=active>; rel=\"first\", <<BASE>/api/v4/personal_access_tokens?page=1&per_page=20&sort=expires_asc&state=active>; rel=\"last\""
+      },
+      "body": [
+        {
+          "id": "<token:1>",
+          "name": "t",
+          "revoked": false,
+          "created_at": "<TIME>",
+          "description": null,
+          "scopes": [
+            "api"
+          ],
+          "user_id": "<user:1>",
+          "last_used_at": "<TIME>",
+          "active": true,
+          "granular": false,
+          "expires_at": "2027-11-29",
+          "last_used_ips": [
+            "<IP>"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "03 op1",
+      "request": "POST /applications",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<application:1>",
+        "application_id": "<OAUTH:1>",
+        "application_name": "walk3-<RUN>",
+        "callback_url": "http://cb.example/cb",
+        "confidential": true,
+        "scopes": [
+          "read_api",
+          "read_repository"
+        ],
+        "secret": "<OAUTH:2>"
+      }
+    },
+    {
+      "label": "04 op2 authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s4&scope=sudo",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "error",
+        "error": "The requested scope is invalid, unknown, or malformed."
+      }
+    },
+    {
+      "label": "05 op12",
+      "request": "GET /personal_access_tokens",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "0",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "20",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/personal_access_tokens?page=1&per_page=20&sort=last_used_desc&state=inactive>; rel=\"first\", <<BASE>/api/v4/personal_access_tokens?page=1&per_page=20&sort=last_used_desc&state=inactive>; rel=\"last\""
+      },
+      "body": []
+    },
+    {
+      "label": "06 op5",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_grant\", error_description=\"The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_grant",
+        "error_description": "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+      }
+    },
+    {
+      "label": "07 op1",
+      "request": "POST /applications",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<application:2>",
+        "application_id": "<OAUTH:3>",
+        "application_name": "walk7-<RUN>",
+        "callback_url": "http://cb.example/cb",
+        "confidential": true,
+        "scopes": [
+          "api"
+        ],
+        "secret": "<OAUTH:4>"
+      }
+    },
+    {
+      "label": "08 op11",
+      "request": "POST /applications/<application:2>/renew-secret",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<application:2>",
+        "application_id": "<OAUTH:3>",
+        "application_name": "walk7-<RUN>",
+        "callback_url": "http://cb.example/cb",
+        "confidential": true,
+        "scopes": [
+          "api"
+        ],
+        "secret": "<OAUTH:5>"
+      }
+    },
+    {
+      "label": "09 op13",
+      "request": "POST /users/<user:3>/personal_access_tokens",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<token:3>",
+        "name": "pat9",
+        "revoked": false,
+        "created_at": "<TIME>",
+        "description": null,
+        "scopes": [
+          "api"
+        ],
+        "user_id": "<user:3>",
+        "last_used_at": null,
+        "active": true,
+        "granular": false,
+        "expires_at": "2027-11-29",
+        "token": "<TOKEN>"
+      }
+    },
+    {
+      "label": "10 op5",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_scope\", error_description=\"The requested scope is invalid, unknown, or malformed.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_scope",
+        "error_description": "The requested scope is invalid, unknown, or malformed."
+      }
+    },
+    {
+      "label": "11 op4 authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s11&scope=read_api+read_repository&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "walk3-<RUN>",
+        "fields": {
+          "code_challenge_method": "S256",
+          "client_id": "<OAUTH:1>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "s11",
+          "response_type": "code",
+          "scope": "read_api read_repository",
+          "nonce": "",
+          "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "11 op4 decide",
+      "request": "POST /oauth/authorize",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "http://cb.example/cb?code=<OAUTH:6>&state=s11"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "11 op4 exchange",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:7>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:8>",
+        "scope": "read_api read_repository",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "12 op8",
+      "request": "GET /user",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<user:3>",
+        "username": "ben-<RUN>",
+        "public_email": null,
+        "name": "ben",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/ben-<RUN>",
+        "created_at": "<TIME>",
+        "bio": "",
+        "location": "",
+        "linkedin": "",
+        "twitter": "",
+        "discord": "",
+        "website_url": "",
+        "github": "",
+        "job_title": "",
+        "pronouns": null,
+        "organization": "",
+        "bot": false,
+        "work_information": null,
+        "local_time": null,
+        "last_sign_in_at": "<TIME>",
+        "confirmed_at": "<TIME>",
+        "last_activity_on": "<TODAY>",
+        "email": "ben-<RUN>@example.com",
+        "theme_id": "<other:theme_id:1>",
+        "color_scheme_id": "<other:color_scheme_id:1>",
+        "projects_limit": 100000,
+        "current_sign_in_at": "<TIME>",
+        "identities": [],
+        "can_create_group": true,
+        "can_create_project": true,
+        "two_factor_enabled": false,
+        "external": false,
+        "private_profile": false,
+        "commit_email": "ben-<RUN>@example.com",
+        "preferred_language": "en",
+        "shared_runners_minutes_limit": null,
+        "extra_shared_runners_minutes_limit": null,
+        "scim_identities": []
+      }
+    },
+    {
+      "label": "13 op2 authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:3>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s13&scope=api",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "walk7-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:3>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "s13",
+          "response_type": "code",
+          "scope": "api",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "13 op2 decide",
+      "request": "POST /oauth/authorize",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "http://cb.example/cb?code=<OAUTH:9>&state=s13"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "13 op2 exchange",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:10>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:11>",
+        "scope": "api",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "14 op5",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_scope\", error_description=\"The requested scope is invalid, unknown, or malformed.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_scope",
+        "error_description": "The requested scope is invalid, unknown, or malformed."
+      }
+    },
+    {
+      "label": "15 op9",
+      "request": "GET /oauth/userinfo",
+      "status": 403,
+      "headers": {
+        "content-type": "text/html"
+      },
+      "body": null
+    },
+    {
+      "label": "16 op0",
+      "request": "POST /applications",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<application:3>",
+        "application_id": "<OAUTH:12>",
+        "application_name": "walk16-<RUN>",
+        "callback_url": "http://cb.example/cb",
+        "confidential": true,
+        "scopes": [
+          "read_api",
+          "read_repository"
+        ],
+        "secret": "<OAUTH:13>"
+      }
+    },
+    {
+      "label": "17 op9",
+      "request": "GET /oauth/token/info",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+        "resource_owner_id": "<user:3>",
+        "scope": [
+          "api"
+        ],
+        "expires_in": 7199,
+        "application": {
+          "uid": "<OAUTH:3>"
+        },
+        "created_at": "<EPOCH>",
+        "scopes": [
+          "api"
+        ],
+        "expires_in_seconds": 7199
+      }
+    },
+    {
+      "label": "18 op14",
+      "request": "GET /personal_access_tokens/self",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<token:3>",
+        "name": "pat9",
+        "revoked": false,
+        "created_at": "<TIME>",
+        "description": null,
+        "scopes": [
+          "api"
+        ],
+        "user_id": "<user:3>",
+        "last_used_at": "<TIME>",
+        "active": true,
+        "granular": false,
+        "expires_at": "2027-11-29",
+        "last_used_ips": [
+          "<IP>"
+        ]
+      }
+    },
+    {
+      "label": "19 op1",
+      "request": "POST /applications",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<application:4>",
+        "application_id": "<OAUTH:14>",
+        "application_name": "walk19-<RUN>",
+        "callback_url": "http://cb.example/cb",
+        "confidential": true,
+        "scopes": [
+          "read_api",
+          "read_repository"
+        ],
+        "secret": "<OAUTH:15>"
+      }
+    },
+    {
+      "label": "20 op6",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:16>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:17>",
+        "scope": "api",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "21 op9",
+      "request": "GET /oauth/token/info",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+        "resource_owner_id": "<user:3>",
+        "scope": [
+          "read_api",
+          "read_repository"
+        ],
+        "expires_in": 7199,
+        "application": {
+          "uid": "<OAUTH:1>"
+        },
+        "created_at": "<EPOCH>",
+        "scopes": [
+          "read_api",
+          "read_repository"
+        ],
+        "expires_in_seconds": 7199
+      }
+    },
+    {
+      "label": "22 op3 authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:3>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s22&scope=api",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "walk7-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:3>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "s22",
+          "response_type": "code",
+          "scope": "api",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "22 op3 decide",
+      "request": "POST /oauth/authorize",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "http://cb.example/cb?code=<OAUTH:18>&state=s22"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "22 op3 exchange",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:19>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:20>",
+        "scope": "api",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "23 op5",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:21>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:22>",
+        "scope": "read_api",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "24 op13",
+      "request": "DELETE /personal_access_tokens/<token:3>",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "400 Bad request - Not permitted to revoke"
+      }
+    },
+    {
+      "label": "25 op14",
+      "request": "GET /aw-<RUN>/app.git/info/refs?service=git-upload-pack",
+      "status": 404,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8"
+      },
+      "body": "The project you were looking for could not be found or you don't have permission to view it."
+    },
+    {
+      "label": "26 op3 authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:12>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s26&scope=sudo",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "error",
+        "error": "The requested scope is invalid, unknown, or malformed."
+      }
+    },
+    {
+      "label": "27 op16",
+      "request": "POST /oauth/authorized_applications/<application:1>",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/-/user_settings/applications"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "28 op14",
+      "request": "GET /aw-<RUN>/app.git/info/refs?service=git-upload-pack",
+      "status": 404,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8"
+      },
+      "body": "The project you were looking for could not be found or you don't have permission to view it."
+    },
+    {
+      "label": "29 op16",
+      "request": "POST /oauth/authorized_applications/<application:3>",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/-/user_settings/applications"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "30 op9",
+      "request": "GET /oauth/token/info",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_token\", error_description=\"The access token is invalid\""
+      },
+      "body": {
+        "error": "invalid_token",
+        "error_description": "The access token is invalid",
+        "state": "unauthorized"
+      }
+    },
+    {
+      "label": "31 op12",
+      "request": "POST /personal_access_tokens/<token:3>/rotate",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<token:4>",
+        "name": "pat9",
+        "revoked": false,
+        "created_at": "<TIME>",
+        "description": null,
+        "scopes": [
+          "api"
+        ],
+        "user_id": "<user:3>",
+        "last_used_at": null,
+        "active": true,
+        "granular": false,
+        "expires_at": "2026-12-06",
+        "token": "<TOKEN>"
+      }
+    },
+    {
+      "label": "32 op11",
+      "request": "DELETE /applications/<application:4>",
+      "status": 204,
+      "headers": {},
+      "body": null
+    },
+    {
+      "label": "33 op12",
+      "request": "POST /users/<user:1>/personal_access_tokens",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<token:5>",
+        "name": "pat33",
+        "revoked": false,
+        "created_at": "<TIME>",
+        "description": null,
+        "scopes": [
+          "read_api",
+          "read_repository"
+        ],
+        "user_id": "<user:1>",
+        "last_used_at": null,
+        "active": true,
+        "granular": false,
+        "expires_at": "2027-11-29",
+        "token": "<TOKEN>"
+      }
+    },
+    {
+      "label": "34 op14",
+      "request": "GET /personal_access_tokens/self",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<token:5>",
+        "name": "pat33",
+        "revoked": false,
+        "created_at": "<TIME>",
+        "description": null,
+        "scopes": [
+          "read_api",
+          "read_repository"
+        ],
+        "user_id": "<user:1>",
+        "last_used_at": "<TIME>",
+        "active": true,
+        "granular": false,
+        "expires_at": "2027-11-29",
+        "last_used_ips": [
+          "<IP>"
+        ]
+      }
+    },
+    {
+      "label": "35 op6",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:23>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:24>",
+        "scope": "api",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "36 op6",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_grant\", error_description=\"The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_grant",
+        "error_description": "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+      }
+    },
+    {
+      "label": "37 op9",
+      "request": "POST /api/graphql",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+        "errors": [
+          {
+            "message": "Invalid token"
+          }
+        ]
+      }
+    },
+    {
+      "label": "38 op12",
+      "request": "DELETE /personal_access_tokens/<token:4>",
+      "status": 204,
+      "headers": {},
+      "body": null
+    },
+    {
+      "label": "39 op1",
+      "request": "POST /applications",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<application:5>",
+        "application_id": "<OAUTH:25>",
+        "application_name": "walk39-<RUN>",
+        "callback_url": "http://cb.example/cb",
+        "confidential": true,
+        "scopes": [
+          "write_repository"
+        ],
+        "secret": "<OAUTH:26>"
+      }
+    },
+    {
+      "label": "40 op2 authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:3>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s40&scope=api&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "redirect",
+        "to": "http://cb.example/cb?code=<OAUTH:27>&state=s40"
+      }
+    },
+    {
+      "label": "40 op2 exchange",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:28>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:29>",
+        "scope": "api",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "41 op0",
+      "request": "POST /applications",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<application:6>",
+        "application_id": "<OAUTH:30>",
+        "application_name": "walk41-<RUN>",
+        "callback_url": "http://cb.example/cb",
+        "confidential": true,
+        "scopes": [
+          "api"
+        ],
+        "secret": "<OAUTH:31>"
+      }
+    },
+    {
+      "label": "42 op11",
+      "request": "DELETE /applications/<application:6>",
+      "status": 204,
+      "headers": {},
+      "body": null
+    },
+    {
+      "label": "43 op12",
+      "request": "POST /personal_access_tokens/<token:4>/rotate",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "400 Bad request - Token already revoked"
+      }
+    },
+    {
+      "label": "44 op6",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:32>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:33>",
+        "scope": "api",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "45 op13",
+      "request": "POST /users/<user:3>/personal_access_tokens",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<token:6>",
+        "name": "pat45",
+        "revoked": false,
+        "created_at": "<TIME>",
+        "description": null,
+        "scopes": [
+          "read_user"
+        ],
+        "user_id": "<user:3>",
+        "last_used_at": null,
+        "active": true,
+        "granular": false,
+        "expires_at": "2027-11-29",
+        "token": "<TOKEN>"
+      }
+    },
+    {
+      "label": "46 op3 authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:3>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s46&scope=write_repository",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "flash": "The application was revoked access.",
+        "page": "error",
+        "error": "The requested scope is invalid, unknown, or malformed."
+      }
+    },
+    {
+      "label": "47 op5",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_scope\", error_description=\"The requested scope is invalid, unknown, or malformed.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_scope",
+        "error_description": "The requested scope is invalid, unknown, or malformed."
+      }
+    },
+    {
+      "label": "48 op14",
+      "request": "GET /personal_access_tokens/self",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": "Bearer realm=\"Protected by OAuth 2.0\", error=\"invalid_token\", error_description=\"Token was revoked. You have to re-authorize from the user.\""
+      },
+      "body": {
+        "error": "invalid_token",
+        "error_description": "Token was revoked. You have to re-authorize from the user."
+      }
+    },
+    {
+      "label": "49 op4 authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:25>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s49&scope=sudo&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "flash": "The application was revoked access.",
+        "page": "error",
+        "error": "The requested scope is invalid, unknown, or malformed."
+      }
+    },
+    {
+      "label": "50 op10",
+      "request": "GET /user",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<user:1>",
+        "username": "ana-<RUN>",
+        "public_email": null,
+        "name": "ana",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/ana-<RUN>",
+        "created_at": "<TIME>",
+        "bio": "",
+        "location": "",
+        "linkedin": "",
+        "twitter": "",
+        "discord": "",
+        "website_url": "",
+        "github": "",
+        "job_title": "",
+        "pronouns": null,
+        "organization": "",
+        "bot": false,
+        "work_information": null,
+        "local_time": null,
+        "last_sign_in_at": "<TIME>",
+        "confirmed_at": "<TIME>",
+        "last_activity_on": "<TODAY>",
+        "email": "ana-<RUN>@example.com",
+        "theme_id": "<other:theme_id:1>",
+        "color_scheme_id": "<other:color_scheme_id:1>",
+        "projects_limit": 100000,
+        "current_sign_in_at": "<TIME>",
+        "identities": [],
+        "can_create_group": true,
+        "can_create_project": true,
+        "two_factor_enabled": false,
+        "external": false,
+        "private_profile": false,
+        "commit_email": "ana-<RUN>@example.com",
+        "preferred_language": "en",
+        "shared_runners_minutes_limit": null,
+        "extra_shared_runners_minutes_limit": null,
+        "scim_identities": []
+      }
+    },
+    {
+      "label": "51 op11",
+      "request": "POST /applications/<application:1>/renew-secret",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<application:1>",
+        "application_id": "<OAUTH:1>",
+        "application_name": "walk3-<RUN>",
+        "callback_url": "http://cb.example/cb",
+        "confidential": true,
+        "scopes": [
+          "read_api",
+          "read_repository"
+        ],
+        "secret": "<OAUTH:34>"
+      }
+    },
+    {
+      "label": "52 op2 authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:12>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s52&scope=read_api+read_repository",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "walk16-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:12>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "s52",
+          "response_type": "code",
+          "scope": "read_api read_repository",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "52 op2 decide",
+      "request": "POST /oauth/authorize",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "http://cb.example/cb?code=<OAUTH:35>&state=s52"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "52 op2 exchange",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:36>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:37>",
+        "scope": "read_api read_repository",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "53 op12",
+      "request": "POST /users/<user:1>/personal_access_tokens",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<token:7>",
+        "name": "pat53",
+        "revoked": false,
+        "created_at": "<TIME>",
+        "description": null,
+        "scopes": [
+          "read_user"
+        ],
+        "user_id": "<user:1>",
+        "last_used_at": null,
+        "active": true,
+        "granular": false,
+        "expires_at": "2027-11-29",
+        "token": "<TOKEN>"
+      }
+    },
+    {
+      "label": "54 op14",
+      "request": "GET /aw-<RUN>/app.git/info/refs?service=git-upload-pack",
+      "status": 200,
+      "headers": {
+        "content-type": "application/x-git-upload-pack-advertisement"
+      },
+      "body": null
+    },
+    {
+      "label": "55 op15",
+      "request": "POST /users/<user:1>/block",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": true
+    },
+    {
+      "label": "55 op15 token",
+      "request": "GET /user",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "403 Forbidden - Your account has been blocked."
+      }
+    },
+    {
+      "label": "56 op3 authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:12>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s56&scope=read_api+read_repository",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/users/sign_in"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "57 op7",
+      "request": "POST /oauth/revoke",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {}
+    },
+    {
+      "label": "58 op7",
+      "request": "POST /oauth/revoke",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {}
+    },
+    {
+      "label": "59 op10",
+      "request": "GET /oauth/token/info",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_token\", error_description=\"The access token is invalid\""
+      },
+      "body": {
+        "error": "invalid_token",
+        "error_description": "The access token is invalid",
+        "state": "unauthorized"
+      }
+    },
+    {
+      "label": "60 op5",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_grant\", error_description=\"The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_grant",
+        "error_description": "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+      }
+    },
+    {
+      "label": "61 op5",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_scope\", error_description=\"The requested scope is invalid, unknown, or malformed.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_scope",
+        "error_description": "The requested scope is invalid, unknown, or malformed."
+      }
+    },
+    {
+      "label": "62 op3 authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:25>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s62&scope=profile",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/users/sign_in"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "63 op4 authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:12>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s63&scope=read_api+read_repository",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/users/sign_in"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "64 op4 authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:12>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s64&scope=read_api+read_repository",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "redirect",
+        "to": "http://cb.example/cb?code=<OAUTH:38>&state=s64"
+      }
+    },
+    {
+      "label": "64 op4 exchange",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:39>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:40>",
+        "scope": "read_api read_repository",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "65 op9",
+      "request": "GET /user",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<user:3>",
+        "username": "ben-<RUN>",
+        "public_email": null,
+        "name": "ben",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/ben-<RUN>",
+        "created_at": "<TIME>",
+        "bio": "",
+        "location": "",
+        "linkedin": "",
+        "twitter": "",
+        "discord": "",
+        "website_url": "",
+        "github": "",
+        "job_title": "",
+        "pronouns": null,
+        "organization": "",
+        "bot": false,
+        "work_information": null,
+        "local_time": null,
+        "last_sign_in_at": "<TIME>",
+        "confirmed_at": "<TIME>",
+        "last_activity_on": "<TODAY>",
+        "email": "ben-<RUN>@example.com",
+        "theme_id": "<other:theme_id:1>",
+        "color_scheme_id": "<other:color_scheme_id:1>",
+        "projects_limit": 100000,
+        "current_sign_in_at": "<TIME>",
+        "identities": [],
+        "can_create_group": true,
+        "can_create_project": true,
+        "two_factor_enabled": false,
+        "external": false,
+        "private_profile": false,
+        "commit_email": "ben-<RUN>@example.com",
+        "preferred_language": "en",
+        "shared_runners_minutes_limit": null,
+        "extra_shared_runners_minutes_limit": null,
+        "scim_identities": []
+      }
+    },
+    {
+      "label": "66 op9",
+      "request": "GET /user",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": "Bearer realm=\"Protected by OAuth 2.0\", error=\"invalid_token\", error_description=\"Token was revoked. You have to re-authorize from the user.\""
+      },
+      "body": {
+        "error": "invalid_token",
+        "error_description": "Token was revoked. You have to re-authorize from the user."
+      }
+    },
+    {
+      "label": "67 op13",
+      "request": "POST /users/<user:1>/personal_access_tokens",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<token:8>",
+        "name": "pat67",
+        "revoked": false,
+        "created_at": "<TIME>",
+        "description": null,
+        "scopes": [
+          "api",
+          "read_user"
+        ],
+        "user_id": "<user:1>",
+        "last_used_at": null,
+        "active": true,
+        "granular": false,
+        "expires_at": "2027-11-29",
+        "token": "<TOKEN>"
+      }
+    },
+    {
+      "label": "68 op4 authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:25>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s68&scope=write_repository",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/users/sign_in"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "69 op14",
+      "request": "GET /aw-<RUN>/app.git/info/refs?service=git-upload-pack",
+      "status": 401,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8",
+        "www-authenticate": "Basic realm=\"GitLab\""
+      },
+      "body": "HTTP Basic: Access denied. If a password was provided for Git authentication, the password was incorrect or you're required to use a token instead of a password. If a token was provided, it was either incorrect, expired, or improperly scoped. See <BASE>/help/topics/git/troubleshooting_git.md#error-on-git-fetch-http-basic-access-denied"
+    },
+    {
+      "label": "70 op11",
+      "request": "POST /applications/<application:2>/renew-secret",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<application:2>",
+        "application_id": "<OAUTH:3>",
+        "application_name": "walk7-<RUN>",
+        "callback_url": "http://cb.example/cb",
+        "confidential": true,
+        "scopes": [
+          "api"
+        ],
+        "secret": "<OAUTH:41>"
+      }
+    },
+    {
+      "label": "71 op14",
+      "request": "GET /aw-<RUN>/app.git/info/refs?service=git-upload-pack",
+      "status": 401,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8",
+        "www-authenticate": "Basic realm=\"GitLab\""
+      },
+      "body": "HTTP Basic: Access denied. If a password was provided for Git authentication, the password was incorrect or you're required to use a token instead of a password. If a token was provided, it was either incorrect, expired, or improperly scoped. See <BASE>/help/topics/git/troubleshooting_git.md#error-on-git-fetch-http-basic-access-denied"
+    },
+    {
+      "label": "72 op14",
+      "request": "GET /projects/<project:1>/repository/files/README.md/raw",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "403 Forbidden - Your account has been blocked."
+      }
+    },
+    {
+      "label": "73 op3 authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:25>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s73&scope=write_repository&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "walk39-<RUN>",
+        "fields": {
+          "code_challenge_method": "S256",
+          "client_id": "<OAUTH:25>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "s73",
+          "response_type": "code",
+          "scope": "write_repository",
+          "nonce": "",
+          "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "73 op3 decide",
+      "request": "POST /oauth/authorize",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "http://cb.example/cb?code=<OAUTH:42>&state=s73"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "73 op3 exchange",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:43>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:44>",
+        "scope": "write_repository",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "74 op13",
+      "request": "POST /personal_access_tokens/<token:7>/rotate",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "403 Forbidden - Your account has been blocked."
+      }
+    },
+    {
+      "label": "75 op16",
+      "request": "POST /oauth/authorized_applications/<application:2>",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/users/sign_in"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "76 op4 authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s76&scope=profile&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/users/sign_in"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "77 op8",
+      "request": "GET /oauth/userinfo",
+      "status": 401,
+      "headers": {
+        "content-type": "text/html",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_token\", error_description=\"The access token was revoked\""
+      },
+      "body": null
+    },
+    {
+      "label": "78 op12",
+      "request": "DELETE /personal_access_tokens/<token:8>",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "400 Bad request - Not permitted to revoke"
+      }
+    },
+    {
+      "label": "79 op7",
+      "request": "POST /oauth/revoke",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {}
+    }
+  ],
+  "times": [
+    77,
+    814,
+    891,
+    1553,
+    1634,
+    1846,
+    2432,
+    13460,
+    13550,
+    13600,
+    13677,
+    13790,
+    13940,
+    14028,
+    14115,
+    14181,
+    14259,
+    14364,
+    14866,
+    14939,
+    15006,
+    15058,
+    15105,
+    15219,
+    15322,
+    15367,
+    15902,
+    15947,
+    16014,
+    16060,
+    16106,
+    16151,
+    16196,
+    16239,
+    16338,
+    16403,
+    16453,
+    16929,
+    16978,
+    17044,
+    17130,
+    17195,
+    17254,
+    17307,
+    17341,
+    17403,
+    17454,
+    17512,
+    17556,
+    17596,
+    17635,
+    17676,
+    17727,
+    17774,
+    17830,
+    17879,
+    17918,
+    17964,
+    18003,
+    18044,
+    18105,
+    18170,
+    18632,
+    18668,
+    18734,
+    18786,
+    18826,
+    18894,
+    18956,
+    18999,
+    19064,
+    19143,
+    19211,
+    19291,
+    19342,
+    19388,
+    19429,
+    19460,
+    19497,
+    19960,
+    20000,
+    20043,
+    20104,
+    20148,
+    20198,
+    20240,
+    20299,
+    20349,
+    20399,
+    20443,
+    20489,
+    20527,
+    20602,
+    20663,
+    20702,
+    20735,
+    20777,
+    20818,
+    20854,
+    20905
+  ],
+  "done_times": [
+    813,
+    890,
+    1552,
+    1633,
+    1845,
+    2430,
+    2553,
+    13550,
+    13600,
+    13677,
+    13789,
+    13940,
+    14028,
+    14115,
+    14179,
+    14258,
+    14363,
+    14865,
+    14939,
+    15005,
+    15058,
+    15105,
+    15219,
+    15322,
+    15367,
+    15902,
+    15947,
+    16013,
+    16060,
+    16106,
+    16149,
+    16196,
+    16239,
+    16338,
+    16403,
+    16453,
+    16929,
+    16978,
+    17044,
+    17130,
+    17195,
+    17254,
+    17306,
+    17341,
+    17401,
+    17454,
+    17511,
+    17556,
+    17596,
+    17635,
+    17676,
+    17727,
+    17773,
+    17830,
+    17879,
+    17917,
+    17964,
+    18002,
+    18044,
+    18104,
+    18170,
+    18632,
+    18668,
+    18734,
+    18786,
+    18825,
+    18894,
+    18956,
+    18999,
+    19062,
+    19143,
+    19210,
+    19291,
+    19342,
+    19388,
+    19429,
+    19460,
+    19497,
+    19960,
+    20000,
+    20043,
+    20104,
+    20148,
+    20198,
+    20240,
+    20298,
+    20349,
+    20399,
+    20442,
+    20489,
+    20527,
+    20602,
+    20662,
+    20702,
+    20735,
+    20777,
+    20818,
+    20854,
+    20905,
+    20943
+  ],
+  "ci_times": [],
+  "ci_picks": [],
+  "ci_created": [],
+  "started_at": 1795969491019
+}

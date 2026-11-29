@@ -9,7 +9,7 @@ use axum::routing::{get, post};
 use labrat_core::model::{Token, User};
 use labrat_core::services::{tokens, users};
 use labrat_core::{App, Error, time};
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::sync::Arc;
 
 pub fn routes() -> Router<Arc<App>> {
@@ -23,11 +23,11 @@ pub fn routes() -> Router<Arc<App>> {
         .route("/users/{id}/activate", post(activate))
         .route("/users/{id}/personal_access_tokens", post(create_pat))
         .route(
-            "/users/{id}/impersonation_tokens",
+            "/users/{user_id}/impersonation_tokens",
             get(list_impersonation).post(create_impersonation),
         )
         .route(
-            "/users/{id}/impersonation_tokens/{token_id}",
+            "/users/{user_id}/impersonation_tokens/{token_id}",
             get(show_impersonation).delete(revoke_impersonation),
         )
         .route("/user/personal_access_tokens", post(create_own_pat))
@@ -42,6 +42,7 @@ pub fn routes() -> Router<Arc<App>> {
         )
         .route("/personal_access_tokens/{id}/rotate", post(rotate_pat))
         .route("/personal_access_tokens/self/rotate", post(rotate_self))
+        .route("/personal_access_tokens/self/associations", get(associations))
         .route("/user_counts", get(user_counts))
         .route("/user/status", get(own_status).put(set_status_put).patch(set_status_patch))
         .route("/users/{id}/status", get(user_status))
@@ -53,7 +54,7 @@ fn rotate(c: &rusqlite::Connection, req: &Req, t: &Token) -> Result<Value, crate
     if t.revoked || !t.active() {
         return Err(Error::BadRequest(Some("Token already revoked".into())).into());
     }
-    let expires = match req.params.str("expires_at") {
+    let expires = match req.params.date("expires_at")? {
         Some(e) => e,
         None => time::date(time::now() + 7 * 86_400_000),
     };
@@ -62,26 +63,25 @@ fn rotate(c: &rusqlite::Connection, req: &Req, t: &Token) -> Result<Value, crate
     let (new, value) = tokens::create(
         c,
         &owner,
-        tokens::NewToken { name: &t.name, description: t.description.as_deref(), scopes: &t.scopes, expires_at: Some(&expires), impersonation: false, value: None },
+        tokens::NewToken { name: &t.name, description: t.description.as_deref(), scopes: &t.scopes, expires_at: Some(&expires), impersonation: t.impersonation, value: None },
     )?;
     Ok(token_entity::with_token(&new, &value))
 }
 
 async fn rotate_pat(req: Req) -> ApiResult {
     let me = req.user()?.clone();
-    let id: i64 = req.path_param("id").parse().map_err(|_| Error::Param("id is invalid".into()))?;
+    let id = req.path_param("id").to_string();
+    let expires = req.params.date("expires_at")?;
+    let _ = expires;
     let body = req.app.db.tx(|c| {
-        let t = Token::find(c, id)?
-            .filter(|t| !t.impersonation && (me.admin || t.user_id == me.id))
-            .ok_or(Error::not_found("Personal Access Token"))?;
+        let t = visible_token(c, &me, &id)?;
         rotate(c, &req, &t)
     })?;
     Ok(Resp::ok(body))
 }
-
 async fn rotate_self(req: Req) -> ApiResult {
     req.user()?;
-    let t = req.token.clone().ok_or(Error::Unauthorized(None))?;
+    let t = own_pat(&req)?;
     let body = req.app.db.tx(|c| {
         let t = Token::find(c, t.id)?.unwrap_or(t);
         rotate(c, &req, &t)
@@ -220,8 +220,11 @@ pub fn admin_view(c: &rusqlite::Connection, req: &Req, u: &User) -> labrat_core:
     let mut m = user_entity::with_admin(u, &ectx(req), created_by.as_ref());
     if req.app.config.is_ee() {
         // A license seat: an active human who is an admin or has a role above Guest somewhere.
-        let member: i64 = c.query_row("SELECT count(*) FROM members WHERE user_id = ?1 AND access_level > 10", [u.id], |r| r.get(0))?;
-        m.insert("using_license_seat".into(), Value::from(u.user_type == 0 && u.active() && (u.admin || member > 0)));
+        // The highest role is recalculated ten minutes after a membership changes
+        // (`UpdateHighestRole::HIGHEST_ROLE_JOB_DELAY`).
+        let settled = labrat_core::time::now() - 600_000;
+        let member: i64 = c.query_row("SELECT count(*) FROM members WHERE user_id = ?1 AND access_level > 10 AND updated_at <= ?2", rusqlite::params![u.id, settled], |r| r.get(0))?;
+        m.insert("using_license_seat".into(), Value::from(u.user_type == 0 && u.active() && ((u.admin && u.created_at <= settled) || member > 0)));
     }
     Ok(Value::Object(m))
 }
@@ -509,6 +512,9 @@ async fn activate(req: Req) -> ApiResult {
     set_state(req, "active").await
 }
 
+/// `PersonalAccessTokens::CreateService` parameters: Grape's checks, then the model's
+/// (`Scopes can't be blank`, the instance's maximum lifetime) as a 422. Past dates are
+/// allowed: the token is simply inactive.
 fn token_params(
     req: &Req,
 ) -> Result<(String, Option<String>, Vec<String>, Option<String>), crate::ctx::ApiError> {
@@ -516,14 +522,14 @@ fn token_params(
     p.require(&["name", "scopes"])?;
     let scopes = p.list("scopes").unwrap_or_default();
     let expires_at = p.date("expires_at")?;
+    if scopes.is_empty() {
+        return Err(Error::message(422, "Scopes can't be blank").into());
+    }
     if let Some(e) = &expires_at
-        && e.as_str() < time::today().as_str() {
-            return Err(Error::Validation(vec![(
-                "expires_at".into(),
-                "must not be in the past".into(),
-            )])
-            .into());
-        }
+        && e.as_str() > max_expiry().as_str()
+    {
+        return Err(Error::message(422, format!("Expiration date must be before {}", max_expiry())).into());
+    }
     Ok((
         p.str("name").unwrap(),
         p.str("description"),
@@ -532,10 +538,19 @@ fn token_params(
     ))
 }
 
+/// `PersonalAccessToken::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS` from today.
+fn max_expiry() -> String {
+    time::date(time::now() + 365 * 86_400_000)
+}
+
 async fn create_token_for(req: Req, impersonation: bool) -> ApiResult {
     req.admin()?;
-    let id = req.path_param("id").to_string();
-    let (name, description, scopes, expires_at) = token_params(&req)?;
+    let id = req.path_param(if impersonation { "user_id" } else { "id" }).to_string();
+    let (name, description, scopes, expires_at) = if impersonation {
+        impersonation_params(&req)?
+    } else {
+        token_params(&req)?
+    };
     let body = req.app.db.tx(|c| {
         let u = find::user_by_id(c, &id)?;
         let expires = expires_at.clone().or_else(|| Some(default_expiry()));
@@ -551,11 +566,39 @@ async fn create_token_for(req: Req, impersonation: bool) -> ApiResult {
                 value: None,
             },
         )?;
-        Ok::<_, Error>(token_entity::with_token(&t, &value))
+        Ok::<_, Error>(if impersonation { token_entity::impersonation_with_token(&t, &value) } else { token_entity::with_token(&t, &value) })
     })?;
     Ok(Resp::created(body))
 }
 
+/// Impersonation tokens are built and saved directly (`lib/api/users.rb`): the model's
+/// errors come back as a validation error.
+fn impersonation_params(
+    req: &Req,
+) -> Result<(String, Option<String>, Vec<String>, Option<String>), crate::ctx::ApiError> {
+    let p = &req.params;
+    p.require(&["name"])?;
+    let scopes = p.list("scopes").unwrap_or_default();
+    for sc in &scopes {
+        if !tokens::SCOPES.contains(&sc.as_str()) {
+            return Err(Error::Param("scopes does not have a valid value".into()).into());
+        }
+    }
+    let expires_at = p.date("expires_at")?;
+    let mut errs = vec![];
+    if scopes.is_empty() {
+        errs.push(("scopes".to_string(), "can't be blank".to_string()));
+    }
+    match &expires_at {
+        None => errs.push(("expires_at".to_string(), "can't be blank".to_string())),
+        Some(e) if e.as_str() > max_expiry().as_str() => errs.push(("expires_at".to_string(), format!("must be before {}", max_expiry()))),
+        _ => {}
+    }
+    if !errs.is_empty() {
+        return Err(Error::Validation(errs).into());
+    }
+    Ok((p.str("name").unwrap(), p.str("description"), scopes, expires_at))
+}
 /// GitLab's default token lifetime when `expires_at` is omitted: 365 days.
 fn default_expiry() -> String {
     time::date(time::now() + 365 * 86_400_000)
@@ -599,7 +642,7 @@ async fn create_own_pat(req: Req) -> ApiResult {
 
 async fn list_impersonation(req: Req) -> ApiResult {
     req.admin()?;
-    let id = req.path_param("id").to_string();
+    let id = req.path_param("user_id").to_string();
     let state = req.params.one_of("state", &["all", "active", "inactive"])?;
     let list = req.app.db.read(|c| {
         let u = find::user_by_id(c, &id)?;
@@ -614,13 +657,13 @@ async fn list_impersonation(req: Req) -> ApiResult {
         })
         .collect();
     paginate(&req, list, &[("state", "all")], |t| {
-        Ok(Value::Object(token_entity::token(t)))
+        Ok(token_entity::impersonation(t))
     })
 }
 
 async fn show_impersonation(req: Req) -> ApiResult {
     req.admin()?;
-    let id = req.path_param("id").to_string();
+    let id = req.path_param("user_id").to_string();
     let tid: i64 = req
         .path_param("token_id")
         .parse()
@@ -631,12 +674,12 @@ async fn show_impersonation(req: Req) -> ApiResult {
             .filter(|t| t.user_id == u.id && t.impersonation)
             .ok_or(Error::not_found("Impersonation Token"))
     })?;
-    Ok(Resp::ok(Value::Object(token_entity::token(&t))))
+    Ok(Resp::ok(token_entity::impersonation(&t)))
 }
 
 async fn revoke_impersonation(req: Req) -> ApiResult {
     req.admin()?;
-    let id = req.path_param("id").to_string();
+    let id = req.path_param("user_id").to_string();
     let tid: i64 = req
         .path_param("token_id")
         .parse()
@@ -651,42 +694,144 @@ async fn revoke_impersonation(req: Req) -> ApiResult {
     Ok(Resp::no_content())
 }
 
+/// `PersonalAccessTokensFinder` with the API's filters (`access_token_params`).
 async fn list_pats(req: Req) -> ApiResult {
     let me = req.user()?.clone();
     let p = &req.params;
-    let user_id = p.int("user_id")?;
+    let user_param = p.map.get("user_id").cloned();
+    let user_id = match p.str("user_id") {
+        Some(v) if v.trim().is_empty() => None,
+        _ => p.int("user_id")?,
+    };
     if user_id.is_some_and(|u| u != me.id) && !me.admin {
         return Err(Error::Unauthorized(None).into());
     }
+    let state = p.one_of("state", &["active", "inactive"])?;
+    let revoked = p.bool("revoked")?;
+    let created_before = p.time("created_before")?;
+    let created_after = p.time("created_after")?;
+    let last_used_before = p.time("last_used_before")?;
+    let last_used_after = p.time("last_used_after")?;
+    let expires_before = p.date("expires_before")?;
+    let expires_after = p.date("expires_after")?;
     let mut list: Vec<Token> = req.app.db.read(|c| {
-        if me.admin && user_id.is_none() {
-            let mut st = c.prepare(&format!(
-                "SELECT {} FROM personal_access_tokens WHERE impersonation = 0 ORDER BY id",
-                Token::COLUMNS
-            ))?;
-            Ok(st
-                .query_map([], Token::from_row)?
-                .collect::<rusqlite::Result<Vec<_>>>()?)
+        if me.admin {
+            match (user_id, &user_param) {
+                (Some(uid), _) => {
+                    User::find(c, uid)?.ok_or(Error::NotFound(None))?;
+                    tokens::list_for_user(c, uid, None)
+                }
+                (None, Some(_)) => Err(Error::NotFound(None)),
+                (None, None) => {
+                    let mut st = c.prepare(&format!("SELECT {} FROM personal_access_tokens ORDER BY id", Token::COLUMNS))?;
+                    Ok(st.query_map([], Token::from_row)?.collect::<rusqlite::Result<Vec<_>>>()?)
+                }
+            }
         } else {
-            tokens::list_for_user(c, user_id.unwrap_or(me.id), Some(false))
+            tokens::list_for_user(c, me.id, Some(false))
         }
     })?;
-    if let Some(s) = p.one_of("state", &["active", "inactive"])? {
+    if let Some(s) = state {
         list.retain(|t| (s == "active") == t.active());
     }
-    if let Some(r) = p.bool("revoked")? {
+    if let Some(r) = revoked {
         list.retain(|t| t.revoked == r);
     }
-    if let Some(s) = p.str("search") {
-        let s = s.to_lowercase();
-        list.retain(|t| t.name.to_lowercase().contains(&s));
+    if let Some(t0) = created_before {
+        list.retain(|t| t.created_at <= t0);
     }
+    if let Some(t0) = created_after {
+        list.retain(|t| t.created_at >= t0);
+    }
+    if let Some(t0) = last_used_before {
+        list.retain(|t| t.last_used_at.is_some_and(|u| u <= t0));
+    }
+    if let Some(t0) = last_used_after {
+        list.retain(|t| t.last_used_at.is_some_and(|u| u >= t0));
+    }
+    if let Some(d) = &expires_before {
+        list.retain(|t| t.expires_at.as_deref().is_some_and(|e| e < d.as_str()));
+    }
+    if let Some(d) = &expires_after {
+        list.retain(|t| t.expires_at.as_deref().is_some_and(|e| e >= d.as_str()));
+    }
+    if let Some(q) = p.str("search") {
+        list.retain(|t| fuzzy_match(&t.name, &q));
+    }
+    sort_tokens(&mut list, p.str("sort").as_deref());
+    // Grape coerces `DateTime` params, and the `Link` header shows them that way.
+    let datetime = ["created_before", "created_after", "last_used_before", "last_used_after"];
+    let req = req.with_query(|k, v| {
+        if datetime.contains(&k)
+            && let Some(ms) = time::parse_time(v)
+        {
+            return chrono::DateTime::from_timestamp_millis(ms).map(|t| t.format("%Y-%m-%dT%H:%M:%S+00:00").to_string()).unwrap_or(v.to_string());
+        }
+        v.to_string()
+    });
     paginate(&req, list, &[], |t| Ok(token_entity::with_last_used_ips(t)))
+}
+
+/// `Gitlab::SQL::Pattern.fuzzy_search` on one column: every word (or quoted phrase) of three
+/// or more characters must appear; a query without such words must match whole (both
+/// case-insensitively).
+pub fn fuzzy_match(value: &str, query: &str) -> bool {
+    let query = query.split_whitespace().collect::<Vec<_>>().join(" ");
+    if query.is_empty() {
+        return true;
+    }
+    let quoted = regex::Regex::new(r#"(?:^| )"([^"]+)"(?: |$)"#).unwrap();
+    let mut terms: Vec<String> = quoted.captures_iter(&query).map(|c| c[1].to_string()).collect();
+    let rest = quoted.replace_all(&query, " ");
+    terms.splice(0..0, rest.split_whitespace().map(str::to_string));
+    let words: Vec<String> = terms.into_iter().filter(|t| t.chars().count() >= 3).collect();
+    let v = value.to_lowercase();
+    if words.is_empty() {
+        return v == query.to_lowercase();
+    }
+    words.iter().all(|w| v.contains(&w.to_lowercase()))
+}
+
+/// `PersonalAccessToken.simple_sorts`; anything else keeps the id order.
+fn sort_tokens(list: &mut [Token], sort: Option<&str>) {
+    use std::cmp::Ordering;
+    // PostgreSQL puts NULLs last ascending and first descending.
+    fn nulls<T: Ord>(a: &Option<T>, b: &Option<T>) -> Ordering {
+        match (a, b) {
+            (Some(x), Some(y)) => x.cmp(y),
+            (None, None) => Ordering::Equal,
+            (None, _) => Ordering::Greater,
+            (_, None) => Ordering::Less,
+        }
+    }
+    match sort {
+        Some("created_asc" | "created_at_asc") => list.sort_by(|a, b| a.created_at.cmp(&b.created_at).then(a.id.cmp(&b.id))),
+        Some("created_desc" | "created_at_desc" | "created_date") => list.sort_by(|a, b| b.created_at.cmp(&a.created_at).then(b.id.cmp(&a.id))),
+        Some("id_asc") => list.sort_by_key(|t| t.id),
+        Some("id_desc") => list.sort_by(|a, b| b.id.cmp(&a.id)),
+        Some("updated_asc" | "updated_at_asc") => list.sort_by(|a, b| a.updated_at.cmp(&b.updated_at).then(a.id.cmp(&b.id))),
+        Some("updated_desc" | "updated_at_desc") => list.sort_by(|a, b| b.updated_at.cmp(&a.updated_at).then(b.id.cmp(&a.id))),
+        Some("name_asc") => list.sort_by(|a, b| a.name.as_bytes().cmp(b.name.as_bytes()).then(a.id.cmp(&b.id))),
+        Some("name_desc") => list.sort_by(|a, b| b.name.as_bytes().cmp(a.name.as_bytes()).then(b.id.cmp(&a.id))),
+        Some("expires_asc") => list.sort_by(|a, b| nulls(&a.expires_at, &b.expires_at).then(a.id.cmp(&b.id))),
+        Some("expires_desc") => list.sort_by(|a, b| nulls(&b.expires_at, &a.expires_at).then(b.id.cmp(&a.id))),
+        Some("last_used_asc") => list.sort_by(|a, b| nulls(&a.last_used_at, &b.last_used_at).then(a.id.cmp(&b.id))),
+        Some("last_used_desc") => list.sort_by(|a, b| nulls(&b.last_used_at, &a.last_used_at).then(b.id.cmp(&a.id))),
+        _ => {}
+    }
+}
+/// The personal access token the request authenticated with; other tokens get
+/// `400 This endpoint requires token type to be a personal access token`.
+fn own_pat(req: &Req) -> Result<Token, crate::ctx::ApiError> {
+    if req.oauth.is_some() {
+        return Err(Error::BadRequest(Some("This endpoint requires token type to be a personal access token".into())).into());
+    }
+    Ok(req.token.clone().ok_or(Error::Unauthorized(None))?)
 }
 
 async fn pat_self(req: Req) -> ApiResult {
     req.user()?;
-    let t = req.token.clone().ok_or(Error::Unauthorized(None))?;
+    let t = own_pat(&req)?;
     let t = req
         .app
         .db
@@ -695,40 +840,85 @@ async fn pat_self(req: Req) -> ApiResult {
 }
 
 async fn revoke_self(req: Req) -> ApiResult {
-    req.user()?;
-    let t = req.token.clone().ok_or(Error::Unauthorized(None))?;
-    if t.impersonation {
-        return Err(Error::BadRequest(Some("Impersonation token cannot be revoked".into())).into());
-    }
-    req.app.db.tx(|c| tokens::revoke(c, &t))?;
+    let me = req.user()?.clone();
+    let t = own_pat(&req)?;
+    req.app.db.tx(|c| revoke_checked(c, &me, &t))?;
     Ok(Resp::no_content())
+}
+
+/// A token the request may act on (`read_personal_access_token` on its owner); otherwise
+/// admins hear `404 Not Found` and others `401 Unauthorized`, whether or not it exists.
+fn visible_token(c: &rusqlite::Connection, me: &User, id: &str) -> Result<Token, Error> {
+    let t = id.parse::<i64>().ok().map(|id| Token::find(c, id)).transpose()?.flatten();
+    match t {
+        Some(t) if me.admin || t.user_id == me.id => Ok(t),
+        _ if me.admin => Err(Error::NotFound(None)),
+        _ => Err(Error::Unauthorized(None)),
+    }
 }
 
 async fn show_pat(req: Req) -> ApiResult {
     let me = req.user()?.clone();
-    let id: i64 = req
-        .path_param("id")
-        .parse()
-        .map_err(|_| Error::Param("id is invalid".into()))?;
-    let t = req.app.db.read(|c| {
-        Token::find(c, id)?
-            .filter(|t| !t.impersonation && (me.admin || t.user_id == me.id))
-            .ok_or(Error::not_found("Personal Access Token"))
-    })?;
+    let id = req.path_param("id").to_string();
+    let t = req.app.db.read(|c| visible_token(c, &me, &id))?;
     Ok(Resp::ok(token_entity::with_last_used_ips(&t)))
+}
+
+/// `PersonalAccessTokens::RevokeService`: owners revoke their own personal tokens, admins any
+/// token; revoking a revoked token succeeds.
+fn revoke_checked(c: &rusqlite::Connection, me: &User, t: &Token) -> Result<(), Error> {
+    if !(me.admin || (t.user_id == me.id && !t.impersonation)) {
+        return Err(Error::BadRequest(Some("Not permitted to revoke".into())));
+    }
+    tokens::revoke(c, t)
 }
 
 async fn revoke_pat(req: Req) -> ApiResult {
     let me = req.user()?.clone();
-    let id: i64 = req
-        .path_param("id")
-        .parse()
-        .map_err(|_| Error::Param("id is invalid".into()))?;
+    let id = req.path_param("id").to_string();
     req.app.db.tx(|c| {
-        let t = Token::find(c, id)?
-            .filter(|t| !t.impersonation && (me.admin || t.user_id == me.id))
-            .ok_or(Error::not_found("Personal Access Token"))?;
-        tokens::revoke(c, &t)
+        // `PersonalAccessToken.find(id) || not_found!`.
+        let t = id.parse::<i64>().ok().map(|id| Token::find(c, id)).transpose()?.flatten().ok_or_else(|| Error::Api(404, json!("404 Not found")))?;
+        revoke_checked(c, &me, &t)
     })?;
     Ok(Resp::no_content())
+}
+
+/// `GET /personal_access_tokens/self/associations`: the groups and projects the token's user
+/// can reach, with their access levels (`Entities::PersonalAccessTokenAssociations`).
+async fn associations(req: Req) -> ApiResult {
+    let me = req.user()?.clone();
+    let _ = own_pat(&req)?;
+    let min = match req.params.int("min_access_level")? {
+        Some(l) if [0, 5, 10, 15, 20, 30, 40, 50].contains(&l) => Some(l),
+        Some(_) => return Err(Error::Param("min_access_level does not have a valid value".into()).into()),
+        None => None,
+    };
+    let (groups, projects) = req.app.db.read(|c| labrat_core::services::users::token_associations(c, &me, min))?;
+    let page = crate::pagination::Page::from_req(&req)?;
+    let range = |n: usize| page.offset().min(n)..(page.offset() + page.per_page as usize).min(n);
+    let base = req.url("");
+    let gs: Vec<Value> = groups[range(groups.len())]
+        .iter()
+        .map(|(g, level)| json!({"id": g.id, "web_url": format!("{base}/groups/{}", g.full_path), "name": g.name, "parent_id": g.parent_id, "organization_id": 1, "access_levels": level, "visibility": labrat_core::model::visibility::name(g.visibility_level)}))
+        .collect();
+    let config = req.app.config.clone();
+    let ps: Vec<Value> = req.app.db.read(|c| {
+        projects[range(projects.len())]
+            .iter()
+            .map(|(p, pl, gl)| {
+                let ns = labrat_core::model::Namespace::find(c, p.namespace_id)?.ok_or(Error::NotFound(None))?;
+                let full = format!("{}/{}", ns.full_path, p.path);
+                Ok(json!({
+                    "id": p.id, "description": p.description, "name": p.name,
+                    "name_with_namespace": format!("{} / {}", ns.full_name, p.name), "path": p.path, "path_with_namespace": full,
+                    "created_at": time::iso(p.created_at), "access_levels": {"project_access_level": pl, "group_access_level": gl},
+                    "visibility": labrat_core::model::visibility::name(p.visibility_level), "web_url": format!("{base}/{full}"),
+                    "namespace": crate::entities::project::namespace_basic(&ns, &config),
+                }))
+            })
+            .collect::<Result<Vec<_>, Error>>()
+    })?;
+    // Grape keeps the headers of the last `paginate`: the projects'.
+    Ok(Resp::ok(json!({"groups": gs, "projects": ps})).paginated(&req, &page, projects.len(), &[]))
 }

@@ -10,6 +10,7 @@
 //! timestamps, tokens, SHAs and database ids with stable placeholders.
 
 pub mod normalize;
+pub mod oauth;
 mod pipelines;
 pub use pipelines::ci_yaml;
 
@@ -84,6 +85,12 @@ pub struct Scenario {
     pub(crate) ci_created_done: usize,
     /// The pipeline `ci_pipeline` started.
     ci_run: Option<pipelines::CiRun>,
+    /// The CSRF token of each web session (by its cookie header), from its last page.
+    pub(crate) csrf: std::collections::HashMap<String, String>,
+    /// The last HTML page `send_web` got.
+    pub(crate) last_html: Option<String>,
+    /// Response headers the step being recorded compares besides `COMPARED_HEADERS`.
+    pub(crate) extra_compared: Vec<String>,
 }
 
 /// One HTTP response with its parsed JSON body.
@@ -281,6 +288,14 @@ async fn start_labrat(external_url: &str, ssh_port: u16) -> Target {
         .await
         .unwrap();
     let uid = r["id"].as_i64().expect("claude user");
+    // On the reference instance `claude` has existed for long: EE has settled its highest
+    // role (a license seat), which takes ten minutes for a new user.
+    app.db
+        .tx(|c| {
+            c.execute("UPDATE users SET created_at = 1577836800000 WHERE id = ?1", [uid])?;
+            Ok::<_, labrat_core::Error>(())
+        })
+        .unwrap();
     let t: Value = http
         .post(format!("{base}/api/v4/users/{uid}/personal_access_tokens"))
         .header("PRIVATE-TOKEN", &root_token)
@@ -381,6 +396,14 @@ impl Scenario {
         let expected_ci_created = fixture.as_ref().and_then(|v| v["ci_created"].as_array()).map(|a| a.iter().filter_map(Value::as_i64).collect());
         let expected = fixture.map(|v| v["steps"].as_array().unwrap().clone());
         let mut norm = Normalizer::new(&target.public_base, &run);
+        // Behind a proxy, GitLab's web and OAuth responses name the instance by the host requests
+        // reach it at (over plain `http` when the proxy terminates TLS): that's the base too.
+        if target.recording && target.base != target.public_base {
+            let host = target.base.split_once("://").map(|(_, h)| h).unwrap_or(&target.base).trim_end_matches('/').to_string();
+            for scheme in ["https", "http"] {
+                norm.aliases.push((format!("{scheme}://{host}"), target.public_base.trim_end_matches('/').to_string()));
+            }
+        }
         norm.set_today(&days_to_date(started_at.div_euclid(86_400_000)));
         Scenario {
             name: name.to_string(),
@@ -414,6 +437,9 @@ impl Scenario {
             expected_ci_created,
             ci_created_done: 0,
             ci_run: None,
+            csrf: Default::default(),
+            last_html: None,
+            extra_compared: vec![],
         }
     }
 
@@ -889,8 +915,12 @@ impl Scenario {
             format!("{}/api/v4{}", self.target.base, path)
         };
         let mut rb = self.http.request(method.clone(), &url);
-        if let Some(t) = token {
-            rb = rb.header("PRIVATE-TOKEN", t);
+        // `Bearer <token>` goes in an `Authorization` header (OAuth tokens), anything else in
+        // `PRIVATE-TOKEN`.
+        match token {
+            Some(t) if t.starts_with("Bearer ") => rb = rb.header("Authorization", t),
+            Some(t) => rb = rb.header("PRIVATE-TOKEN", t),
+            None => {}
         }
         if method == Method::GET || method == Method::DELETE {
             if let Value::Object(m) = &body {
@@ -1035,6 +1065,10 @@ impl Scenario {
         }
     }
 
+    pub(crate) async fn sync_clock_pub(&mut self) {
+        self.sync_clock().await
+    }
+
     async fn sync_clock(&mut self) {
         let elapsed = self.started.elapsed().as_millis() as i64;
         if self.target.recording {
@@ -1149,7 +1183,8 @@ impl Scenario {
         });
         // A caching proxy in front of the instance rewrites the `Cache-Control` of error pages,
         // so recordings made through one leave it out, and replays follow the recording.
-        let proxied = self.target.recording && !self.extra_headers.is_empty() && status != 200;
+        let cache = headers.get("cache-control").and_then(|v| v.to_str().ok()).unwrap_or("");
+        let proxied = self.target.recording && !self.extra_headers.is_empty() && (status != 200 || cache.contains("public"));
         let unrecorded = self.expected.as_ref().and_then(|e| e.get(self.steps.len())).is_some_and(|e| e["body"].get("cache-control").is_none());
         if proxied || unrecorded {
             body.as_object_mut().unwrap().remove("cache-control");
@@ -1188,8 +1223,9 @@ impl Scenario {
 
     pub fn record(&mut self, label: &str, method: &Method, path: &str, res: &Res, kind: &str) {
         let mut headers = Map::new();
-        for h in COMPARED_HEADERS {
-            if let Some(v) = res.headers.get(*h) {
+        let extra: Vec<String> = self.extra_compared.clone();
+        for h in COMPARED_HEADERS.iter().copied().chain(extra.iter().map(String::as_str)) {
+            if let Some(v) = res.headers.get(h) {
                 headers.insert(
                     h.to_string(),
                     Value::String(v.to_str().unwrap_or("").to_string()),
@@ -1271,8 +1307,9 @@ impl Scenario {
                 );
             }
             if let Ok(base) = std::env::var("GITLAB_URL") {
+                let host = base.split_once("://").map(|(_, h)| h).unwrap_or(&base).to_string();
                 assert!(
-                    base == self.target.public_base || !text.contains(&base),
+                    base == self.target.public_base || !text.contains(&format!("://{host}")),
                     "not writing {}: it contains the proxy URL {base}",
                     path.display()
                 );

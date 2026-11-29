@@ -1,0 +1,2081 @@
+{
+  "scenario": "oauth_token_grants",
+  "base": "http://localhost:8929",
+  "ssh_port": 2424,
+  "run": "rd4c903",
+  "steps": [
+    {
+      "label": "ana",
+      "request": "POST /users",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<user:1>",
+        "username": "ana-<RUN>",
+        "public_email": null,
+        "name": "ana",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/ana-<RUN>",
+        "created_at": "<TIME>",
+        "bio": "",
+        "location": "",
+        "linkedin": "",
+        "twitter": "",
+        "discord": "",
+        "website_url": "",
+        "github": "",
+        "job_title": "",
+        "pronouns": null,
+        "organization": "",
+        "bot": false,
+        "work_information": null,
+        "followers": 0,
+        "following": 0,
+        "is_followed": false,
+        "local_time": null,
+        "last_sign_in_at": null,
+        "confirmed_at": "<TIME>",
+        "last_activity_on": null,
+        "email": "ana-<RUN>@example.com",
+        "theme_id": "<other:theme_id:1>",
+        "color_scheme_id": "<other:color_scheme_id:1>",
+        "projects_limit": 100000,
+        "current_sign_in_at": null,
+        "identities": [],
+        "can_create_group": true,
+        "can_create_project": true,
+        "two_factor_enabled": false,
+        "external": false,
+        "private_profile": false,
+        "commit_email": "ana-<RUN>@example.com",
+        "preferred_language": "en",
+        "is_admin": false,
+        "note": null,
+        "namespace_id": "<namespace:1>",
+        "created_by": {
+          "id": "<user:2>",
+          "username": "claude",
+          "public_email": null,
+          "name": "Claude",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+          "web_url": "<BASE>/claude"
+        }
+      }
+    },
+    {
+      "label": "ana token",
+      "request": "POST /users/<user:1>/personal_access_tokens",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<token:1>",
+        "name": "t",
+        "revoked": false,
+        "created_at": "<TIME>",
+        "description": null,
+        "scopes": [
+          "api"
+        ],
+        "user_id": "<user:1>",
+        "last_used_at": null,
+        "active": true,
+        "granular": false,
+        "expires_at": "2027-11-29",
+        "token": "<TOKEN>"
+      }
+    },
+    {
+      "label": "blk",
+      "request": "POST /users",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<user:3>",
+        "username": "blk-<RUN>",
+        "public_email": null,
+        "name": "blk",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/blk-<RUN>",
+        "created_at": "<TIME>",
+        "bio": "",
+        "location": "",
+        "linkedin": "",
+        "twitter": "",
+        "discord": "",
+        "website_url": "",
+        "github": "",
+        "job_title": "",
+        "pronouns": null,
+        "organization": "",
+        "bot": false,
+        "work_information": null,
+        "followers": 0,
+        "following": 0,
+        "is_followed": false,
+        "local_time": null,
+        "last_sign_in_at": null,
+        "confirmed_at": "<TIME>",
+        "last_activity_on": null,
+        "email": "blk-<RUN>@example.com",
+        "theme_id": "<other:theme_id:1>",
+        "color_scheme_id": "<other:color_scheme_id:1>",
+        "projects_limit": 100000,
+        "current_sign_in_at": null,
+        "identities": [],
+        "can_create_group": true,
+        "can_create_project": true,
+        "two_factor_enabled": false,
+        "external": false,
+        "private_profile": false,
+        "commit_email": "blk-<RUN>@example.com",
+        "preferred_language": "en",
+        "is_admin": false,
+        "note": null,
+        "namespace_id": "<namespace:2>",
+        "created_by": {
+          "id": "<user:2>",
+          "username": "claude",
+          "public_email": null,
+          "name": "Claude",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+          "web_url": "<BASE>/claude"
+        }
+      }
+    },
+    {
+      "label": "blk token",
+      "request": "POST /users/<user:3>/personal_access_tokens",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<token:2>",
+        "name": "t",
+        "revoked": false,
+        "created_at": "<TIME>",
+        "description": null,
+        "scopes": [
+          "api"
+        ],
+        "user_id": "<user:3>",
+        "last_used_at": null,
+        "active": true,
+        "granular": false,
+        "expires_at": "2027-11-29",
+        "token": "<TOKEN>"
+      }
+    },
+    {
+      "label": "confidential app",
+      "request": "POST /applications",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<application:1>",
+        "application_id": "<OAUTH:1>",
+        "application_name": "Conf-<RUN>",
+        "callback_url": "http://cb.example/cb",
+        "confidential": true,
+        "scopes": [
+          "api",
+          "read_user",
+          "openid"
+        ],
+        "secret": "<OAUTH:2>"
+      }
+    },
+    {
+      "label": "public app",
+      "request": "POST /applications",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<application:2>",
+        "application_id": "<OAUTH:3>",
+        "application_name": "Pub-<RUN>",
+        "callback_url": "http://cb.example/cb",
+        "confidential": false,
+        "scopes": [
+          "read_user",
+          "api"
+        ],
+        "secret": "<OAUTH:4>"
+      }
+    },
+    {
+      "label": "code 1 authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s&scope=read_user",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Conf-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:1>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "s",
+          "response_type": "code",
+          "scope": "read_user",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "code 1 approve",
+      "request": "POST /oauth/authorize",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "http://cb.example/cb?code=<OAUTH:5>&state=s"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "code: missing code",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_request\", error_description=\"Missing required parameter: code.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_request",
+        "error_description": "Missing required parameter: code."
+      }
+    },
+    {
+      "label": "code: wrong code",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_grant\", error_description=\"The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_grant",
+        "error_description": "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+      }
+    },
+    {
+      "label": "code: wrong redirect uri",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_grant\", error_description=\"The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_grant",
+        "error_description": "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+      }
+    },
+    {
+      "label": "code: no redirect uri",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_request\", error_description=\"Missing required parameter: redirect_uri.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_request",
+        "error_description": "Missing required parameter: redirect_uri."
+      }
+    },
+    {
+      "label": "code: no client",
+      "request": "POST /oauth/token",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_client\", error_description=\"Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_client",
+        "error_description": "Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method."
+      }
+    },
+    {
+      "label": "code: no secret",
+      "request": "POST /oauth/token",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_client\", error_description=\"Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_client",
+        "error_description": "Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method."
+      }
+    },
+    {
+      "label": "code: wrong secret",
+      "request": "POST /oauth/token",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_client\", error_description=\"Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_client",
+        "error_description": "Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method."
+      }
+    },
+    {
+      "label": "code: other client",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_grant\", error_description=\"The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_grant",
+        "error_description": "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+      }
+    },
+    {
+      "label": "code: basic auth",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:6>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:7>",
+        "scope": "read_user",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "code: reused",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_grant\", error_description=\"The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_grant",
+        "error_description": "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+      }
+    },
+    {
+      "label": "info after code reuse",
+      "request": "GET /oauth/token/info",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+        "resource_owner_id": "<user:1>",
+        "scope": [
+          "read_user"
+        ],
+        "expires_in": 7200,
+        "application": {
+          "uid": "<OAUTH:1>"
+        },
+        "created_at": "<EPOCH>",
+        "scopes": [
+          "read_user"
+        ],
+        "expires_in_seconds": 7200
+      }
+    },
+    {
+      "label": "code 2 authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s&scope=read_user+openid",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Conf-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:1>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "s",
+          "response_type": "code",
+          "scope": "read_user openid",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "code 2 approve",
+      "request": "POST /oauth/authorize",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "http://cb.example/cb?code=<OAUTH:8>&state=s"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "code: basic and post auth",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:9>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:10>",
+        "scope": "read_user openid",
+        "created_at": "<EPOCH>",
+        "id_token": {
+          "header": {
+            "typ": "JWT",
+            "kid": "<OAUTH:11>",
+            "alg": "RS256"
+          },
+          "claims": {
+            "iss": "<BASE>",
+            "sub": "<user:1>",
+            "aud": "<OAUTH:1>",
+            "exp": "<EPOCH>",
+            "iat": "<EPOCH>",
+            "auth_time": "<EPOCH>",
+            "sub_legacy": "<OAUTH:12>",
+            "name": "ana",
+            "nickname": "ana-<RUN>",
+            "preferred_username": "ana-<RUN>",
+            "profile": "<BASE>/ana-<RUN>",
+            "picture": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+            "groups_direct": []
+          }
+        }
+      }
+    },
+    {
+      "label": "code 3 authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s&scope=api",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Conf-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:1>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "s",
+          "response_type": "code",
+          "scope": "api",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "code 3 approve",
+      "request": "POST /oauth/authorize",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "http://cb.example/cb?code=<OAUTH:13>&state=s"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "code: json body",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:14>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:15>",
+        "scope": "api",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "public code authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:3>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s&scope=read_user",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Pub-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:3>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "s",
+          "response_type": "code",
+          "scope": "read_user",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "public code approve",
+      "request": "POST /oauth/authorize",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "http://cb.example/cb?code=<OAUTH:16>&state=s"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "public: no secret",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:17>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:18>",
+        "scope": "read_user",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "public code 2 authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:3>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s&scope=read_user",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Pub-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:3>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "s",
+          "response_type": "code",
+          "scope": "read_user",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "public code 2 approve",
+      "request": "POST /oauth/authorize",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "http://cb.example/cb?code=<OAUTH:19>&state=s"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "public: wrong secret",
+      "request": "POST /oauth/token",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_client\", error_description=\"Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_client",
+        "error_description": "Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method."
+      }
+    },
+    {
+      "label": "public: no client id",
+      "request": "POST /oauth/token",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_client\", error_description=\"Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_client",
+        "error_description": "Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method."
+      }
+    },
+    {
+      "label": "pkce code authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:3>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s&scope=read_user&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Pub-<RUN>",
+        "fields": {
+          "code_challenge_method": "S256",
+          "client_id": "<OAUTH:3>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "s",
+          "response_type": "code",
+          "scope": "read_user",
+          "nonce": "",
+          "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "pkce code approve",
+      "request": "POST /oauth/authorize",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "http://cb.example/cb?code=<OAUTH:20>&state=s"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "pkce: no verifier",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_request\", error_description=\"Missing required parameter: code_verifier.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_request",
+        "error_description": "Missing required parameter: code_verifier."
+      }
+    },
+    {
+      "label": "pkce: wrong verifier",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_grant\", error_description=\"The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_grant",
+        "error_description": "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+      }
+    },
+    {
+      "label": "pkce: right verifier after a wrong one",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:21>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:22>",
+        "scope": "read_user",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "pkce code 2 authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:3>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s&scope=read_user&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Pub-<RUN>",
+        "fields": {
+          "code_challenge_method": "S256",
+          "client_id": "<OAUTH:3>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "s",
+          "response_type": "code",
+          "scope": "read_user",
+          "nonce": "",
+          "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "pkce code 2 approve",
+      "request": "POST /oauth/authorize",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "http://cb.example/cb?code=<OAUTH:23>&state=s"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "pkce: S256",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:24>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:25>",
+        "scope": "read_user",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "pkce plain code authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:3>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s&scope=read_user&code_challenge=dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk&code_challenge_method=plain",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Pub-<RUN>",
+        "fields": {
+          "code_challenge_method": "plain",
+          "client_id": "<OAUTH:3>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "s",
+          "response_type": "code",
+          "scope": "read_user",
+          "nonce": "",
+          "code_challenge": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "pkce plain code approve",
+      "request": "POST /oauth/authorize",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "http://cb.example/cb?code=<OAUTH:26>&state=s"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "pkce: plain",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:27>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:28>",
+        "scope": "read_user",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "code without challenge authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s&scope=read_user",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "redirect",
+        "to": "http://cb.example/cb?code=<OAUTH:29>&state=s"
+      }
+    },
+    {
+      "label": "pkce: verifier without challenge",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_grant\", error_description=\"The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_grant",
+        "error_description": "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+      }
+    },
+    {
+      "label": "code for refresh authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s&scope=api+read_user",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Conf-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:1>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "s",
+          "response_type": "code",
+          "scope": "api read_user",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "code for refresh approve",
+      "request": "POST /oauth/authorize",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "http://cb.example/cb?code=<OAUTH:30>&state=s"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "tokens to refresh",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:31>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:32>",
+        "scope": "api read_user",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "refresh: no client",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_grant\", error_description=\"The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_grant",
+        "error_description": "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+      }
+    },
+    {
+      "label": "refresh: no secret",
+      "request": "POST /oauth/token",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_client\", error_description=\"Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_client",
+        "error_description": "Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method."
+      }
+    },
+    {
+      "label": "refresh: missing token",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_request\", error_description=\"Missing required parameter: refresh_token.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_request",
+        "error_description": "Missing required parameter: refresh_token."
+      }
+    },
+    {
+      "label": "refresh: unknown token",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_grant\", error_description=\"The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_grant",
+        "error_description": "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+      }
+    },
+    {
+      "label": "refresh: other client",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_grant\", error_description=\"The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_grant",
+        "error_description": "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+      }
+    },
+    {
+      "label": "refresh: wider scope",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_scope\", error_description=\"The requested scope is invalid, unknown, or malformed.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_scope",
+        "error_description": "The requested scope is invalid, unknown, or malformed."
+      }
+    },
+    {
+      "label": "refresh: narrower scope",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:33>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:34>",
+        "scope": "read_user",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "old access token after refresh",
+      "request": "GET /user",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": "Bearer realm=\"Protected by OAuth 2.0\", error=\"invalid_token\", error_description=\"Token was revoked. You have to re-authorize from the user.\""
+      },
+      "body": {
+        "error": "invalid_token",
+        "error_description": "Token was revoked. You have to re-authorize from the user."
+      }
+    },
+    {
+      "label": "old token info after refresh",
+      "request": "GET /oauth/token/info",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_token\", error_description=\"The access token is invalid\""
+      },
+      "body": {
+        "error": "invalid_token",
+        "error_description": "The access token is invalid",
+        "state": "unauthorized"
+      }
+    },
+    {
+      "label": "refresh: old token again",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_grant\", error_description=\"The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_grant",
+        "error_description": "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+      }
+    },
+    {
+      "label": "refresh: keeps the narrower scope",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:35>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:36>",
+        "scope": "read_user",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "refreshed token",
+      "request": "GET /user",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<user:1>",
+        "username": "ana-<RUN>",
+        "public_email": null,
+        "name": "ana",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/ana-<RUN>",
+        "created_at": "<TIME>",
+        "bio": "",
+        "location": "",
+        "linkedin": "",
+        "twitter": "",
+        "discord": "",
+        "website_url": "",
+        "github": "",
+        "job_title": "",
+        "pronouns": null,
+        "organization": "",
+        "bot": false,
+        "work_information": null,
+        "local_time": null,
+        "last_sign_in_at": "<TIME>",
+        "confirmed_at": "<TIME>",
+        "last_activity_on": "<TODAY>",
+        "email": "ana-<RUN>@example.com",
+        "theme_id": "<other:theme_id:1>",
+        "color_scheme_id": "<other:color_scheme_id:1>",
+        "projects_limit": 100000,
+        "current_sign_in_at": "<TIME>",
+        "identities": [],
+        "can_create_group": true,
+        "can_create_project": true,
+        "two_factor_enabled": false,
+        "external": false,
+        "private_profile": false,
+        "commit_email": "ana-<RUN>@example.com",
+        "preferred_language": "en"
+      }
+    },
+    {
+      "label": "refresh: public client",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:37>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:38>",
+        "scope": "read_user",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "password",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:39>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:40>",
+        "scope": "api",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "password: no client",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:41>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:42>",
+        "scope": "api",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "password: public client",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:43>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:44>",
+        "scope": "api",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "password: client without secret",
+      "request": "POST /oauth/token",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_client\", error_description=\"Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_client",
+        "error_description": "Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method."
+      }
+    },
+    {
+      "label": "password: wrong secret",
+      "request": "POST /oauth/token",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_client\", error_description=\"Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_client",
+        "error_description": "Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method."
+      }
+    },
+    {
+      "label": "password: email login",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:45>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:46>",
+        "scope": "api",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "password: wrong password",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_grant\", error_description=\"The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_grant",
+        "error_description": "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+      }
+    },
+    {
+      "label": "password: unknown user",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_grant\", error_description=\"The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_grant",
+        "error_description": "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+      }
+    },
+    {
+      "label": "password: no password",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_grant\", error_description=\"The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_grant",
+        "error_description": "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+      }
+    },
+    {
+      "label": "password: scope",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:47>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:48>",
+        "scope": "read_user openid",
+        "created_at": "<EPOCH>",
+        "id_token": {
+          "header": {
+            "typ": "JWT",
+            "kid": "<OAUTH:11>",
+            "alg": "RS256"
+          },
+          "claims": {
+            "iss": "<BASE>",
+            "sub": "<user:1>",
+            "aud": "<OAUTH:1>",
+            "exp": "<EPOCH>",
+            "iat": "<EPOCH>",
+            "auth_time": "<EPOCH>",
+            "sub_legacy": "<OAUTH:12>",
+            "name": "ana",
+            "nickname": "ana-<RUN>",
+            "preferred_username": "ana-<RUN>",
+            "profile": "<BASE>/ana-<RUN>",
+            "picture": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+            "groups_direct": []
+          }
+        }
+      }
+    },
+    {
+      "label": "password: scope the app lacks",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_scope\", error_description=\"The requested scope is invalid, unknown, or malformed.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_scope",
+        "error_description": "The requested scope is invalid, unknown, or malformed."
+      }
+    },
+    {
+      "label": "password: no client, scope",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:49>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:50>",
+        "scope": "read_user",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "block",
+      "request": "POST /users/<user:3>/block",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": true
+    },
+    {
+      "label": "password: blocked user",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_grant\", error_description=\"The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_grant",
+        "error_description": "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+      }
+    },
+    {
+      "label": "client credentials",
+      "request": "POST /oauth/token",
+      "status": 422,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "title": "The change you requested was rejected (422)"
+      }
+    },
+    {
+      "label": "client credentials: wrong secret",
+      "request": "POST /oauth/token",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_client\", error_description=\"Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_client",
+        "error_description": "Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method."
+      }
+    },
+    {
+      "label": "client credentials: public client",
+      "request": "POST /oauth/token",
+      "status": 422,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "title": "The change you requested was rejected (422)"
+      }
+    },
+    {
+      "label": "implicit grant",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"unsupported_grant_type\", error_description=\"The authorization grant type is not supported by the authorization server.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unsupported_grant_type",
+        "error_description": "The authorization grant type is not supported by the authorization server."
+      }
+    },
+    {
+      "label": "unknown grant",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"unsupported_grant_type\", error_description=\"The authorization grant type is not supported by the authorization server.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "unsupported_grant_type",
+        "error_description": "The authorization grant type is not supported by the authorization server."
+      }
+    },
+    {
+      "label": "no grant",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_request\", error_description=\"Missing required parameter: grant_type.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_request",
+        "error_description": "Missing required parameter: grant_type."
+      }
+    },
+    {
+      "label": "nothing",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_request\", error_description=\"Missing required parameter: grant_type.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_request",
+        "error_description": "Missing required parameter: grant_type."
+      }
+    },
+    {
+      "label": "token by GET",
+      "request": "GET /oauth/token",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/users/sign_in"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "info",
+      "request": "GET /oauth/token/info",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+        "resource_owner_id": "<user:1>",
+        "scope": [
+          "api"
+        ],
+        "expires_in": 7195,
+        "application": {
+          "uid": "<OAUTH:1>"
+        },
+        "created_at": "<EPOCH>",
+        "scopes": [
+          "api"
+        ],
+        "expires_in_seconds": 7195
+      }
+    },
+    {
+      "label": "info by param",
+      "request": "GET /oauth/token/info?access_token=<OAUTH:39>",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+        "resource_owner_id": "<user:1>",
+        "scope": [
+          "api"
+        ],
+        "expires_in": 7195,
+        "application": {
+          "uid": "<OAUTH:1>"
+        },
+        "created_at": "<EPOCH>",
+        "scopes": [
+          "api"
+        ],
+        "expires_in_seconds": 7195
+      }
+    },
+    {
+      "label": "info without token",
+      "request": "GET /oauth/token/info",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_token\", error_description=\"The access token is invalid\""
+      },
+      "body": {
+        "error": "invalid_token",
+        "error_description": "The access token is invalid",
+        "state": "unauthorized"
+      }
+    },
+    {
+      "label": "info unknown token",
+      "request": "GET /oauth/token/info",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_token\", error_description=\"The access token is invalid\""
+      },
+      "body": {
+        "error": "invalid_token",
+        "error_description": "The access token is invalid",
+        "state": "unauthorized"
+      }
+    },
+    {
+      "label": "info with a refresh token",
+      "request": "GET /oauth/token/info",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_token\", error_description=\"The access token is invalid\""
+      },
+      "body": {
+        "error": "invalid_token",
+        "error_description": "The access token is invalid",
+        "state": "unauthorized"
+      }
+    },
+    {
+      "label": "introspect",
+      "request": "POST /oauth/introspect",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+        "active": true,
+        "scope": "api",
+        "client_id": "<OAUTH:1>",
+        "token_type": "Bearer",
+        "exp": "<EPOCH>",
+        "iat": "<EPOCH>"
+      }
+    },
+    {
+      "label": "introspect refresh token",
+      "request": "POST /oauth/introspect",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+        "active": true,
+        "scope": "api",
+        "client_id": "<OAUTH:1>",
+        "token_type": "Bearer",
+        "exp": "<EPOCH>",
+        "iat": "<EPOCH>"
+      }
+    },
+    {
+      "label": "introspect with bearer",
+      "request": "POST /oauth/introspect",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_token\", error_description=\"The access token is invalid\""
+      },
+      "body": {
+        "error": "invalid_token",
+        "error_description": "The access token is invalid",
+        "state": "unauthorized"
+      }
+    },
+    {
+      "label": "introspect without client",
+      "request": "POST /oauth/introspect",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_request\", error_description=\"Request need to be authorized. Required parameter for authorizing request is missing or invalid.\""
+      },
+      "body": {
+        "error": "invalid_request",
+        "error_description": "Request need to be authorized. Required parameter for authorizing request is missing or invalid."
+      }
+    },
+    {
+      "label": "introspect by public client",
+      "request": "POST /oauth/introspect",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+        "active": false
+      }
+    },
+    {
+      "label": "introspect unknown",
+      "request": "POST /oauth/introspect",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+        "active": false
+      }
+    },
+    {
+      "label": "revoke: no client",
+      "request": "POST /oauth/revoke",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+        "error": "unauthorized_client",
+        "error_description": "You are not authorized to revoke this token"
+      }
+    },
+    {
+      "label": "revoke: other client",
+      "request": "POST /oauth/revoke",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+        "error": "unauthorized_client",
+        "error_description": "You are not authorized to revoke this token"
+      }
+    },
+    {
+      "label": "revoke: unknown token",
+      "request": "POST /oauth/revoke",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {}
+    },
+    {
+      "label": "revoke: no token",
+      "request": "POST /oauth/revoke",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {}
+    },
+    {
+      "label": "revoke refresh token",
+      "request": "POST /oauth/revoke",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {}
+    },
+    {
+      "label": "access token after its refresh token is revoked",
+      "request": "GET /user",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": "Bearer realm=\"Protected by OAuth 2.0\", error=\"invalid_token\", error_description=\"Token was revoked. You have to re-authorize from the user.\""
+      },
+      "body": {
+        "error": "invalid_token",
+        "error_description": "Token was revoked. You have to re-authorize from the user."
+      }
+    },
+    {
+      "label": "refresh after revoke",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_grant\", error_description=\"The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_grant",
+        "error_description": "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+      }
+    },
+    {
+      "label": "another password token",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:51>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:52>",
+        "scope": "api",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "revoke access token",
+      "request": "POST /oauth/revoke",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {}
+    },
+    {
+      "label": "after revoke",
+      "request": "GET /user",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": "Bearer realm=\"Protected by OAuth 2.0\", error=\"invalid_token\", error_description=\"Token was revoked. You have to re-authorize from the user.\""
+      },
+      "body": {
+        "error": "invalid_token",
+        "error_description": "Token was revoked. You have to re-authorize from the user."
+      }
+    },
+    {
+      "label": "info after revoke",
+      "request": "GET /oauth/token/info",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_token\", error_description=\"The access token is invalid\""
+      },
+      "body": {
+        "error": "invalid_token",
+        "error_description": "The access token is invalid",
+        "state": "unauthorized"
+      }
+    },
+    {
+      "label": "refresh a revoked access token's refresh token",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_grant\", error_description=\"The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_grant",
+        "error_description": "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+      }
+    },
+    {
+      "label": "revoke again",
+      "request": "POST /oauth/revoke",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {}
+    },
+    {
+      "label": "revoke: public client",
+      "request": "POST /oauth/revoke",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {}
+    },
+    {
+      "label": "public token after revoke",
+      "request": "GET /user",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "www-authenticate": "Bearer realm=\"Protected by OAuth 2.0\", error=\"invalid_token\", error_description=\"Token was revoked. You have to re-authorize from the user.\""
+      },
+      "body": {
+        "error": "invalid_token",
+        "error_description": "Token was revoked. You have to re-authorize from the user."
+      }
+    }
+  ],
+  "times": [
+    25,
+    668,
+    710,
+    1366,
+    1413,
+    1454,
+    8553,
+    8620,
+    8678,
+    8693,
+    8709,
+    8723,
+    8738,
+    8752,
+    8765,
+    8818,
+    8835,
+    8866,
+    8881,
+    8894,
+    8973,
+    9018,
+    9102,
+    9182,
+    9240,
+    9283,
+    9372,
+    9425,
+    9465,
+    9539,
+    9583,
+    9637,
+    9651,
+    9715,
+    9768,
+    9787,
+    9807,
+    9843,
+    9923,
+    9970,
+    10010,
+    10090,
+    10132,
+    10169,
+    10229,
+    10247,
+    10324,
+    10370,
+    10412,
+    10432,
+    10454,
+    10501,
+    10535,
+    10550,
+    10571,
+    10637,
+    10660,
+    10680,
+    10698,
+    10736,
+    10771,
+    10799,
+    11397,
+    11979,
+    12548,
+    13112,
+    13728,
+    14303,
+    14347,
+    14365,
+    14388,
+    15015,
+    15570,
+    16137,
+    16216,
+    16250,
+    16297,
+    16374,
+    16414,
+    16430,
+    16450,
+    16468,
+    16488,
+    16518,
+    16538,
+    16558,
+    16577,
+    16618,
+    16664,
+    16688,
+    16739,
+    16753,
+    16767,
+    16785,
+    16846,
+    16865,
+    16881,
+    16930,
+    17007,
+    17027,
+    17045,
+    17067,
+    17653,
+    17675,
+    17696,
+    17714,
+    17731,
+    17752,
+    17768
+  ],
+  "done_times": [
+    668,
+    710,
+    1366,
+    1413,
+    1454,
+    1491,
+    8620,
+    8678,
+    8693,
+    8709,
+    8722,
+    8738,
+    8752,
+    8765,
+    8818,
+    8835,
+    8866,
+    8881,
+    8894,
+    8973,
+    9017,
+    9102,
+    9182,
+    9240,
+    9283,
+    9372,
+    9425,
+    9465,
+    9539,
+    9583,
+    9637,
+    9651,
+    9715,
+    9768,
+    9787,
+    9807,
+    9843,
+    9923,
+    9969,
+    10010,
+    10090,
+    10132,
+    10169,
+    10229,
+    10247,
+    10324,
+    10370,
+    10412,
+    10432,
+    10454,
+    10501,
+    10535,
+    10550,
+    10571,
+    10637,
+    10660,
+    10680,
+    10698,
+    10736,
+    10771,
+    10799,
+    11397,
+    11979,
+    12548,
+    13112,
+    13728,
+    14303,
+    14347,
+    14365,
+    14388,
+    15015,
+    15570,
+    16137,
+    16216,
+    16250,
+    16297,
+    16374,
+    16414,
+    16430,
+    16450,
+    16468,
+    16488,
+    16518,
+    16538,
+    16558,
+    16577,
+    16618,
+    16664,
+    16688,
+    16739,
+    16753,
+    16767,
+    16785,
+    16846,
+    16865,
+    16881,
+    16930,
+    17007,
+    17027,
+    17045,
+    17067,
+    17653,
+    17675,
+    17696,
+    17714,
+    17731,
+    17752,
+    17768,
+    17790
+  ],
+  "ci_times": [],
+  "ci_picks": [],
+  "ci_created": [],
+  "started_at": 1795962509298
+}

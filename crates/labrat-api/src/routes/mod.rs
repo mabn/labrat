@@ -21,6 +21,7 @@ pub mod repository;
 pub mod todos;
 pub mod users;
 pub mod access_tokens;
+pub mod applications;
 pub mod approvals;
 pub mod merge_trains;
 pub mod mr_blocks;

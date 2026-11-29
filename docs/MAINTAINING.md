@@ -272,6 +272,11 @@ GitLab drops the job as `runner_unsupported`.
 How the proxy and the tunnel are handled:
 - **Proxy headers** go to every API call, to `git` (`http.extraHeader`), and to every webhook the
   scenarios create, as custom headers.
+- **The proxy's host name:** EE's web and OAuth responses (redirects, discovery documents, the
+  device flow's URLs) name the instance by the host requests reach it at, over plain `http`.
+  The harness compares that host as the instance's base URL too.
+- **Cloudflare's cache rules** rewrite the `Cache-Control` of public pages, so browser
+  downloads of public files are recorded without it.
 - **Fixtures never mention them.** They are removed from every recorded response. A fixture
   that still mentions them, or the proxy's cookies, is not written.
 - **Tunnel deliveries:** the proxy's response headers in GitLab's hook logs are replaced by what
@@ -353,6 +358,25 @@ Rules:
 - **Commit the fixture together with the scenario and the labrat change** that makes it pass.
 - **Read the fixture diff before committing** (`git diff tests/conformance/fixtures/`). It shows
   what GitLab actually answered.
+
+### OAuth and browser scenarios
+
+The `oauth_*`, `raw_downloads` and `upload_downloads` scenarios act as a browser too
+(`tests/conformance/src/oauth.rs`):
+
+- They sign in users other than `claude` through the web form, follow the consent and device
+  pages, and post their forms with the page's CSRF token. HTML pages are recorded as what a
+  browser acts on (the form fields, an error message, a flash notice), not as markup.
+- Applications owned by a user or a group, and the admin options the applications API doesn't
+  take (`trusted`, `device_code_enabled`), are made through GitLab's web forms while recording
+  (not recorded) and through `/-/labrat/oauth/applications` when replaying.
+- `GET /applications` lists every instance application, so each scenario first deletes the
+  ones earlier runs left (their names carry a run token). It stops if the instance has
+  applications no scenario made: delete those by hand first.
+- GitLab allows five dynamic client registrations (`/oauth/register`) an hour from one
+  address: record `oauth_openid` at most once an hour, or the registrations come back 429.
+- `oauth_device` waits out a device code's five minutes, so it takes about six minutes to
+  record.
 
 ### Timing noise
 

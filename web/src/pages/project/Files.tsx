@@ -219,11 +219,24 @@ export function Blob({ parts }: { parts: string[] }) {
             </>
           )}
         </div>
-        {binary ? (
+        {/\.(png|jpe?g|gif|webp|bmp|ico|svg)$/i.test(path) ? (
+          // Loaded like GitLab's blob viewer: from `/-/raw/`, with the session.
+          <div style={{ padding: 24, textAlign: 'center' }}>
+            <img src={`/${project.path_with_namespace}/-/raw/${ref_}/${encPath(path)}`} alt={path} style={{ maxWidth: '100%' }} />
+          </div>
+        ) : /\.(mp4|m4v|mov|webm|ogv)$/i.test(path) ? (
+          <div style={{ padding: 24, textAlign: 'center' }}>
+            <video src={`/${project.path_with_namespace}/-/raw/${ref_}/${encPath(path)}`} controls preload="metadata" style={{ maxWidth: '100%' }} />
+          </div>
+        ) : /\.(mp3|oga|ogg|spx|wav)$/i.test(path) ? (
+          <div style={{ padding: 24 }}>
+            <audio src={`/${project.path_with_namespace}/-/raw/${ref_}/${encPath(path)}`} controls preload="metadata" />
+          </div>
+        ) : binary ? (
           <Empty title="This file is binary and can’t be shown." />
         ) : isMd && rendered ? (
           <div style={{ padding: 24 }}>
-            <Markdown source={text} project={project} />
+            <Markdown source={text} project={project} file={{ ref: ref_, dir: path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '' }} />
           </div>
         ) : (
           <div className="blob-code">

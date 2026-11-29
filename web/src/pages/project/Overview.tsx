@@ -106,7 +106,7 @@ export function Overview() {
               </div>
               <div className="card-body" style={{ padding: 24 }}>
                 {/\.(md|markdown)$/i.test(readme.data.file_name) ? (
-                  <Markdown source={decodeContent(readme.data.content).text} project={project} />
+                  <Markdown source={decodeContent(readme.data.content).text} project={project} file={{ ref: ref_, dir: '' }} />
                 ) : (
                   <pre style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{decodeContent(readme.data.content).text}</pre>
                 )}

@@ -447,3 +447,18 @@ fieldset.ee-only { border: 0; padding: 0; margin: 0; min-width: 0; }
 .ee-note { margin-bottom: 8px; }
 .ee-badge { font-size: 10px; padding: 0 5px; margin-left: 6px; vertical-align: middle; font-weight: 600; }
 .sidebar-block-head fieldset.ee-only { margin-left: auto; }
+
+/* Media embedded in Markdown (images, videos and audio from uploads or the repository). */
+.md img,
+.md video {
+  max-width: 100%;
+}
+.md .media-container {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 100%;
+}
+.md .media-container > a {
+  font-size: 12px;
+}

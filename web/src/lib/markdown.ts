@@ -47,6 +47,18 @@ function instance(projectPath?: string): Marked {
           }
           return `<pre class="code"><code>${escape(text)}</code></pre>`;
         },
+        // `Banzai::Filter::VideoLinkFilter` and `AudioLinkFilter`: media "images" play inline.
+        image({ href, title, text }) {
+          const src = escape(href ?? '');
+          const t = title ? ` title="${escape(title)}"` : '';
+          if (VIDEO.test(href ?? '')) {
+            return `<span class="media-container video-container"><video src="${src}" controls preload="metadata" data-setup="{}"${t}></video><a href="${src}" target="_blank" rel="noopener noreferrer">${escape(text || href || '')}</a></span>`;
+          }
+          if (AUDIO.test(href ?? '')) {
+            return `<span class="media-container audio-container"><audio src="${src}" controls preload="metadata"${t}></audio><a href="${src}" target="_blank" rel="noopener noreferrer">${escape(text || href || '')}</a></span>`;
+          }
+          return `<img src="${src}" alt="${escape(text ?? '')}"${t}>`;
+        },
         listitem(item) {
           if (item.task) {
             const box = `<input type="checkbox" disabled${item.checked ? ' checked' : ''}> `;
@@ -61,31 +73,71 @@ function instance(projectPath?: string): Marked {
   return m;
 }
 
+const VIDEO = /\.(mp4|m4v|mov|webm|ogv)(\?|#|$)/i;
+const AUDIO = /\.(mp3|oga|ogg|spx|wav)(\?|#|$)/i;
+
 /** The project whose Markdown is rendered: references and upload links resolve against it. */
 export interface MarkdownProject {
   id: number;
   path_with_namespace: string;
 }
 
+/**
+ * Where a repository file's Markdown lives (a README, a `.md` file): its relative links
+ * resolve against it, as `Banzai::Filter::RepositoryLinkFilter` does: images and media to
+ * `/-/raw/` (which the browser loads with its session), other links to `/-/blob/`.
+ */
+export interface MarkdownFile {
+  ref: string;
+  /** The file's directory in the repository, without slashes at either end. */
+  dir: string;
+}
+
+let fileBase: { project: string; file: MarkdownFile } | undefined;
+
+function resolveRelative(target: string, kind: 'raw' | 'blob'): string | null {
+  if (!fileBase || !target || /^([a-z][a-z0-9+.-]*:|\/|#|\?)/i.test(target)) return null;
+  const [pathPart, suffix = ''] = target.split(/(?=[?#])/, 2);
+  const parts = (fileBase.file.dir ? fileBase.file.dir.split('/') : []).concat(pathPart.split('/'));
+  const out: string[] = [];
+  for (const p of parts) {
+    if (p === '' || p === '.') continue;
+    if (p === '..') out.pop();
+    else out.push(p);
+  }
+  return `/${fileBase.project}/-/${kind}/${fileBase.file.ref}/${out.join('/')}${suffix}`;
+}
+
 // Upload links (`/uploads/<secret>/<name>`, what the uploads API returns) point at
 // `/-/project/<id>/uploads/...`, where GitLab serves them, as its Markdown renderer does.
 let uploadsProject: number | undefined;
 DOMPurify.addHook('afterSanitizeAttributes', (node) => {
-  if (uploadsProject === undefined || !(node instanceof Element)) return;
+  if (!(node instanceof Element)) return;
   for (const attr of ['href', 'src']) {
     const v = node.getAttribute(attr);
-    if (v?.startsWith('/uploads/')) node.setAttribute(attr, `/-/project/${uploadsProject}${v}`);
+    if (!v) continue;
+    if (uploadsProject !== undefined && v.startsWith('/uploads/')) {
+      node.setAttribute(attr, `/-/project/${uploadsProject}${v}`);
+      continue;
+    }
+    // Images and media load the file itself; a link around an image (or a media fallback link)
+    // does too; other links open the file's page.
+    const raw = attr === 'src' || node.querySelector('img') !== null || !!node.parentElement?.classList.contains('media-container');
+    const resolved = resolveRelative(v, raw ? 'raw' : 'blob');
+    if (resolved) node.setAttribute(attr, resolved);
   }
 });
 
 /** Renders GitLab-flavoured Markdown (close enough for reading) to sanitized HTML. */
-export function renderMarkdown(src: string, project?: MarkdownProject): string {
+export function renderMarkdown(src: string, project?: MarkdownProject, file?: MarkdownFile): string {
   const html = instance(project?.path_with_namespace).parse(src ?? '', { async: false }) as string;
   uploadsProject = project?.id;
+  fileBase = project && file ? { project: project.path_with_namespace, file } : undefined;
   try {
-    return DOMPurify.sanitize(html, { ADD_ATTR: ['target'] });
+    return DOMPurify.sanitize(html, { ADD_ATTR: ['target', 'controls', 'preload', 'data-setup'], ADD_TAGS: ['video', 'audio'] });
   } finally {
     uploadsProject = undefined;
+    fileBase = undefined;
   }
 }
 

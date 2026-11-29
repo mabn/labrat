@@ -1,0 +1,1232 @@
+{
+  "scenario": "oauth_authorize",
+  "base": "http://localhost:8929",
+  "ssh_port": 2424,
+  "run": "r35fdad",
+  "steps": [
+    {
+      "label": "ana",
+      "request": "POST /users",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<user:1>",
+        "username": "ana-<RUN>",
+        "public_email": null,
+        "name": "ana",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/ana-<RUN>",
+        "created_at": "<TIME>",
+        "bio": "",
+        "location": "",
+        "linkedin": "",
+        "twitter": "",
+        "discord": "",
+        "website_url": "",
+        "github": "",
+        "job_title": "",
+        "pronouns": null,
+        "organization": "",
+        "bot": false,
+        "work_information": null,
+        "followers": 0,
+        "following": 0,
+        "is_followed": false,
+        "local_time": null,
+        "last_sign_in_at": null,
+        "confirmed_at": "<TIME>",
+        "last_activity_on": null,
+        "email": "ana-<RUN>@example.com",
+        "theme_id": "<other:theme_id:1>",
+        "color_scheme_id": "<other:color_scheme_id:1>",
+        "projects_limit": 100000,
+        "current_sign_in_at": null,
+        "identities": [],
+        "can_create_group": true,
+        "can_create_project": true,
+        "two_factor_enabled": false,
+        "external": false,
+        "private_profile": false,
+        "commit_email": "ana-<RUN>@example.com",
+        "preferred_language": "en",
+        "is_admin": false,
+        "note": null,
+        "namespace_id": "<namespace:1>",
+        "created_by": {
+          "id": "<user:2>",
+          "username": "claude",
+          "public_email": null,
+          "name": "Claude",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+          "web_url": "<BASE>/claude"
+        }
+      }
+    },
+    {
+      "label": "ana token",
+      "request": "POST /users/<user:1>/personal_access_tokens",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<token:1>",
+        "name": "t",
+        "revoked": false,
+        "created_at": "<TIME>",
+        "description": null,
+        "scopes": [
+          "api"
+        ],
+        "user_id": "<user:1>",
+        "last_used_at": null,
+        "active": true,
+        "granular": false,
+        "expires_at": "2027-11-29",
+        "token": "<TOKEN>"
+      }
+    },
+    {
+      "label": "adm",
+      "request": "POST /users",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<user:3>",
+        "username": "adm-<RUN>",
+        "public_email": null,
+        "name": "adm",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/adm-<RUN>",
+        "created_at": "<TIME>",
+        "bio": "",
+        "location": "",
+        "linkedin": "",
+        "twitter": "",
+        "discord": "",
+        "website_url": "",
+        "github": "",
+        "job_title": "",
+        "pronouns": null,
+        "organization": "",
+        "bot": false,
+        "work_information": null,
+        "followers": 0,
+        "following": 0,
+        "is_followed": false,
+        "local_time": null,
+        "last_sign_in_at": null,
+        "confirmed_at": "<TIME>",
+        "last_activity_on": null,
+        "email": "adm-<RUN>@example.com",
+        "theme_id": "<other:theme_id:1>",
+        "color_scheme_id": "<other:color_scheme_id:1>",
+        "projects_limit": 100000,
+        "current_sign_in_at": null,
+        "identities": [],
+        "can_create_group": true,
+        "can_create_project": true,
+        "two_factor_enabled": false,
+        "external": false,
+        "private_profile": false,
+        "commit_email": "adm-<RUN>@example.com",
+        "preferred_language": "en",
+        "is_admin": true,
+        "note": null,
+        "namespace_id": "<namespace:2>",
+        "created_by": {
+          "id": "<user:2>",
+          "username": "claude",
+          "public_email": null,
+          "name": "Claude",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+          "web_url": "<BASE>/claude"
+        }
+      }
+    },
+    {
+      "label": "adm token",
+      "request": "POST /users/<user:3>/personal_access_tokens",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<token:2>",
+        "name": "t",
+        "revoked": false,
+        "created_at": "<TIME>",
+        "description": null,
+        "scopes": [
+          "api"
+        ],
+        "user_id": "<user:3>",
+        "last_used_at": null,
+        "active": true,
+        "granular": false,
+        "expires_at": "2027-11-29",
+        "token": "<TOKEN>"
+      }
+    },
+    {
+      "label": "confidential app",
+      "request": "POST /applications",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<application:1>",
+        "application_id": "<OAUTH:1>",
+        "application_name": "Conf-<RUN>",
+        "callback_url": "http://cb.example/cb",
+        "confidential": true,
+        "scopes": [
+          "api",
+          "read_user",
+          "openid",
+          "profile",
+          "email"
+        ],
+        "secret": "<OAUTH:2>"
+      }
+    },
+    {
+      "label": "public app",
+      "request": "POST /applications",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<application:2>",
+        "application_id": "<OAUTH:3>",
+        "application_name": "Pub-<RUN>",
+        "callback_url": "http://cb.example/one\nhttp://cb.example/two",
+        "confidential": false,
+        "scopes": [
+          "read_user",
+          "read_api"
+        ],
+        "secret": "<OAUTH:4>"
+      }
+    },
+    {
+      "label": "native app",
+      "request": "POST /applications",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<application:3>",
+        "application_id": "<OAUTH:5>",
+        "application_name": "Native-<RUN>",
+        "callback_url": "com.example.app:/cb",
+        "confidential": false,
+        "scopes": [
+          "read_user"
+        ],
+        "secret": "<OAUTH:6>"
+      }
+    },
+    {
+      "label": "anonymous",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=read_user",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/users/sign_in"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "consent",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=read_user",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Conf-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:1>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "st-1",
+          "response_type": "code",
+          "scope": "read_user",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "consent for an admin",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=read_user",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "flash": "You are an administrator, which means authorizing access to Conf-<RUN> will allow it to interact with GitLab as an administrator as well.",
+        "page": "consent",
+        "client": "Conf-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:1>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "st-1",
+          "response_type": "code",
+          "scope": "read_user",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "no scope: the app's",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Conf-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:1>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "st-1",
+          "response_type": "code",
+          "scope": "api",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "blank scope",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Conf-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:1>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "st-1",
+          "response_type": "code",
+          "scope": "api",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "several scopes",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=openid+profile+email+read_user",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Conf-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:1>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "st-1",
+          "response_type": "code",
+          "scope": "openid profile email read_user",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "plus-separated scopes",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=openid%2Bemail",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "error",
+        "error": "The requested scope is invalid, unknown, or malformed."
+      }
+    },
+    {
+      "label": "scope the app lacks",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=sudo",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "error",
+        "error": "The requested scope is invalid, unknown, or malformed."
+      }
+    },
+    {
+      "label": "unknown scope",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=read_user+nonsense",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "error",
+        "error": "The requested scope is invalid, unknown, or malformed."
+      }
+    },
+    {
+      "label": "no state",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&scope=read_user",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Conf-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:1>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "",
+          "response_type": "code",
+          "scope": "read_user",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "odd state",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&scope=read_user&state=a+b%26c%3Dd%2F%C3%A9%3C%3E%22",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Conf-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:1>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "a b&c=d/é<>\"",
+          "response_type": "code",
+          "scope": "read_user",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "nonce",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=openid&nonce=n-123",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Conf-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:1>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "st-1",
+          "response_type": "code",
+          "scope": "openid",
+          "nonce": "n-123",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "pkce S256",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=read_user&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Conf-<RUN>",
+        "fields": {
+          "code_challenge_method": "S256",
+          "client_id": "<OAUTH:1>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "st-1",
+          "response_type": "code",
+          "scope": "read_user",
+          "nonce": "",
+          "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "pkce plain",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=read_user&code_challenge=plain-verifier-0123456789-0123456789-0123&code_challenge_method=plain",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Conf-<RUN>",
+        "fields": {
+          "code_challenge_method": "plain",
+          "client_id": "<OAUTH:1>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "st-1",
+          "response_type": "code",
+          "scope": "read_user",
+          "nonce": "",
+          "code_challenge": "plain-verifier-0123456789-0123456789-0123"
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "pkce default method",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=read_user&code_challenge=plain-verifier-0123456789-0123456789-0123",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "error",
+        "error": "The code_challenge_method must be one of plain, S256."
+      }
+    },
+    {
+      "label": "pkce bad method",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=read_user&code_challenge=abc&code_challenge_method=S512",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "error",
+        "error": "The code_challenge_method must be one of plain, S256."
+      }
+    },
+    {
+      "label": "pkce method only",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=read_user&code_challenge_method=S256",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Conf-<RUN>",
+        "fields": {
+          "code_challenge_method": "S256",
+          "client_id": "<OAUTH:1>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "st-1",
+          "response_type": "code",
+          "scope": "read_user",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "unknown client",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:9>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=read_user",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "error",
+        "error": "Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method."
+      }
+    },
+    {
+      "label": "no client",
+      "request": "GET /oauth/authorize?redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=read_user",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "error",
+        "error": "Missing required parameter: client_id."
+      }
+    },
+    {
+      "label": "other redirect uri",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&response_type=code&state=st-1&scope=read_user&redirect_uri=http%3A%2F%2Fevil.example%2Fcb",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "error",
+        "error": "The redirect URI included is not valid."
+      }
+    },
+    {
+      "label": "redirect uri with extra path",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&response_type=code&state=st-1&scope=read_user&redirect_uri=http%3A%2F%2Fcb.example%2Fcb%2Fmore",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "error",
+        "error": "The redirect URI included is not valid."
+      }
+    },
+    {
+      "label": "redirect uri with query",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&response_type=code&state=st-1&scope=read_user&redirect_uri=http%3A%2F%2Fcb.example%2Fcb%3Fx%3D1",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Conf-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:1>",
+          "redirect_uri": "http://cb.example/cb?x=1",
+          "state": "st-1",
+          "response_type": "code",
+          "scope": "read_user",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "no redirect uri, one registered",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&response_type=code&state=st-1&scope=read_user",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "error",
+        "error": "The redirect URI included is not valid."
+      }
+    },
+    {
+      "label": "no redirect uri, two registered",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:3>&response_type=code&state=st-1&scope=read_user",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "error",
+        "error": "The redirect URI included is not valid."
+      }
+    },
+    {
+      "label": "second registered uri",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:3>&response_type=code&state=st-1&scope=read_user&redirect_uri=http%3A%2F%2Fcb.example%2Ftwo",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Pub-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:3>",
+          "redirect_uri": "http://cb.example/two",
+          "state": "st-1",
+          "response_type": "code",
+          "scope": "read_user",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "custom scheme uri",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:5>&response_type=code&state=st-1&scope=read_user&redirect_uri=com.example.app%3A%2Fcb",
+      "status": 500,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "title": "Something went wrong (500)"
+      }
+    },
+    {
+      "label": "no response type",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&state=st-1&scope=read_user",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "error",
+        "error": "Missing required parameter: response_type."
+      }
+    },
+    {
+      "label": "implicit response type",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&state=st-1&scope=read_user&response_type=token",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "error",
+        "error": "The authorization server does not support this response type."
+      }
+    },
+    {
+      "label": "unknown response type",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&state=st-1&scope=read_user&response_type=id_token",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "error",
+        "error": "The authorization server does not support this response type."
+      }
+    },
+    {
+      "label": "hybrid response type",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&state=st-1&scope=read_user&response_type=code+id_token",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "error",
+        "error": "The authorization server does not support this response type."
+      }
+    },
+    {
+      "label": "response mode fragment",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=read_user&response_mode=fragment",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Conf-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:1>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "st-1",
+          "response_type": "code",
+          "scope": "read_user",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "prompt none",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=read_user&prompt=none",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Conf-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:1>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "st-1",
+          "response_type": "code",
+          "scope": "read_user",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "prompt login",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=read_user&prompt=login",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Conf-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:1>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "st-1",
+          "response_type": "code",
+          "scope": "read_user",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "sign-in scope downgrade",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=api&gl_auth_type=login",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Conf-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:1>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "st-1",
+          "response_type": "code",
+          "scope": "read_user",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "deny",
+      "request": "POST /oauth/authorize",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "http://cb.example/cb?error=access_denied&error_description=The+resource+owner+or+authorization+server+denied+the+request.&state=st-1"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "approve",
+      "request": "POST /oauth/authorize",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "http://cb.example/cb?code=<OAUTH:10>&state=st-1"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "exchange",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:11>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:12>",
+        "scope": "read_user",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "again, same scopes",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=read_user",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "redirect",
+        "to": "http://cb.example/cb?code=<OAUTH:13>&state=st-1"
+      }
+    },
+    {
+      "label": "again, fewer scopes",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=openid",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Conf-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:1>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "st-1",
+          "response_type": "code",
+          "scope": "openid",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "again, more scopes",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=read_user+api",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Conf-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:1>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "st-1",
+          "response_type": "code",
+          "scope": "read_user api",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "again, no scope",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Conf-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:1>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "st-1",
+          "response_type": "code",
+          "scope": "api",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "again, other state",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&scope=read_user&state=st-2",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "redirect",
+        "to": "http://cb.example/cb?code=<OAUTH:14>&state=st-2"
+      }
+    },
+    {
+      "label": "public consent",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:3>&response_type=code&state=st-1&scope=read_user&redirect_uri=http%3A%2F%2Fcb.example%2Fone",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Pub-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:3>",
+          "redirect_uri": "http://cb.example/one",
+          "state": "st-1",
+          "response_type": "code",
+          "scope": "read_user",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "public approve",
+      "request": "POST /oauth/authorize",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "http://cb.example/one?code=<OAUTH:15>&state=st-1"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "public again",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:3>&response_type=code&state=st-1&scope=read_user&redirect_uri=http%3A%2F%2Fcb.example%2Fone",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "Pub-<RUN>",
+        "fields": {
+          "code_challenge_method": "",
+          "client_id": "<OAUTH:3>",
+          "redirect_uri": "http://cb.example/one",
+          "state": "st-1",
+          "response_type": "code",
+          "scope": "read_user",
+          "nonce": "",
+          "code_challenge": ""
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "approve more than shown",
+      "request": "POST /oauth/authorize",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "http://cb.example/cb?code=<OAUTH:16>&state=st-1"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "approve to another uri",
+      "request": "POST /oauth/authorize",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+        "error": "invalid_redirect_uri",
+        "error_description": "The redirect URI included is not valid.",
+        "state": "st-1"
+      }
+    },
+    {
+      "label": "approve unknown client",
+      "request": "POST /oauth/authorize",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+        "error": "invalid_client",
+        "error_description": "Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method.",
+        "state": "st-1"
+      }
+    },
+    {
+      "label": "deny unknown client",
+      "request": "POST /oauth/authorize",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "http://cb.example/cb?error=access_denied&error_description=The+resource+owner+or+authorization+server+denied+the+request.&state=st-1"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "trusted",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:7>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=read_user",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "redirect",
+        "to": "http://cb.example/cb?code=<OAUTH:17>&state=st-1"
+      }
+    },
+    {
+      "label": "trusted anonymous",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:7>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=st-1&scope=read_user",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/users/sign_in"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    }
+  ],
+  "times": [
+    23,
+    681,
+    723,
+    1368,
+    1419,
+    1449,
+    1477,
+    8833,
+    8868,
+    8948,
+    9022,
+    9091,
+    9173,
+    9244,
+    9304,
+    9362,
+    9426,
+    9509,
+    9612,
+    9707,
+    9774,
+    9842,
+    9904,
+    9958,
+    10025,
+    10079,
+    10130,
+    10183,
+    10238,
+    10318,
+    10379,
+    10429,
+    10506,
+    10568,
+    10625,
+    10676,
+    10737,
+    10789,
+    10864,
+    10940,
+    11008,
+    11080,
+    11121,
+    11175,
+    11234,
+    11286,
+    11351,
+    11424,
+    11499,
+    11552,
+    11618,
+    11673,
+    11747,
+    11806,
+    11850,
+    11895,
+    11942,
+    11998
+  ],
+  "done_times": [
+    681,
+    723,
+    1368,
+    1419,
+    1449,
+    1476,
+    1507,
+    8868,
+    8948,
+    9022,
+    9091,
+    9173,
+    9244,
+    9304,
+    9362,
+    9426,
+    9509,
+    9612,
+    9707,
+    9774,
+    9842,
+    9904,
+    9958,
+    10025,
+    10078,
+    10130,
+    10183,
+    10238,
+    10318,
+    10379,
+    10429,
+    10506,
+    10567,
+    10625,
+    10676,
+    10737,
+    10789,
+    10864,
+    10940,
+    11008,
+    11080,
+    11121,
+    11175,
+    11234,
+    11286,
+    11351,
+    11424,
+    11499,
+    11552,
+    11618,
+    11673,
+    11747,
+    11806,
+    11850,
+    11895,
+    11942,
+    11998,
+    12024
+  ],
+  "ci_times": [],
+  "ci_picks": [],
+  "ci_created": [],
+  "started_at": 1795962147127
+}

@@ -20,6 +20,7 @@ import { AdminUsers, AdminNewUser } from './pages/admin/Users';
 import { SystemHooks } from './pages/admin/SystemHooks';
 import { AdminSettings } from './pages/admin/Settings';
 import { ProjectRoutes } from './pages/project/ProjectRoutes';
+import { AdminApplications, UserApplications } from './pages/Applications';
 
 export function App() {
   const { user, loading } = useSession();
@@ -42,6 +43,9 @@ export function App() {
       <Route path="/admin/hooks" element={<RequireUser admin><SystemHooks /></RequireUser>} />
       <Route path="/admin/application_settings/network" element={<RequireUser admin><AdminSettings /></RequireUser>} />
       <Route path="/-/user_settings/personal_access_tokens" element={<RequireUser><AccessTokens /></RequireUser>} />
+      <Route path="/-/user_settings/applications" element={<RequireUser><UserApplications /></RequireUser>} />
+      <Route path="/oauth/applications" element={<Navigate to="/-/user_settings/applications" replace />} />
+      <Route path="/admin/applications" element={<RequireUser admin><AdminApplications /></RequireUser>} />
       <Route path="/-/profile/personal_access_tokens" element={<Navigate to="/-/user_settings/personal_access_tokens" replace />} />
       <Route path="/-/labrat/requests" element={<RequestLog />} />
       <Route path="/groups/*" element={<GroupsPrefixed />} />
