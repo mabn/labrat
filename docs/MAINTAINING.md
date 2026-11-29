@@ -577,7 +577,12 @@ To release:
 4. Once the Release workflow has published the GitHub Release, replace dist's generated text
    (install commands and download table; GitHub lists the files under Assets anyway) with short
    release notes in the format below. Keep them brief: only the key features and the key bug
-   fixes, each with its PR or issue number. Leave out a section that has nothing in it. Add the
+   fixes, each with its PR or issue number. Leave out a section that has nothing in it.
+
+   To find them, read every commit message since the previous release
+   (`git log vPREVIOUS..vX.Y.Z`): each is a squashed PR's description. Most fixes have no issue of
+   their own and are only mentioned there. List a fix only when it changes behaviour users of the
+   previous release saw; fixes to features new in this release are part of the feature. Add the
    **Upgrading** line only when an upgrade needs action, such as a changed database schema
    (`SCHEMA_VERSION` in `crates/labrat-core/src/db.rs`).
 
