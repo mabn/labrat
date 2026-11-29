@@ -6,6 +6,7 @@ import type { Commit, Discussion, MergeRequest, Pipeline, Project } from '../../
 import { PipelineTable, RandomPipelineButton } from '../project/Pipelines';
 import { CopyButton, Dropdown, Empty, ErrorBox, Loading, Markdown, MrStateBadge, TimeAgo, UserAvatar, useToast, errorText } from '../../components/ui';
 import { Icon } from '../../components/Icon';
+import { MarkdownArea } from '../../components/MarkdownArea';
 import { useSession } from '../../session';
 import { useProject, useProjectCrumbs } from '../project/ProjectRoutes';
 import { CommitList } from '../project/Commits';
@@ -204,10 +205,10 @@ function EditMr({ project, mr, onDone }: { project: Project; mr: MergeRequest; o
           </div>
           {preview ? (
             <div className="card-body" style={{ border: '1px solid var(--border)', borderRadius: 4, minHeight: 120 }}>
-              <Markdown source={description} projectPath={project.path_with_namespace} />
+              <Markdown source={description} project={project} />
             </div>
           ) : (
-            <textarea rows={10} value={description} onChange={(e) => setDescription(e.target.value)} />
+            <MarkdownArea projectId={project.id} rows={10} value={description} onChange={setDescription} />
           )}
         </div>
         <label className="field">
@@ -288,7 +289,7 @@ function MrOverview({
   return (
     <>
       <div style={{ padding: '4px 0 16px', borderBottom: '1px solid var(--border)' }}>
-        {mr.description ? <Markdown source={mr.description} projectPath={project.path_with_namespace} /> : <p className="subtle">No description provided.</p>}
+        {mr.description ? <Markdown source={mr.description} project={project} /> : <p className="subtle">No description provided.</p>}
         <Awards awards={(awards.data ?? []).map((a) => ({ name: a.name, username: a.user.username }))} onToggle={toggleAward} />
       </div>
       <MergeWidget project={project} mr={mr} approvals={approvals} />
@@ -321,7 +322,7 @@ function MrOverview({
             if (first.system) {
               return (
                 <li key={d.id} className="timeline-entry">
-                  <SystemNote note={first} projectPath={project.path_with_namespace} />
+                  <SystemNote note={first} project={project} />
                 </li>
               );
             }
@@ -356,7 +357,7 @@ function MrOverview({
           <div className="grow">
             {mr.discussion_locked && <div className="alert alert-warning">The discussion is locked. Only project members can comment.</div>}
             <CommentForm
-              projectPath={project.path_with_namespace}
+              project={project}
               actions={[
                 { label: 'Comment', run: (body) => api.post(`${base}/notes`, { body }).then(refresh) },
                 { label: 'Start thread', kind: 'default', run: (body) => api.post(`${base}/discussions`, { body }).then(refresh) },

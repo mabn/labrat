@@ -4,6 +4,7 @@ import { api } from '../../api/client';
 import type { Discussion, MergeRequest, Note, Project, Suggestion } from '../../api/types';
 import { Dropdown, Markdown, TimeAgo, UserAvatar, useToast, errorText } from '../../components/ui';
 import { Icon } from '../../components/Icon';
+import { MarkdownArea } from '../../components/MarkdownArea';
 import { emoji, PICKER } from '../../lib/emoji';
 import { stripSuggestions } from '../../lib/markdown';
 import { useSession } from '../../session';
@@ -12,7 +13,7 @@ import { mrBase, useMrRefresh } from './data';
 // ---------- Comment form ----------
 
 export function CommentForm({
-  projectPath,
+  project,
   placeholder = 'Write a comment or drag your files here…',
   initial = '',
   autoFocus,
@@ -20,7 +21,7 @@ export function CommentForm({
   actions,
   insertSuggestion,
 }: {
-  projectPath: string;
+  project: Pick<Project, 'id' | 'path_with_namespace'>;
   placeholder?: string;
   initial?: string;
   autoFocus?: boolean;
@@ -84,14 +85,15 @@ export function CommentForm({
           </button>
         </div>
         {preview ? (
-          <div className="preview">{body.trim() ? <Markdown source={body} projectPath={projectPath} /> : <span className="subtle">Nothing to preview.</span>}</div>
+          <div className="preview">{body.trim() ? <Markdown source={body} project={project} /> : <span className="subtle">Nothing to preview.</span>}</div>
         ) : (
-          <textarea
-            ref={ref}
+          <MarkdownArea
+            projectId={project.id}
+            textareaRef={ref}
             value={body}
             autoFocus={autoFocus}
             placeholder={placeholder}
-            onChange={(e) => setBody(e.target.value)}
+            onChange={setBody}
             onKeyDown={(e) => {
               if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
                 e.preventDefault();
@@ -291,10 +293,10 @@ export function NoteView({ note, ctx, actions }: { note: Note; ctx: ThreadCtx; a
         </span>
       </div>
       {editing ? (
-        <CommentForm projectPath={ctx.project.path_with_namespace} initial={note.body} autoFocus onCancel={() => setEditing(false)} actions={[{ label: 'Save comment', run: save }]} />
+        <CommentForm project={ctx.project} initial={note.body} autoFocus onCancel={() => setEditing(false)} actions={[{ label: 'Save comment', run: save }]} />
       ) : (
         <>
-          {text && <Markdown source={text} projectPath={ctx.project.path_with_namespace} />}
+          {text && <Markdown source={text} project={ctx.project} />}
           {suggestions.map((s) => (
             <SuggestionBox key={s.id} s={s} ctx={ctx} onApplied={refresh} />
           ))}
@@ -305,7 +307,7 @@ export function NoteView({ note, ctx, actions }: { note: Note; ctx: ThreadCtx; a
   );
 }
 
-export function SystemNote({ note, projectPath }: { note: Note; projectPath: string }) {
+export function SystemNote({ note, project }: { note: Note; project: Pick<Project, 'id' | 'path_with_namespace'> }) {
   const icon = /approved/.test(note.body) ? 'approve' : /merged/.test(note.body) ? 'mr' : /commit/.test(note.body) ? 'commit' : /label/.test(note.body) ? 'label' : /review/.test(note.body) ? 'eye' : /assign/.test(note.body) ? 'users' : /closed/.test(note.body) ? 'close' : /milestone/.test(note.body) ? 'milestone' : /draft|ready/.test(note.body) ? 'edit' : 'history';
   return (
     <div className="system-note" id={`note_${note.id}`}>
@@ -315,7 +317,7 @@ export function SystemNote({ note, projectPath }: { note: Note; projectPath: str
         </span>
       </span>
       <div className="grow">
-        <strong className="author">{note.author.name}</strong> <span className="subtle">@{note.author.username}</span> <Markdown source={note.body} projectPath={projectPath} /> ·{' '}
+        <strong className="author">{note.author.name}</strong> <span className="subtle">@{note.author.username}</span> <Markdown source={note.body} project={project} /> ·{' '}
         <TimeAgo at={note.created_at} />
       </div>
     </div>
@@ -360,7 +362,7 @@ export function Thread({ discussion, ctx, header, collapsedByDefault }: { discus
             {discussion.notes.map((n) =>
               n.system ? (
                 <div key={n.id} className="note small subtle system-note-inline">
-                  <strong>{n.author.name}</strong> <Markdown source={n.body} projectPath={ctx.project.path_with_namespace} />
+                  <strong>{n.author.name}</strong> <Markdown source={n.body} project={ctx.project} />
                 </div>
               ) : (
                 <NoteView
@@ -383,7 +385,7 @@ export function Thread({ discussion, ctx, header, collapsedByDefault }: { discus
               <div className="discussion-footer">
                 {replying ? (
                   <div className="grow">
-                    <CommentForm projectPath={ctx.project.path_with_namespace} placeholder="Reply…" autoFocus onCancel={() => setReplying(false)} actions={[{ label: 'Reply', run: reply }]} />
+                    <CommentForm project={ctx.project} placeholder="Reply…" autoFocus onCancel={() => setReplying(false)} actions={[{ label: 'Reply', run: reply }]} />
                   </div>
                 ) : (
                   <>

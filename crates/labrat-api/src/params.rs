@@ -281,11 +281,15 @@ pub fn parse_multipart(ctype: &str, body: &[u8], into: &mut Map<String, Value>) 
         for line in headers.split("\r\n") {
             let lower = line.to_ascii_lowercase();
             if lower.starts_with("content-disposition:") {
-                for attr in line.split(';').map(str::trim) {
-                    if let Some(v) = attr.strip_prefix("name=") {
-                        name = v.trim_matches('"').to_string();
-                    } else if let Some(v) = attr.strip_prefix("filename=") {
-                        filename = Some(v.trim_matches('"').to_string());
+                for (k, v) in disposition_params(&line["content-disposition:".len()..]) {
+                    match k.as_str() {
+                        "name" => name = v,
+                        "filename" => filename = Some(rack_filename(&v)),
+                        "filename*" if filename.is_none() => {
+                            let v = v.split_once("''").map(|(_, v)| v).unwrap_or(&v);
+                            filename = Some(percent_encoding::percent_decode_str(v).decode_utf8_lossy().into_owned());
+                        }
+                        _ => {}
                     }
                 }
             } else if lower.starts_with("content-type:") {
@@ -301,4 +305,76 @@ pub fn parse_multipart(ctype: &str, body: &[u8], into: &mut Map<String, Value>) 
         pos = next + delim.len();
     }
     files
+}
+
+/// The `key=value` parameters of a `Content-Disposition` header, with quoted values unquoted
+/// (`;` inside quotes doesn't split; `\\` escapes the next character).
+fn disposition_params(header: &str) -> Vec<(String, String)> {
+    let mut out = vec![];
+    let mut chars = header.chars().peekable();
+    loop {
+        while chars.peek().is_some_and(|c| *c == ';' || c.is_whitespace()) {
+            chars.next();
+        }
+        let mut key = String::new();
+        while let Some(&c) = chars.peek() {
+            if c == '=' || c == ';' {
+                break;
+            }
+            key.push(c);
+            chars.next();
+        }
+        if key.is_empty() && chars.peek().is_none() {
+            break;
+        }
+        let mut value = String::new();
+        if chars.peek() == Some(&'=') {
+            chars.next();
+            if chars.peek() == Some(&'"') {
+                chars.next();
+                while let Some(c) = chars.next() {
+                    match c {
+                        '\\' => value.extend(chars.next()),
+                        '"' => break,
+                        c => value.push(c),
+                    }
+                }
+                while chars.peek().is_some_and(|c| *c != ';') {
+                    chars.next();
+                }
+            } else {
+                while let Some(&c) = chars.peek() {
+                    if c == ';' {
+                        break;
+                    }
+                    value.push(c);
+                    chars.next();
+                }
+                value = value.trim().to_string();
+            }
+        }
+        out.push((key.trim().to_ascii_lowercase(), value));
+    }
+    out
+}
+
+/// Rack percent-decodes a file name when every `%` in it starts a valid escape.
+fn rack_filename(name: &str) -> String {
+    let b = name.as_bytes();
+    let valid = (0..b.len()).filter(|&i| b[i] == b'%').all(|i| b.len() > i + 2 && b[i + 1].is_ascii_hexdigit() && b[i + 2].is_ascii_hexdigit());
+    if name.contains('%') && valid { percent_encoding::percent_decode_str(name).decode_utf8_lossy().into_owned() } else { name.to_string() }
+}
+
+#[cfg(test)]
+mod disposition_tests {
+    use super::*;
+
+    #[test]
+    fn quoted_values() {
+        let p = disposition_params(r#" form-data; name="file"; filename="a b;c\"d.txt""#);
+        assert_eq!(p[1], ("name".into(), "file".into()));
+        assert_eq!(p[2], ("filename".into(), "a b;c\"d.txt".into()));
+        assert_eq!(rack_filename("%C3%A9.txt"), "é.txt");
+        assert_eq!(rack_filename("100%.txt"), "100%.txt");
+    }
 }

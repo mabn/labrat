@@ -127,6 +127,7 @@ mod todo_lifecycle;
 mod todo_mutations;
 mod todo_resolution;
 mod todo_snooze;
+mod upload_downloads;
 mod uploads;
 mod webhook_failures;
 mod webhooks;

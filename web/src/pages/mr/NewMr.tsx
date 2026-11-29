@@ -6,6 +6,7 @@ import type { Compare, Label, MergeRequest, Milestone, UserBasic } from '../../a
 import { Dropdown, Empty, ErrorBox, LabelPill, Loading, Markdown, UserAvatar } from '../../components/ui';
 import { MultiUserSelect } from '../../components/UserSelect';
 import { Icon } from '../../components/Icon';
+import { MarkdownArea } from '../../components/MarkdownArea';
 import { useProject, useProjectCrumbs } from '../project/ProjectRoutes';
 import { useRefs } from '../project/refs';
 import { CommitList } from '../project/Commits';
@@ -174,10 +175,10 @@ function NewMrForm({ source, target, onChangeBranches, onCreated, userId }: { so
             </div>
             {preview ? (
               <div className="card-body" style={{ border: '1px solid var(--border)', borderRadius: 4, minHeight: 160 }}>
-                <Markdown source={description ?? ''} projectPath={project.path_with_namespace} />
+                <Markdown source={description ?? ''} project={project} />
               </div>
             ) : (
-              <textarea rows={8} value={description ?? ''} placeholder="Describe the goal of the changes and what reviewers should be aware of." onChange={(e) => setDescription(e.target.value)} />
+              <MarkdownArea projectId={project.id} rows={8} value={description ?? ''} placeholder="Describe the goal of the changes and what reviewers should be aware of." onChange={setDescription} />
             )}
           </div>
           <div className="field">

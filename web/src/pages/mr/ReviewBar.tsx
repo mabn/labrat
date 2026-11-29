@@ -57,7 +57,7 @@ export function ReviewBar({ project, mr, drafts, approvals }: { project: Project
                 <div className="small subtle mono" style={{ marginBottom: 4 }}>
                   {d.position?.new_path ? `${d.position.new_path}:${d.position.new_line ?? d.position.old_line}` : d.discussion_id ? 'Reply to a thread' : 'Overview'}
                 </div>
-                <Markdown source={d.note} projectPath={project.path_with_namespace} />
+                <Markdown source={d.note} project={project} />
                 <button
                   className="btn btn-sm"
                   style={{ marginTop: 6 }}

@@ -61,10 +61,32 @@ function instance(projectPath?: string): Marked {
   return m;
 }
 
+/** The project whose Markdown is rendered: references and upload links resolve against it. */
+export interface MarkdownProject {
+  id: number;
+  path_with_namespace: string;
+}
+
+// Upload links (`/uploads/<secret>/<name>`, what the uploads API returns) point at
+// `/-/project/<id>/uploads/...`, where GitLab serves them, as its Markdown renderer does.
+let uploadsProject: number | undefined;
+DOMPurify.addHook('afterSanitizeAttributes', (node) => {
+  if (uploadsProject === undefined || !(node instanceof Element)) return;
+  for (const attr of ['href', 'src']) {
+    const v = node.getAttribute(attr);
+    if (v?.startsWith('/uploads/')) node.setAttribute(attr, `/-/project/${uploadsProject}${v}`);
+  }
+});
+
 /** Renders GitLab-flavoured Markdown (close enough for reading) to sanitized HTML. */
-export function renderMarkdown(src: string, projectPath?: string): string {
-  const html = instance(projectPath).parse(src ?? '', { async: false }) as string;
-  return DOMPurify.sanitize(html, { ADD_ATTR: ['target'] });
+export function renderMarkdown(src: string, project?: MarkdownProject): string {
+  const html = instance(project?.path_with_namespace).parse(src ?? '', { async: false }) as string;
+  uploadsProject = project?.id;
+  try {
+    return DOMPurify.sanitize(html, { ADD_ATTR: ['target'] });
+  } finally {
+    uploadsProject = undefined;
+  }
 }
 
 /** Removes ```suggestion blocks (they are shown separately with an Apply button). */

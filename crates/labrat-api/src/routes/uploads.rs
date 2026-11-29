@@ -12,6 +12,9 @@ use rusqlite::{Connection, params};
 use serde_json::{Value, json};
 use std::sync::Arc;
 
+/// Only bytes outside ASCII.
+const NON_ASCII: percent_encoding::AsciiSet = percent_encoding::CONTROLS.add(b' ');
+
 pub fn routes() -> Router<Arc<App>> {
     Router::new()
         .route("/projects/{id}/uploads", get(list).post(create))
@@ -19,18 +22,19 @@ pub fn routes() -> Router<Arc<App>> {
         .route("/projects/{id}/uploads/{secret}/{filename}", get(show_by_secret).delete(destroy_by_secret))
 }
 
-/// `FileUploader`'s sanitized file name.
-fn sanitize(name: &str) -> String {
-    let base = name.rsplit(['/', '\\']).next().unwrap_or(name);
-    base.chars().map(|c| if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_') { c } else { '_' }).collect()
-}
-
+/// `embeddable?` (images, video, audio): Markdown shows them as images, alt text without the
+/// extension.
 fn is_embeddable(name: &str) -> bool {
     let ext = name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default();
     matches!(
         ext.as_str(),
-        "png" | "jpg" | "jpeg" | "gif" | "bmp" | "tiff" | "ico" | "webp" | "svg" | "mp4" | "m4v" | "mov" | "webm" | "ogv" | "mp3" | "oga" | "ogg" | "spx" | "wav"
+        "png" | "jpg" | "jpeg" | "gif" | "bmp" | "tiff" | "ico" | "webp" | "mp4" | "m4v" | "mov" | "webm" | "ogv" | "mp3" | "oga" | "ogg" | "spx" | "wav"
     )
+}
+
+/// `dangerous_embeddable?` (SVG): an image too, but the alt text keeps the extension.
+fn is_dangerous_embeddable(name: &str) -> bool {
+    name.rsplit_once('.').is_some_and(|(_, e)| e.eq_ignore_ascii_case("svg"))
 }
 
 /// `Entities::ProjectUpload`.
@@ -39,10 +43,15 @@ fn upload_value(p: &Project, id: i64, secret: &str, filename: &str) -> Value {
     let (alt, markdown) = if is_embeddable(filename) {
         let alt = filename.rsplit_once('.').map(|(b, _)| b).unwrap_or(filename).to_string();
         (alt.clone(), format!("![{alt}]({url})"))
+    } else if is_dangerous_embeddable(filename) {
+        (filename.to_string(), format!("![{filename}]({url})"))
     } else {
         (filename.to_string(), format!("[{filename}]({url})"))
     };
-    json!({"id": id, "alt": alt, "url": url, "full_path": format!("/-/project/{}{url}", p.id), "markdown": markdown})
+    // `full_path` is a URL: non-ASCII bytes are percent-encoded (sanitized names hold no other
+    // characters that need it). `url` and `markdown` keep the name as is.
+    let encoded = percent_encoding::utf8_percent_encode(filename, &NON_ASCII);
+    json!({"id": id, "alt": alt, "url": url, "full_path": format!("/-/project/{}/uploads/{secret}/{encoded}", p.id), "markdown": markdown})
 }
 
 fn admin_project(c: &Connection, req: &Req) -> Result<Project, ApiError> {
@@ -65,7 +74,7 @@ async fn create(req: Req) -> ApiResult {
             return Err(Error::forbidden().into());
         }
         let secret = hex::encode(rand::random::<[u8; 16]>());
-        let filename = sanitize(&file.filename);
+        let filename = crate::files::sanitize_filename(&file.filename);
         c.execute(
             "INSERT INTO uploads (project_id, secret, filename, data, uploaded_by_id, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
             params![p.id, secret, filename, file.data, user.id, time::now()],

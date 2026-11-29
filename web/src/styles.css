@@ -350,6 +350,14 @@ table.table td { padding: 10px 12px; border-bottom: 1px solid var(--gray-50); ve
 .comment-form .cf-tabs button.active { color: var(--text); border-bottom-color: var(--blue-500); font-weight: 600; }
 .comment-form textarea { border: 0; box-shadow: none !important; min-height: 88px; padding: 10px 12px; }
 .comment-form .preview { padding: 10px 12px; min-height: 88px; }
+.md-area { position: relative; }
+.md-area textarea { display: block; width: 100%; }
+.md-area-over textarea { outline: 2px dashed var(--blue-500); outline-offset: -2px; }
+.md-area-bar { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 4px 0; }
+.comment-form .md-area-bar { padding: 4px 12px; border-top: 1px solid var(--gray-50); }
+.md-area-attach { display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; padding: 2px 0; font: inherit; color: var(--blue-500); cursor: pointer; }
+.md-area-attach:hover { text-decoration: underline; }
+.md img { max-width: 100%; }
 .comment-form .cf-hint { font-size: 12px; color: var(--text-subtle); padding: 4px 12px 8px; }
 .comment-actions { display: flex; gap: 8px; margin-top: 8px; align-items: center; flex-wrap: wrap; }
 

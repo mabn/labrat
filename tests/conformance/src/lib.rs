@@ -1080,6 +1080,85 @@ impl Scenario {
         res
     }
 
+    /// Signs in through the web form, as a browser does, and returns the session's `Cookie`
+    /// header. Web routes (such as upload downloads) only accept a session, not a token.
+    pub async fn web_sign_in(&self, login: &str, password: &str) -> String {
+        let mut jar: Vec<(String, String)> = vec![];
+        let keep = |jar: &mut Vec<(String, String)>, h: &reqwest::header::HeaderMap| {
+            for v in h.get_all(reqwest::header::SET_COOKIE) {
+                let Some((k, v)) = v.to_str().unwrap_or("").split(';').next().and_then(|c| c.split_once('=')) else { continue };
+                jar.retain(|(n, _)| n != k);
+                jar.push((k.trim().to_string(), v.to_string()));
+            }
+        };
+        let cookie = |jar: &Vec<(String, String)>| jar.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("; ");
+        let url = format!("{}/users/sign_in", self.target.base);
+        let r = self.http.get(&url).send().await.expect("sign-in page");
+        keep(&mut jar, r.headers());
+        let page = r.text().await.unwrap_or_default();
+        // GitLab's form carries a CSRF token; labrat's doesn't need one.
+        let token = regex::Regex::new(r#"name="authenticity_token" value="([^"]*)""#).unwrap().captures(&page).map(|c| c[1].to_string()).unwrap_or_default();
+        let form = [("authenticity_token", token.as_str()), ("user[login]", login), ("user[password]", password)];
+        let r = self.http.post(&url).header(reqwest::header::COOKIE, cookie(&jar)).form(&form).send().await.expect("sign-in");
+        assert_eq!(r.status().as_u16(), 302, "sign-in as {login} failed");
+        keep(&mut jar, r.headers());
+        cookie(&jar)
+    }
+
+    /// A browser download of a web path (`GET`, or `HEAD` with `head`), with a session cookie
+    /// from `web_sign_in` or anonymously. Records the status, the headers that decide how a
+    /// browser treats the file, and the body (HTML pages are reduced to `"<html>"`).
+    pub async fn step_download(&mut self, label: &str, path: &str, session: Option<&str>, head: bool) -> Res {
+        self.download(label, path, session, None, head).await
+    }
+
+    /// `step_download` with a `PRIVATE-TOKEN` header instead of a session.
+    pub async fn step_download_token(&mut self, label: &str, path: &str, token: &str) -> Res {
+        self.download(label, path, None, Some(token), false).await
+    }
+
+    async fn download(&mut self, label: &str, path: &str, session: Option<&str>, token: Option<&str>, head: bool) -> Res {
+        self.sync_clock().await;
+        let url = format!("{}{}", self.target.base, path);
+        let method = if head { Method::HEAD } else { Method::GET };
+        let mut rb = self.http.request(method.clone(), &url);
+        if let Some(c) = session {
+            rb = rb.header(reqwest::header::COOKIE, c);
+        }
+        if let Some(t) = token {
+            rb = rb.header("PRIVATE-TOKEN", t);
+        }
+        let resp = rb.send().await.expect("request failed");
+        let status = resp.status().as_u16();
+        let mut headers = resp.headers().clone();
+        // Redirects are recorded as paths: an instance behind a proxy may name itself by
+        // another scheme or host than the one requests go to.
+        if let Some(loc) = headers.get("location").and_then(|v| v.to_str().ok()).map(str::to_string) {
+            let path = url::Url::parse(&loc).map(|u| u.path().to_string()).unwrap_or(loc);
+            headers.insert("location", path.parse().unwrap());
+        }
+        let bytes = resp.bytes().await.unwrap();
+        let text = String::from_utf8_lossy(&bytes);
+        let header = |h: &str| headers.get(h).and_then(|v| v.to_str().ok()).map(|v| Value::String(v.to_string())).unwrap_or(Value::Null);
+        let mut body = json!({
+            "content-disposition": header("content-disposition"),
+            "cache-control": header("cache-control"),
+            "x-content-type-options": header("x-content-type-options"),
+            "location": header("location"),
+            "body": if text.to_ascii_lowercase().contains("<html") { "<html>".into() } else { text.into_owned() },
+        });
+        // A caching proxy in front of the instance rewrites the `Cache-Control` of error pages,
+        // so recordings made through one leave it out, and replays follow the recording.
+        let proxied = self.target.recording && !self.extra_headers.is_empty() && status != 200;
+        let unrecorded = self.expected.as_ref().and_then(|e| e.get(self.steps.len())).is_some_and(|e| e["body"].get("cache-control").is_none());
+        if proxied || unrecorded {
+            body.as_object_mut().unwrap().remove("cache-control");
+        }
+        let res = Res { status, headers, body };
+        self.record(label, &method, path, &res, "upload");
+        res
+    }
+
     async fn finish_response(resp: reqwest::Response) -> Res {
         let status = resp.status().as_u16();
         let headers = resp.headers().clone();
