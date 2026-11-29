@@ -574,6 +574,49 @@ To release:
      Then read the rest of the README for claims the release made untrue.
 3. Tag the commit with the same version and push the tag:
    `git tag v0.2.0 && git push origin v0.2.0`.
+4. Once the Release workflow has published the GitHub Release, replace dist's generated text
+   (install commands and download table; GitHub lists the files under Assets anyway) with short
+   release notes in the format below. Keep them brief: only the key features and the key bug
+   fixes, each with its PR or issue number. Leave out a section that has nothing in it.
+
+   To find them, read every commit message since the previous release
+   (`git log vPREVIOUS..vX.Y.Z`): each is a squashed PR's description. Most fixes have no issue of
+   their own and are only mentioned there. List a fix only when it changes behaviour users of the
+   previous release saw; fixes to features new in this release are part of the feature. Add the
+   **Upgrading** line only when an upgrade needs action, such as a changed database schema
+   (`SCHEMA_VERSION` in `crates/labrat-core/src/db.rs`).
+
+   ````markdown
+   ### Features
+
+   - **Feature name:** what it lets you do, in one sentence. (#PR)
+
+   ### Fixes
+
+   - What was broken and what happens now. (#issue)
+
+   **Upgrading:** delete your existing database file, because the schema changed.
+
+   macOS
+   ```sh
+   brew upgrade mabn/tap/labrat
+   ```
+
+   Linux
+   ```sh
+   curl -LsSf https://github.com/mabn/labrat/releases/download/vX.Y.Z/labrat-installer.sh | sh
+   ```
+
+   Windows: download [labrat-x86_64-pc-windows-msvc.zip](https://github.com/mabn/labrat/releases/download/vX.Y.Z/labrat-x86_64-pc-windows-msvc.zip)
+
+   Docker
+   ```sh
+   docker pull ghcr.io/mabn/labrat:X.Y.Z
+   ```
+   ````
+
+   One command per platform, each in its own code block under a plain-text label (not a
+   heading). [v0.3.0](https://github.com/mabn/labrat/releases/tag/v0.3.0) is an example.
 
 The tag starts the Release workflow. It must match the version in `Cargo.toml` exactly, or the
 Release workflow stops at its first step without publishing anything. To make a prerelease, set the
