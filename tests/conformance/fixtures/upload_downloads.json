@@ -1,0 +1,3002 @@
+{
+  "scenario": "upload_downloads",
+  "base": "http://localhost:8929",
+  "ssh_port": 2424,
+  "run": "r25bcba",
+  "steps": [
+    {
+      "label": "group",
+      "request": "POST /groups",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<namespace:1>",
+        "web_url": "<BASE>/groups/dl-<RUN>",
+        "name": "dl-<RUN>",
+        "path": "dl-<RUN>",
+        "description": null,
+        "visibility": "public",
+        "share_with_group_lock": false,
+        "require_two_factor_authentication": false,
+        "two_factor_grace_period": 48,
+        "project_creation_level": "developer",
+        "auto_devops_enabled": null,
+        "subgroup_creation_level": "maintainer",
+        "emails_disabled": false,
+        "emails_enabled": true,
+        "show_diff_preview_in_email": true,
+        "mentions_disabled": null,
+        "lfs_enabled": true,
+        "archived": false,
+        "math_rendering_limits_enabled": true,
+        "lock_math_rendering_limits_enabled": false,
+        "default_branch": null,
+        "default_branch_protection": 2,
+        "default_branch_protection_defaults": {
+          "allowed_to_push": [
+            {
+              "access_level": 40
+            }
+          ],
+          "allow_force_push": false,
+          "allowed_to_merge": [
+            {
+              "access_level": 40
+            }
+          ],
+          "developer_can_initial_push": false
+        },
+        "avatar_url": null,
+        "request_access_enabled": true,
+        "full_name": "dl-<RUN>",
+        "full_path": "dl-<RUN>",
+        "created_at": "<TIME>",
+        "parent_id": null,
+        "organization_id": "<other:organization_id:1>",
+        "shared_runners_setting": "enabled",
+        "max_artifacts_size": null,
+        "marked_for_deletion_on": null,
+        "shared_with_groups": [],
+        "prevent_sharing_groups_outside_hierarchy": false
+      }
+    },
+    {
+      "label": "mia",
+      "request": "POST /users",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<user:1>",
+        "username": "mia-<RUN>",
+        "public_email": null,
+        "name": "mia",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/mia-<RUN>",
+        "created_at": "<TIME>",
+        "bio": "",
+        "location": "",
+        "linkedin": "",
+        "twitter": "",
+        "discord": "",
+        "website_url": "",
+        "github": "",
+        "job_title": "",
+        "pronouns": null,
+        "organization": "",
+        "bot": false,
+        "work_information": null,
+        "followers": 0,
+        "following": 0,
+        "is_followed": false,
+        "local_time": null,
+        "last_sign_in_at": null,
+        "confirmed_at": "<TIME>",
+        "last_activity_on": null,
+        "email": "mia-<RUN>@example.com",
+        "theme_id": "<other:theme_id:1>",
+        "color_scheme_id": "<other:color_scheme_id:1>",
+        "projects_limit": 100000,
+        "current_sign_in_at": null,
+        "identities": [],
+        "can_create_group": true,
+        "can_create_project": true,
+        "two_factor_enabled": false,
+        "external": false,
+        "private_profile": false,
+        "commit_email": "mia-<RUN>@example.com",
+        "preferred_language": "en",
+        "is_admin": false,
+        "note": null,
+        "namespace_id": "<namespace:2>",
+        "created_by": {
+          "id": "<user:2>",
+          "username": "claude",
+          "public_email": null,
+          "name": "Claude",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+          "web_url": "<BASE>/claude"
+        }
+      }
+    },
+    {
+      "label": "mia token",
+      "request": "POST /users/<user:1>/personal_access_tokens",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<token:1>",
+        "name": "t",
+        "revoked": false,
+        "created_at": "<TIME>",
+        "description": null,
+        "scopes": [
+          "api"
+        ],
+        "user_id": "<user:1>",
+        "last_used_at": null,
+        "active": true,
+        "granular": false,
+        "expires_at": "2027-11-28",
+        "token": "<TOKEN>"
+      }
+    },
+    {
+      "label": "eve",
+      "request": "POST /users",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<user:3>",
+        "username": "eve-<RUN>",
+        "public_email": null,
+        "name": "eve",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/eve-<RUN>",
+        "created_at": "<TIME>",
+        "bio": "",
+        "location": "",
+        "linkedin": "",
+        "twitter": "",
+        "discord": "",
+        "website_url": "",
+        "github": "",
+        "job_title": "",
+        "pronouns": null,
+        "organization": "",
+        "bot": false,
+        "work_information": null,
+        "followers": 0,
+        "following": 0,
+        "is_followed": false,
+        "local_time": null,
+        "last_sign_in_at": null,
+        "confirmed_at": "<TIME>",
+        "last_activity_on": null,
+        "email": "eve-<RUN>@example.com",
+        "theme_id": "<other:theme_id:1>",
+        "color_scheme_id": "<other:color_scheme_id:1>",
+        "projects_limit": 100000,
+        "current_sign_in_at": null,
+        "identities": [],
+        "can_create_group": true,
+        "can_create_project": true,
+        "two_factor_enabled": false,
+        "external": false,
+        "private_profile": false,
+        "commit_email": "eve-<RUN>@example.com",
+        "preferred_language": "en",
+        "is_admin": false,
+        "note": null,
+        "namespace_id": "<namespace:3>",
+        "created_by": {
+          "id": "<user:2>",
+          "username": "claude",
+          "public_email": null,
+          "name": "Claude",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+          "web_url": "<BASE>/claude"
+        }
+      }
+    },
+    {
+      "label": "eve token",
+      "request": "POST /users/<user:3>/personal_access_tokens",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<token:2>",
+        "name": "t",
+        "revoked": false,
+        "created_at": "<TIME>",
+        "description": null,
+        "scopes": [
+          "api"
+        ],
+        "user_id": "<user:3>",
+        "last_used_at": null,
+        "active": true,
+        "granular": false,
+        "expires_at": "2027-11-28",
+        "token": "<TOKEN>"
+      }
+    },
+    {
+      "label": "private project",
+      "request": "POST /projects",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<project:1>",
+        "description": null,
+        "name": "private",
+        "name_with_namespace": "dl-<RUN> / private",
+        "path": "private",
+        "path_with_namespace": "dl-<RUN>/private",
+        "created_at": "<TIME>",
+        "default_branch": "main",
+        "tag_list": [],
+        "topics": [],
+        "ssh_url_to_repo": "<SSH>/dl-<RUN>/private.git",
+        "http_url_to_repo": "<BASE>/dl-<RUN>/private.git",
+        "web_url": "<BASE>/dl-<RUN>/private",
+        "readme_url": null,
+        "forks_count": 0,
+        "avatar_url": null,
+        "star_count": 0,
+        "last_activity_at": "<TIME>",
+        "visibility": "private",
+        "namespace": {
+          "id": "<namespace:1>",
+          "name": "dl-<RUN>",
+          "path": "dl-<RUN>",
+          "kind": "group",
+          "full_path": "dl-<RUN>",
+          "parent_id": null,
+          "avatar_url": null,
+          "web_url": "<BASE>/groups/dl-<RUN>"
+        },
+        "repository_storage": "default",
+        "_links": {
+          "self": "<BASE>/api/v4/projects/<project:1>",
+          "issues": "<BASE>/api/v4/projects/<project:1>/issues",
+          "merge_requests": "<BASE>/api/v4/projects/<project:1>/merge_requests",
+          "repo_branches": "<BASE>/api/v4/projects/<project:1>/repository/branches",
+          "labels": "<BASE>/api/v4/projects/<project:1>/labels",
+          "events": "<BASE>/api/v4/projects/<project:1>/events",
+          "members": "<BASE>/api/v4/projects/<project:1>/members",
+          "cluster_agents": "<BASE>/api/v4/projects/<project:1>/cluster_agents"
+        },
+        "marked_for_deletion_at": null,
+        "marked_for_deletion_on": null,
+        "packages_enabled": true,
+        "empty_repo": true,
+        "archived": false,
+        "resolve_outdated_diff_discussions": false,
+        "container_expiration_policy": {
+          "cadence": "1d",
+          "enabled": false,
+          "keep_n": 10,
+          "older_than": "90d",
+          "name_regex": ".*",
+          "name_regex_keep": null,
+          "next_run_at": "<TIME>"
+        },
+        "repository_object_format": "sha1",
+        "issues_enabled": true,
+        "merge_requests_enabled": true,
+        "wiki_enabled": true,
+        "jobs_enabled": true,
+        "snippets_enabled": true,
+        "container_registry_enabled": true,
+        "service_desk_enabled": false,
+        "service_desk_address": null,
+        "can_create_merge_request_in": true,
+        "issues_access_level": "enabled",
+        "repository_access_level": "enabled",
+        "merge_requests_access_level": "enabled",
+        "forking_access_level": "enabled",
+        "wiki_access_level": "enabled",
+        "builds_access_level": "enabled",
+        "snippets_access_level": "enabled",
+        "pages_access_level": "private",
+        "analytics_access_level": "enabled",
+        "container_registry_access_level": "enabled",
+        "security_and_compliance_access_level": "private",
+        "releases_access_level": "enabled",
+        "environments_access_level": "enabled",
+        "feature_flags_access_level": "enabled",
+        "infrastructure_access_level": "enabled",
+        "monitor_access_level": "enabled",
+        "model_experiments_access_level": "enabled",
+        "model_registry_access_level": "enabled",
+        "package_registry_access_level": "enabled",
+        "emails_disabled": false,
+        "emails_enabled": true,
+        "show_diff_preview_in_email": true,
+        "shared_runners_enabled": true,
+        "lfs_enabled": true,
+        "creator_id": "<user:2>",
+        "import_url": null,
+        "import_type": null,
+        "import_status": "none",
+        "import_error": null,
+        "open_issues_count": 0,
+        "description_html": "",
+        "updated_at": "<TIME>",
+        "ci_default_git_depth": 20,
+        "ci_delete_pipelines_in_seconds": null,
+        "ci_forward_deployment_enabled": true,
+        "ci_forward_deployment_rollback_allowed": true,
+        "ci_job_token_scope_enabled": false,
+        "ci_separated_caches": true,
+        "ci_allow_fork_pipelines_to_run_in_parent_project": true,
+        "ci_id_token_sub_claim_components": [
+          "project_path",
+          "ref_type",
+          "ref"
+        ],
+        "build_git_strategy": "fetch",
+        "keep_latest_artifact": true,
+        "restrict_user_defined_variables": false,
+        "ci_pipeline_variables_minimum_override_role": "developer",
+        "runner_token_expiration_interval": null,
+        "group_runners_enabled": true,
+        "resource_group_default_process_mode": "unordered",
+        "auto_cancel_pending_pipelines": "enabled",
+        "build_timeout": 3600,
+        "auto_devops_enabled": true,
+        "auto_devops_deploy_strategy": "continuous",
+        "ci_push_repository_for_job_token_allowed": false,
+        "protect_merge_request_pipelines": true,
+        "ci_display_pipeline_variables": false,
+        "runners_token": "<RUNNERS_TOKEN>",
+        "ci_config_path": null,
+        "public_jobs": true,
+        "shared_with_groups": [],
+        "only_allow_merge_if_pipeline_succeeds": false,
+        "allow_merge_on_skipped_pipeline": null,
+        "request_access_enabled": true,
+        "only_allow_merge_if_all_discussions_are_resolved": false,
+        "remove_source_branch_after_merge": true,
+        "printing_merge_request_link_enabled": true,
+        "merge_method": "merge",
+        "squash_option": "default_off",
+        "enforce_auth_checks_on_uploads": true,
+        "suggestion_commit_message": null,
+        "merge_commit_template": null,
+        "squash_commit_template": null,
+        "issue_branch_template": null,
+        "warn_about_potentially_unwanted_characters": true,
+        "autoclose_referenced_issues": true,
+        "max_artifacts_size": null
+      }
+    },
+    {
+      "label": "mia joins private",
+      "request": "POST /projects/<project:1>/members",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<user:1>",
+        "username": "mia-<RUN>",
+        "public_email": null,
+        "name": "mia",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/mia-<RUN>",
+        "access_level": 40,
+        "created_at": "<TIME>",
+        "created_by": {
+          "id": "<user:2>",
+          "username": "claude",
+          "public_email": null,
+          "name": "Claude",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+          "web_url": "<BASE>/claude"
+        },
+        "expires_at": null
+      }
+    },
+    {
+      "label": "internal project",
+      "request": "POST /projects",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<project:2>",
+        "description": null,
+        "name": "internal",
+        "name_with_namespace": "dl-<RUN> / internal",
+        "path": "internal",
+        "path_with_namespace": "dl-<RUN>/internal",
+        "created_at": "<TIME>",
+        "default_branch": "main",
+        "tag_list": [],
+        "topics": [],
+        "ssh_url_to_repo": "<SSH>/dl-<RUN>/internal.git",
+        "http_url_to_repo": "<BASE>/dl-<RUN>/internal.git",
+        "web_url": "<BASE>/dl-<RUN>/internal",
+        "readme_url": null,
+        "forks_count": 0,
+        "avatar_url": null,
+        "star_count": 0,
+        "last_activity_at": "<TIME>",
+        "visibility": "internal",
+        "namespace": {
+          "id": "<namespace:1>",
+          "name": "dl-<RUN>",
+          "path": "dl-<RUN>",
+          "kind": "group",
+          "full_path": "dl-<RUN>",
+          "parent_id": null,
+          "avatar_url": null,
+          "web_url": "<BASE>/groups/dl-<RUN>"
+        },
+        "repository_storage": "default",
+        "_links": {
+          "self": "<BASE>/api/v4/projects/<project:2>",
+          "issues": "<BASE>/api/v4/projects/<project:2>/issues",
+          "merge_requests": "<BASE>/api/v4/projects/<project:2>/merge_requests",
+          "repo_branches": "<BASE>/api/v4/projects/<project:2>/repository/branches",
+          "labels": "<BASE>/api/v4/projects/<project:2>/labels",
+          "events": "<BASE>/api/v4/projects/<project:2>/events",
+          "members": "<BASE>/api/v4/projects/<project:2>/members",
+          "cluster_agents": "<BASE>/api/v4/projects/<project:2>/cluster_agents"
+        },
+        "marked_for_deletion_at": null,
+        "marked_for_deletion_on": null,
+        "packages_enabled": true,
+        "empty_repo": true,
+        "archived": false,
+        "resolve_outdated_diff_discussions": false,
+        "container_expiration_policy": {
+          "cadence": "1d",
+          "enabled": false,
+          "keep_n": 10,
+          "older_than": "90d",
+          "name_regex": ".*",
+          "name_regex_keep": null,
+          "next_run_at": "<TIME>"
+        },
+        "repository_object_format": "sha1",
+        "issues_enabled": true,
+        "merge_requests_enabled": true,
+        "wiki_enabled": true,
+        "jobs_enabled": true,
+        "snippets_enabled": true,
+        "container_registry_enabled": true,
+        "service_desk_enabled": false,
+        "service_desk_address": null,
+        "can_create_merge_request_in": true,
+        "issues_access_level": "enabled",
+        "repository_access_level": "enabled",
+        "merge_requests_access_level": "enabled",
+        "forking_access_level": "enabled",
+        "wiki_access_level": "enabled",
+        "builds_access_level": "enabled",
+        "snippets_access_level": "enabled",
+        "pages_access_level": "private",
+        "analytics_access_level": "enabled",
+        "container_registry_access_level": "enabled",
+        "security_and_compliance_access_level": "private",
+        "releases_access_level": "enabled",
+        "environments_access_level": "enabled",
+        "feature_flags_access_level": "enabled",
+        "infrastructure_access_level": "enabled",
+        "monitor_access_level": "enabled",
+        "model_experiments_access_level": "enabled",
+        "model_registry_access_level": "enabled",
+        "package_registry_access_level": "enabled",
+        "emails_disabled": false,
+        "emails_enabled": true,
+        "show_diff_preview_in_email": true,
+        "shared_runners_enabled": true,
+        "lfs_enabled": true,
+        "creator_id": "<user:2>",
+        "import_url": null,
+        "import_type": null,
+        "import_status": "none",
+        "import_error": null,
+        "open_issues_count": 0,
+        "description_html": "",
+        "updated_at": "<TIME>",
+        "ci_default_git_depth": 20,
+        "ci_delete_pipelines_in_seconds": null,
+        "ci_forward_deployment_enabled": true,
+        "ci_forward_deployment_rollback_allowed": true,
+        "ci_job_token_scope_enabled": false,
+        "ci_separated_caches": true,
+        "ci_allow_fork_pipelines_to_run_in_parent_project": true,
+        "ci_id_token_sub_claim_components": [
+          "project_path",
+          "ref_type",
+          "ref"
+        ],
+        "build_git_strategy": "fetch",
+        "keep_latest_artifact": true,
+        "restrict_user_defined_variables": false,
+        "ci_pipeline_variables_minimum_override_role": "developer",
+        "runner_token_expiration_interval": null,
+        "group_runners_enabled": true,
+        "resource_group_default_process_mode": "unordered",
+        "auto_cancel_pending_pipelines": "enabled",
+        "build_timeout": 3600,
+        "auto_devops_enabled": true,
+        "auto_devops_deploy_strategy": "continuous",
+        "ci_push_repository_for_job_token_allowed": false,
+        "protect_merge_request_pipelines": true,
+        "ci_display_pipeline_variables": false,
+        "runners_token": "<RUNNERS_TOKEN>",
+        "ci_config_path": null,
+        "public_jobs": true,
+        "shared_with_groups": [],
+        "only_allow_merge_if_pipeline_succeeds": false,
+        "allow_merge_on_skipped_pipeline": null,
+        "request_access_enabled": true,
+        "only_allow_merge_if_all_discussions_are_resolved": false,
+        "remove_source_branch_after_merge": true,
+        "printing_merge_request_link_enabled": true,
+        "merge_method": "merge",
+        "squash_option": "default_off",
+        "enforce_auth_checks_on_uploads": true,
+        "suggestion_commit_message": null,
+        "merge_commit_template": null,
+        "squash_commit_template": null,
+        "issue_branch_template": null,
+        "warn_about_potentially_unwanted_characters": true,
+        "autoclose_referenced_issues": true,
+        "max_artifacts_size": null
+      }
+    },
+    {
+      "label": "mia joins internal",
+      "request": "POST /projects/<project:2>/members",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<user:1>",
+        "username": "mia-<RUN>",
+        "public_email": null,
+        "name": "mia",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/mia-<RUN>",
+        "access_level": 40,
+        "created_at": "<TIME>",
+        "created_by": {
+          "id": "<user:2>",
+          "username": "claude",
+          "public_email": null,
+          "name": "Claude",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+          "web_url": "<BASE>/claude"
+        },
+        "expires_at": null
+      }
+    },
+    {
+      "label": "public project",
+      "request": "POST /projects",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<project:3>",
+        "description": null,
+        "name": "public",
+        "name_with_namespace": "dl-<RUN> / public",
+        "path": "public",
+        "path_with_namespace": "dl-<RUN>/public",
+        "created_at": "<TIME>",
+        "default_branch": "main",
+        "tag_list": [],
+        "topics": [],
+        "ssh_url_to_repo": "<SSH>/dl-<RUN>/public.git",
+        "http_url_to_repo": "<BASE>/dl-<RUN>/public.git",
+        "web_url": "<BASE>/dl-<RUN>/public",
+        "readme_url": null,
+        "forks_count": 0,
+        "avatar_url": null,
+        "star_count": 0,
+        "last_activity_at": "<TIME>",
+        "visibility": "public",
+        "namespace": {
+          "id": "<namespace:1>",
+          "name": "dl-<RUN>",
+          "path": "dl-<RUN>",
+          "kind": "group",
+          "full_path": "dl-<RUN>",
+          "parent_id": null,
+          "avatar_url": null,
+          "web_url": "<BASE>/groups/dl-<RUN>"
+        },
+        "repository_storage": "default",
+        "_links": {
+          "self": "<BASE>/api/v4/projects/<project:3>",
+          "issues": "<BASE>/api/v4/projects/<project:3>/issues",
+          "merge_requests": "<BASE>/api/v4/projects/<project:3>/merge_requests",
+          "repo_branches": "<BASE>/api/v4/projects/<project:3>/repository/branches",
+          "labels": "<BASE>/api/v4/projects/<project:3>/labels",
+          "events": "<BASE>/api/v4/projects/<project:3>/events",
+          "members": "<BASE>/api/v4/projects/<project:3>/members",
+          "cluster_agents": "<BASE>/api/v4/projects/<project:3>/cluster_agents"
+        },
+        "marked_for_deletion_at": null,
+        "marked_for_deletion_on": null,
+        "packages_enabled": true,
+        "empty_repo": true,
+        "archived": false,
+        "resolve_outdated_diff_discussions": false,
+        "container_expiration_policy": {
+          "cadence": "1d",
+          "enabled": false,
+          "keep_n": 10,
+          "older_than": "90d",
+          "name_regex": ".*",
+          "name_regex_keep": null,
+          "next_run_at": "<TIME>"
+        },
+        "repository_object_format": "sha1",
+        "issues_enabled": true,
+        "merge_requests_enabled": true,
+        "wiki_enabled": true,
+        "jobs_enabled": true,
+        "snippets_enabled": true,
+        "container_registry_enabled": true,
+        "service_desk_enabled": false,
+        "service_desk_address": null,
+        "can_create_merge_request_in": true,
+        "issues_access_level": "enabled",
+        "repository_access_level": "enabled",
+        "merge_requests_access_level": "enabled",
+        "forking_access_level": "enabled",
+        "wiki_access_level": "enabled",
+        "builds_access_level": "enabled",
+        "snippets_access_level": "enabled",
+        "pages_access_level": "private",
+        "analytics_access_level": "enabled",
+        "container_registry_access_level": "enabled",
+        "security_and_compliance_access_level": "private",
+        "releases_access_level": "enabled",
+        "environments_access_level": "enabled",
+        "feature_flags_access_level": "enabled",
+        "infrastructure_access_level": "enabled",
+        "monitor_access_level": "enabled",
+        "model_experiments_access_level": "enabled",
+        "model_registry_access_level": "enabled",
+        "package_registry_access_level": "enabled",
+        "emails_disabled": false,
+        "emails_enabled": true,
+        "show_diff_preview_in_email": true,
+        "shared_runners_enabled": true,
+        "lfs_enabled": true,
+        "creator_id": "<user:2>",
+        "import_url": null,
+        "import_type": null,
+        "import_status": "none",
+        "import_error": null,
+        "open_issues_count": 0,
+        "description_html": "",
+        "updated_at": "<TIME>",
+        "ci_default_git_depth": 20,
+        "ci_delete_pipelines_in_seconds": null,
+        "ci_forward_deployment_enabled": true,
+        "ci_forward_deployment_rollback_allowed": true,
+        "ci_job_token_scope_enabled": false,
+        "ci_separated_caches": true,
+        "ci_allow_fork_pipelines_to_run_in_parent_project": true,
+        "ci_id_token_sub_claim_components": [
+          "project_path",
+          "ref_type",
+          "ref"
+        ],
+        "build_git_strategy": "fetch",
+        "keep_latest_artifact": true,
+        "restrict_user_defined_variables": false,
+        "ci_pipeline_variables_minimum_override_role": "developer",
+        "runner_token_expiration_interval": null,
+        "group_runners_enabled": true,
+        "resource_group_default_process_mode": "unordered",
+        "auto_cancel_pending_pipelines": "enabled",
+        "build_timeout": 3600,
+        "auto_devops_enabled": true,
+        "auto_devops_deploy_strategy": "continuous",
+        "ci_push_repository_for_job_token_allowed": false,
+        "protect_merge_request_pipelines": true,
+        "ci_display_pipeline_variables": false,
+        "runners_token": "<RUNNERS_TOKEN>",
+        "ci_config_path": null,
+        "public_jobs": true,
+        "shared_with_groups": [],
+        "only_allow_merge_if_pipeline_succeeds": false,
+        "allow_merge_on_skipped_pipeline": null,
+        "request_access_enabled": true,
+        "only_allow_merge_if_all_discussions_are_resolved": false,
+        "remove_source_branch_after_merge": true,
+        "printing_merge_request_link_enabled": true,
+        "merge_method": "merge",
+        "squash_option": "default_off",
+        "enforce_auth_checks_on_uploads": true,
+        "suggestion_commit_message": null,
+        "merge_commit_template": null,
+        "squash_commit_template": null,
+        "issue_branch_template": null,
+        "warn_about_potentially_unwanted_characters": true,
+        "autoclose_referenced_issues": true,
+        "max_artifacts_size": null
+      }
+    },
+    {
+      "label": "mia joins public",
+      "request": "POST /projects/<project:3>/members",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<user:1>",
+        "username": "mia-<RUN>",
+        "public_email": null,
+        "name": "mia",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/mia-<RUN>",
+        "access_level": 40,
+        "created_at": "<TIME>",
+        "created_by": {
+          "id": "<user:2>",
+          "username": "claude",
+          "public_email": null,
+          "name": "Claude",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+          "web_url": "<BASE>/claude"
+        },
+        "expires_at": null
+      }
+    },
+    {
+      "label": "private image",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:1>",
+        "alt": "shot",
+        "url": "/uploads/<SECRET:1>/shot.png",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:1>/shot.png",
+        "markdown": "![shot](/uploads/<SECRET:1>/shot.png)"
+      }
+    },
+    {
+      "label": "private image as member",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:1>/shot.png",
+      "status": 200,
+      "headers": {
+        "content-type": "image/png"
+      },
+      "body": {
+        "content-disposition": "inline; filename=\"shot.png\"; filename*=UTF-8''shot.png",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "�PNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0001\b\u0006\u0000\u0000\u0000\u001f\u0015ĉ\u0000\u0000\u0000\rIDATx�c\u0000\u0001\u0000\u0000\u0005\u0000\u0001\r\n-�\u0000\u0000\u0000\u0000IEND�B`�"
+      }
+    },
+    {
+      "label": "private image as non-member",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:1>/shot.png",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "private image anonymously",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:1>/shot.png",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "private image with a token",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:1>/shot.png",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "private image by project path member",
+      "request": "GET /dl-<RUN>/private/uploads/<SECRET:1>/shot.png",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "private image by bare path member",
+      "request": "GET /uploads/<SECRET:1>/shot.png",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "private image by project path anonymously",
+      "request": "GET /dl-<RUN>/private/uploads/<SECRET:1>/shot.png",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/users/sign_in"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "location": "/users/sign_in",
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "private image by bare path anonymously",
+      "request": "GET /uploads/<SECRET:1>/shot.png",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/users/sign_in"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "location": "/users/sign_in",
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "private text",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:2>",
+        "alt": "notes.txt",
+        "url": "/uploads/<SECRET:2>/notes.txt",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:2>/notes.txt",
+        "markdown": "[notes.txt](/uploads/<SECRET:2>/notes.txt)"
+      }
+    },
+    {
+      "label": "private text as member",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:2>/notes.txt",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"notes.txt\"; filename*=UTF-8''notes.txt",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "hello\n"
+      }
+    },
+    {
+      "label": "private text as non-member",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:2>/notes.txt",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "private text anonymously",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:2>/notes.txt",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "private text with a token",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:2>/notes.txt",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "private text by project path member",
+      "request": "GET /dl-<RUN>/private/uploads/<SECRET:2>/notes.txt",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "private text by bare path member",
+      "request": "GET /uploads/<SECRET:2>/notes.txt",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "private text by project path anonymously",
+      "request": "GET /dl-<RUN>/private/uploads/<SECRET:2>/notes.txt",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/users/sign_in"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "location": "/users/sign_in",
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "private text by bare path anonymously",
+      "request": "GET /uploads/<SECRET:2>/notes.txt",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/users/sign_in"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "location": "/users/sign_in",
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "internal image",
+      "request": "POST /projects/<project:2>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:3>",
+        "alt": "shot",
+        "url": "/uploads/<SECRET:3>/shot.png",
+        "full_path": "/-/project/<project:2>/uploads/<SECRET:3>/shot.png",
+        "markdown": "![shot](/uploads/<SECRET:3>/shot.png)"
+      }
+    },
+    {
+      "label": "internal image as member",
+      "request": "GET /-/project/<project:2>/uploads/<SECRET:3>/shot.png",
+      "status": 200,
+      "headers": {
+        "content-type": "image/png"
+      },
+      "body": {
+        "content-disposition": "inline; filename=\"shot.png\"; filename*=UTF-8''shot.png",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "�PNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0001\b\u0006\u0000\u0000\u0000\u001f\u0015ĉ\u0000\u0000\u0000\rIDATx�c\u0000\u0001\u0000\u0000\u0005\u0000\u0001\r\n-�\u0000\u0000\u0000\u0000IEND�B`�"
+      }
+    },
+    {
+      "label": "internal image as non-member",
+      "request": "GET /-/project/<project:2>/uploads/<SECRET:3>/shot.png",
+      "status": 200,
+      "headers": {
+        "content-type": "image/png"
+      },
+      "body": {
+        "content-disposition": "inline; filename=\"shot.png\"; filename*=UTF-8''shot.png",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "�PNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0001\b\u0006\u0000\u0000\u0000\u001f\u0015ĉ\u0000\u0000\u0000\rIDATx�c\u0000\u0001\u0000\u0000\u0005\u0000\u0001\r\n-�\u0000\u0000\u0000\u0000IEND�B`�"
+      }
+    },
+    {
+      "label": "internal image anonymously",
+      "request": "GET /-/project/<project:2>/uploads/<SECRET:3>/shot.png",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "internal image with a token",
+      "request": "GET /-/project/<project:2>/uploads/<SECRET:3>/shot.png",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "internal image by project path member",
+      "request": "GET /dl-<RUN>/internal/uploads/<SECRET:3>/shot.png",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "internal image by bare path member",
+      "request": "GET /uploads/<SECRET:3>/shot.png",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "internal image by project path anonymously",
+      "request": "GET /dl-<RUN>/internal/uploads/<SECRET:3>/shot.png",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/users/sign_in"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "location": "/users/sign_in",
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "internal image by bare path anonymously",
+      "request": "GET /uploads/<SECRET:3>/shot.png",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/users/sign_in"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "location": "/users/sign_in",
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "internal text",
+      "request": "POST /projects/<project:2>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:4>",
+        "alt": "notes.txt",
+        "url": "/uploads/<SECRET:4>/notes.txt",
+        "full_path": "/-/project/<project:2>/uploads/<SECRET:4>/notes.txt",
+        "markdown": "[notes.txt](/uploads/<SECRET:4>/notes.txt)"
+      }
+    },
+    {
+      "label": "internal text as member",
+      "request": "GET /-/project/<project:2>/uploads/<SECRET:4>/notes.txt",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"notes.txt\"; filename*=UTF-8''notes.txt",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "hello\n"
+      }
+    },
+    {
+      "label": "internal text as non-member",
+      "request": "GET /-/project/<project:2>/uploads/<SECRET:4>/notes.txt",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"notes.txt\"; filename*=UTF-8''notes.txt",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "hello\n"
+      }
+    },
+    {
+      "label": "internal text anonymously",
+      "request": "GET /-/project/<project:2>/uploads/<SECRET:4>/notes.txt",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "internal text with a token",
+      "request": "GET /-/project/<project:2>/uploads/<SECRET:4>/notes.txt",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "internal text by project path member",
+      "request": "GET /dl-<RUN>/internal/uploads/<SECRET:4>/notes.txt",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "internal text by bare path member",
+      "request": "GET /uploads/<SECRET:4>/notes.txt",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "internal text by project path anonymously",
+      "request": "GET /dl-<RUN>/internal/uploads/<SECRET:4>/notes.txt",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/users/sign_in"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "location": "/users/sign_in",
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "internal text by bare path anonymously",
+      "request": "GET /uploads/<SECRET:4>/notes.txt",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/users/sign_in"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "location": "/users/sign_in",
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "public image",
+      "request": "POST /projects/<project:3>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:5>",
+        "alt": "shot",
+        "url": "/uploads/<SECRET:5>/shot.png",
+        "full_path": "/-/project/<project:3>/uploads/<SECRET:5>/shot.png",
+        "markdown": "![shot](/uploads/<SECRET:5>/shot.png)"
+      }
+    },
+    {
+      "label": "public image as member",
+      "request": "GET /-/project/<project:3>/uploads/<SECRET:5>/shot.png",
+      "status": 200,
+      "headers": {
+        "content-type": "image/png"
+      },
+      "body": {
+        "content-disposition": "inline; filename=\"shot.png\"; filename*=UTF-8''shot.png",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "�PNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0001\b\u0006\u0000\u0000\u0000\u001f\u0015ĉ\u0000\u0000\u0000\rIDATx�c\u0000\u0001\u0000\u0000\u0005\u0000\u0001\r\n-�\u0000\u0000\u0000\u0000IEND�B`�"
+      }
+    },
+    {
+      "label": "public image as non-member",
+      "request": "GET /-/project/<project:3>/uploads/<SECRET:5>/shot.png",
+      "status": 200,
+      "headers": {
+        "content-type": "image/png"
+      },
+      "body": {
+        "content-disposition": "inline; filename=\"shot.png\"; filename*=UTF-8''shot.png",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "�PNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0001\b\u0006\u0000\u0000\u0000\u001f\u0015ĉ\u0000\u0000\u0000\rIDATx�c\u0000\u0001\u0000\u0000\u0005\u0000\u0001\r\n-�\u0000\u0000\u0000\u0000IEND�B`�"
+      }
+    },
+    {
+      "label": "public image anonymously",
+      "request": "GET /-/project/<project:3>/uploads/<SECRET:5>/shot.png",
+      "status": 200,
+      "headers": {
+        "content-type": "image/png"
+      },
+      "body": {
+        "content-disposition": "inline; filename=\"shot.png\"; filename*=UTF-8''shot.png",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "�PNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0001\b\u0006\u0000\u0000\u0000\u001f\u0015ĉ\u0000\u0000\u0000\rIDATx�c\u0000\u0001\u0000\u0000\u0005\u0000\u0001\r\n-�\u0000\u0000\u0000\u0000IEND�B`�"
+      }
+    },
+    {
+      "label": "public image with a token",
+      "request": "GET /-/project/<project:3>/uploads/<SECRET:5>/shot.png",
+      "status": 200,
+      "headers": {
+        "content-type": "image/png"
+      },
+      "body": {
+        "content-disposition": "inline; filename=\"shot.png\"; filename*=UTF-8''shot.png",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "�PNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0001\b\u0006\u0000\u0000\u0000\u001f\u0015ĉ\u0000\u0000\u0000\rIDATx�c\u0000\u0001\u0000\u0000\u0005\u0000\u0001\r\n-�\u0000\u0000\u0000\u0000IEND�B`�"
+      }
+    },
+    {
+      "label": "public image by project path member",
+      "request": "GET /dl-<RUN>/public/uploads/<SECRET:5>/shot.png",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "public image by bare path member",
+      "request": "GET /uploads/<SECRET:5>/shot.png",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "public image by project path anonymously",
+      "request": "GET /dl-<RUN>/public/uploads/<SECRET:5>/shot.png",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "public image by bare path anonymously",
+      "request": "GET /uploads/<SECRET:5>/shot.png",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/users/sign_in"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "location": "/users/sign_in",
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "public text",
+      "request": "POST /projects/<project:3>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:6>",
+        "alt": "notes.txt",
+        "url": "/uploads/<SECRET:6>/notes.txt",
+        "full_path": "/-/project/<project:3>/uploads/<SECRET:6>/notes.txt",
+        "markdown": "[notes.txt](/uploads/<SECRET:6>/notes.txt)"
+      }
+    },
+    {
+      "label": "public text as member",
+      "request": "GET /-/project/<project:3>/uploads/<SECRET:6>/notes.txt",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"notes.txt\"; filename*=UTF-8''notes.txt",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "hello\n"
+      }
+    },
+    {
+      "label": "public text as non-member",
+      "request": "GET /-/project/<project:3>/uploads/<SECRET:6>/notes.txt",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"notes.txt\"; filename*=UTF-8''notes.txt",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "hello\n"
+      }
+    },
+    {
+      "label": "public text anonymously",
+      "request": "GET /-/project/<project:3>/uploads/<SECRET:6>/notes.txt",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"notes.txt\"; filename*=UTF-8''notes.txt",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "hello\n"
+      }
+    },
+    {
+      "label": "public text with a token",
+      "request": "GET /-/project/<project:3>/uploads/<SECRET:6>/notes.txt",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"notes.txt\"; filename*=UTF-8''notes.txt",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "hello\n"
+      }
+    },
+    {
+      "label": "public text by project path member",
+      "request": "GET /dl-<RUN>/public/uploads/<SECRET:6>/notes.txt",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "public text by bare path member",
+      "request": "GET /uploads/<SECRET:6>/notes.txt",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "public text by project path anonymously",
+      "request": "GET /dl-<RUN>/public/uploads/<SECRET:6>/notes.txt",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "public text by bare path anonymously",
+      "request": "GET /uploads/<SECRET:6>/notes.txt",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/users/sign_in"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "location": "/users/sign_in",
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "upload real.png",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:7>",
+        "alt": "real",
+        "url": "/uploads/<SECRET:7>/real.png",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:7>/real.png",
+        "markdown": "![real](/uploads/<SECRET:7>/real.png)"
+      }
+    },
+    {
+      "label": "download real.png",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:7>/real.png",
+      "status": 200,
+      "headers": {
+        "content-type": "image/png"
+      },
+      "body": {
+        "content-disposition": "inline; filename=\"real.png\"; filename*=UTF-8''real.png",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "�PNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0001\b\u0006\u0000\u0000\u0000\u001f\u0015ĉ\u0000\u0000\u0000\rIDATx�c\u0000\u0001\u0000\u0000\u0005\u0000\u0001\r\n-�\u0000\u0000\u0000\u0000IEND�B`�"
+      }
+    },
+    {
+      "label": "upload upper.PNG",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:8>",
+        "alt": "upper",
+        "url": "/uploads/<SECRET:8>/upper.PNG",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:8>/upper.PNG",
+        "markdown": "![upper](/uploads/<SECRET:8>/upper.PNG)"
+      }
+    },
+    {
+      "label": "download upper.PNG",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:8>/upper.PNG",
+      "status": 200,
+      "headers": {
+        "content-type": "image/png"
+      },
+      "body": {
+        "content-disposition": "inline; filename=\"upper.PNG\"; filename*=UTF-8''upper.PNG",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "�PNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0001\b\u0006\u0000\u0000\u0000\u001f\u0015ĉ\u0000\u0000\u0000\rIDATx�c\u0000\u0001\u0000\u0000\u0005\u0000\u0001\r\n-�\u0000\u0000\u0000\u0000IEND�B`�"
+      }
+    },
+    {
+      "label": "upload image-named.txt",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:9>",
+        "alt": "image-named.txt",
+        "url": "/uploads/<SECRET:9>/image-named.txt",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:9>/image-named.txt",
+        "markdown": "[image-named.txt](/uploads/<SECRET:9>/image-named.txt)"
+      }
+    },
+    {
+      "label": "download image-named.txt",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:9>/image-named.txt",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"image-named.txt\"; filename*=UTF-8''image-named.txt",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "�PNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0001\b\u0006\u0000\u0000\u0000\u001f\u0015ĉ\u0000\u0000\u0000\rIDATx�c\u0000\u0001\u0000\u0000\u0005\u0000\u0001\r\n-�\u0000\u0000\u0000\u0000IEND�B`�"
+      }
+    },
+    {
+      "label": "upload image-named.dat",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:10>",
+        "alt": "image-named.dat",
+        "url": "/uploads/<SECRET:10>/image-named.dat",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:10>/image-named.dat",
+        "markdown": "[image-named.dat](/uploads/<SECRET:10>/image-named.dat)"
+      }
+    },
+    {
+      "label": "download image-named.dat",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:10>/image-named.dat",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"image-named.dat\"; filename*=UTF-8''image-named.dat",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "�PNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0001\b\u0006\u0000\u0000\u0000\u001f\u0015ĉ\u0000\u0000\u0000\rIDATx�c\u0000\u0001\u0000\u0000\u0005\u0000\u0001\r\n-�\u0000\u0000\u0000\u0000IEND�B`�"
+      }
+    },
+    {
+      "label": "upload noext",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:11>",
+        "alt": "noext",
+        "url": "/uploads/<SECRET:11>/noext",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:11>/noext",
+        "markdown": "[noext](/uploads/<SECRET:11>/noext)"
+      }
+    },
+    {
+      "label": "download noext",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:11>/noext",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"noext\"; filename*=UTF-8''noext",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "�PNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0001\b\u0006\u0000\u0000\u0000\u001f\u0015ĉ\u0000\u0000\u0000\rIDATx�c\u0000\u0001\u0000\u0000\u0005\u0000\u0001\r\n-�\u0000\u0000\u0000\u0000IEND�B`�"
+      }
+    },
+    {
+      "label": "upload text-named.png",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:12>",
+        "alt": "text-named",
+        "url": "/uploads/<SECRET:12>/text-named.png",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:12>/text-named.png",
+        "markdown": "![text-named](/uploads/<SECRET:12>/text-named.png)"
+      }
+    },
+    {
+      "label": "download text-named.png",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:12>/text-named.png",
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": "inline; filename=\"text-named.png\"; filename*=UTF-8''text-named.png",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "not an image"
+      }
+    },
+    {
+      "label": "upload empty.png",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:13>",
+        "alt": "empty",
+        "url": "/uploads/<SECRET:13>/empty.png",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:13>/empty.png",
+        "markdown": "![empty](/uploads/<SECRET:13>/empty.png)"
+      }
+    },
+    {
+      "label": "download empty.png",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:13>/empty.png",
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": "inline; filename=\"empty.png\"; filename*=UTF-8''empty.png",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": ""
+      }
+    },
+    {
+      "label": "upload binary.png",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:14>",
+        "alt": "binary",
+        "url": "/uploads/<SECRET:14>/binary.png",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:14>/binary.png",
+        "markdown": "![binary](/uploads/<SECRET:14>/binary.png)"
+      }
+    },
+    {
+      "label": "download binary.png",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:14>/binary.png",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"binary.png\"; filename*=UTF-8''binary.png",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "\u0000\u0001\u0002\u0003\u0004\u0005"
+      }
+    },
+    {
+      "label": "upload doc.pdf",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:15>",
+        "alt": "doc.pdf",
+        "url": "/uploads/<SECRET:15>/doc.pdf",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:15>/doc.pdf",
+        "markdown": "[doc.pdf](/uploads/<SECRET:15>/doc.pdf)"
+      }
+    },
+    {
+      "label": "download doc.pdf",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:15>/doc.pdf",
+      "status": 200,
+      "headers": {
+        "content-type": "application/pdf"
+      },
+      "body": {
+        "content-disposition": "inline; filename=\"doc.pdf\"; filename*=UTF-8''doc.pdf",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "%PDF-1.4\n"
+      }
+    },
+    {
+      "label": "upload pdf-named.png",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:16>",
+        "alt": "pdf-named",
+        "url": "/uploads/<SECRET:16>/pdf-named.png",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:16>/pdf-named.png",
+        "markdown": "![pdf-named](/uploads/<SECRET:16>/pdf-named.png)"
+      }
+    },
+    {
+      "label": "download pdf-named.png",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:16>/pdf-named.png",
+      "status": 200,
+      "headers": {
+        "content-type": "application/pdf"
+      },
+      "body": {
+        "content-disposition": "inline; filename=\"pdf-named.png\"; filename*=UTF-8''pdf-named.png",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "%PDF-1.4\n"
+      }
+    },
+    {
+      "label": "upload vector.svg",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:17>",
+        "alt": "vector.svg",
+        "url": "/uploads/<SECRET:17>/vector.svg",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:17>/vector.svg",
+        "markdown": "![vector.svg](/uploads/<SECRET:17>/vector.svg)"
+      }
+    },
+    {
+      "label": "download vector.svg",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:17>/vector.svg",
+      "status": 200,
+      "headers": {
+        "content-type": "image/svg+xml"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"vector.svg\"; filename*=UTF-8''vector.svg",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<svg xmlns=\"http://www.w3.org/2000/svg\"/>"
+      }
+    },
+    {
+      "label": "upload vector-named.png",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:18>",
+        "alt": "vector-named",
+        "url": "/uploads/<SECRET:18>/vector-named.png",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:18>/vector-named.png",
+        "markdown": "![vector-named](/uploads/<SECRET:18>/vector-named.png)"
+      }
+    },
+    {
+      "label": "download vector-named.png",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:18>/vector-named.png",
+      "status": 200,
+      "headers": {
+        "content-type": "image/svg+xml"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"vector-named.png\"; filename*=UTF-8''vector-named.png",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<svg xmlns=\"http://www.w3.org/2000/svg\"/>"
+      }
+    },
+    {
+      "label": "upload clip.mp4",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:19>",
+        "alt": "clip",
+        "url": "/uploads/<SECRET:19>/clip.mp4",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:19>/clip.mp4",
+        "markdown": "![clip](/uploads/<SECRET:19>/clip.mp4)"
+      }
+    },
+    {
+      "label": "download clip.mp4",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:19>/clip.mp4",
+      "status": 200,
+      "headers": {
+        "content-type": "video/mp4"
+      },
+      "body": {
+        "content-disposition": "inline; filename=\"clip.mp4\"; filename*=UTF-8''clip.mp4",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "\u0000\u0000\u0000\u0018ftypmp42\u0000\u0000\u0000\u0000mp42isom"
+      }
+    },
+    {
+      "label": "upload clip-named.mp3",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:20>",
+        "alt": "clip-named",
+        "url": "/uploads/<SECRET:20>/clip-named.mp3",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:20>/clip-named.mp3",
+        "markdown": "![clip-named](/uploads/<SECRET:20>/clip-named.mp3)"
+      }
+    },
+    {
+      "label": "download clip-named.mp3",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:20>/clip-named.mp3",
+      "status": 200,
+      "headers": {
+        "content-type": "video/mp4"
+      },
+      "body": {
+        "content-disposition": "inline; filename=\"clip-named.mp3\"; filename*=UTF-8''clip-named.mp3",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "\u0000\u0000\u0000\u0018ftypmp42\u0000\u0000\u0000\u0000mp42isom"
+      }
+    },
+    {
+      "label": "upload song.mp3",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:21>",
+        "alt": "song",
+        "url": "/uploads/<SECRET:21>/song.mp3",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:21>/song.mp3",
+        "markdown": "![song](/uploads/<SECRET:21>/song.mp3)"
+      }
+    },
+    {
+      "label": "download song.mp3",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:21>/song.mp3",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"song.mp3\"; filename*=UTF-8''song.mp3",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "ID3\u0003\u0000\u0000\u0000\u0000\u0000\u0000"
+      }
+    },
+    {
+      "label": "upload page.html",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:22>",
+        "alt": "page.html",
+        "url": "/uploads/<SECRET:22>/page.html",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:22>/page.html",
+        "markdown": "[page.html](/uploads/<SECRET:22>/page.html)"
+      }
+    },
+    {
+      "label": "download page.html",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:22>/page.html",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"page.html\"; filename*=UTF-8''page.html",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<!DOCTYPE html><p>x</p>"
+      }
+    },
+    {
+      "label": "upload page-named.png",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:23>",
+        "alt": "page-named",
+        "url": "/uploads/<SECRET:23>/page-named.png",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:23>/page-named.png",
+        "markdown": "![page-named](/uploads/<SECRET:23>/page-named.png)"
+      }
+    },
+    {
+      "label": "download page-named.png",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:23>/page-named.png",
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": "inline; filename=blob",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "upload xml-named.png",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:24>",
+        "alt": "xml-named",
+        "url": "/uploads/<SECRET:24>/xml-named.png",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:24>/xml-named.png",
+        "markdown": "![xml-named](/uploads/<SECRET:24>/xml-named.png)"
+      }
+    },
+    {
+      "label": "download xml-named.png",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:24>/xml-named.png",
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": "inline; filename=blob",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<?xml version=\"1.0\"?><a/>"
+      }
+    },
+    {
+      "label": "upload unclosed-tag.png",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:25>",
+        "alt": "unclosed-tag",
+        "url": "/uploads/<SECRET:25>/unclosed-tag.png",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:25>/unclosed-tag.png",
+        "markdown": "![unclosed-tag](/uploads/<SECRET:25>/unclosed-tag.png)"
+      }
+    },
+    {
+      "label": "download unclosed-tag.png",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:25>/unclosed-tag.png",
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": "inline; filename=\"unclosed-tag.png\"; filename*=UTF-8''unclosed-tag.png",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "upload script.js",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:26>",
+        "alt": "script.js",
+        "url": "/uploads/<SECRET:26>/script.js",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:26>/script.js",
+        "markdown": "[script.js](/uploads/<SECRET:26>/script.js)"
+      }
+    },
+    {
+      "label": "download script.js",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:26>/script.js",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"script.js\"; filename*=UTF-8''script.js",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "alert(1)"
+      }
+    },
+    {
+      "label": "upload data.json",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:27>",
+        "alt": "data.json",
+        "url": "/uploads/<SECRET:27>/data.json",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:27>/data.json",
+        "markdown": "[data.json](/uploads/<SECRET:27>/data.json)"
+      }
+    },
+    {
+      "label": "download data.json",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:27>/data.json",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"data.json\"; filename*=UTF-8''data.json",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "{\"a\":1}"
+      }
+    },
+    {
+      "label": "upload zażółć.png",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:28>",
+        "alt": "zażółć",
+        "url": "/uploads/<SECRET:28>/zażółć.png",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:28>/za%C5%BC%C3%B3%C5%82%C4%87.png",
+        "markdown": "![zażółć](/uploads/<SECRET:28>/zażółć.png)"
+      }
+    },
+    {
+      "label": "download zażółć.png",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:28>/za%C5%BC%C3%B3%C5%82%C4%87.png",
+      "status": 200,
+      "headers": {
+        "content-type": "image/png"
+      },
+      "body": {
+        "content-disposition": "inline; filename=\"zazolc.png\"; filename*=UTF-8''za%C5%BC%C3%B3%C5%82%C4%87.png",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "�PNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0001\b\u0006\u0000\u0000\u0000\u001f\u0015ĉ\u0000\u0000\u0000\rIDATx�c\u0000\u0001\u0000\u0000\u0005\u0000\u0001\r\n-�\u0000\u0000\u0000\u0000IEND�B`�"
+      }
+    },
+    {
+      "label": "upload 日本語 notes.txt",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:29>",
+        "alt": "日本語_notes.txt",
+        "url": "/uploads/<SECRET:29>/日本語_notes.txt",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:29>/%E6%97%A5%E6%9C%AC%E8%AA%9E_notes.txt",
+        "markdown": "[日本語_notes.txt](/uploads/<SECRET:29>/日本語_notes.txt)"
+      }
+    },
+    {
+      "label": "download 日本語 notes.txt",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:29>/%E6%97%A5%E6%9C%AC%E8%AA%9E_notes.txt",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"%3F%3F%3F_notes.txt\"; filename*=UTF-8''%E6%97%A5%E6%9C%AC%E8%AA%9E_notes.txt",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "hi"
+      }
+    },
+    {
+      "label": "upload a b!#$&'()+,;=@[]^`{}~é.txt",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:30>",
+        "alt": "a_b_______+___________é.txt",
+        "url": "/uploads/<SECRET:30>/a_b_______+___________é.txt",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:30>/a_b_______+___________%C3%A9.txt",
+        "markdown": "[a_b_______+___________é.txt](/uploads/<SECRET:30>/a_b_______+___________é.txt)"
+      }
+    },
+    {
+      "label": "download a b!#$&'()+,;=@[]^`{}~é.txt",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:30>/a_b_______+___________%C3%A9.txt",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"a_b_______+___________e.txt\"; filename*=UTF-8''a_b_______+___________%C3%A9.txt",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "hi"
+      }
+    },
+    {
+      "label": "head real.png",
+      "request": "HEAD /-/project/<project:1>/uploads/<SECRET:7>/real.png",
+      "status": 200,
+      "headers": {
+        "content-type": "image/png"
+      },
+      "body": {
+        "content-disposition": "inline; filename=\"real.png\"; filename*=UTF-8''real.png",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": ""
+      }
+    },
+    {
+      "label": "head image-named.txt",
+      "request": "HEAD /-/project/<project:1>/uploads/<SECRET:9>/image-named.txt",
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"image-named.txt\"; filename*=UTF-8''image-named.txt",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": ""
+      }
+    },
+    {
+      "label": "head vector.svg",
+      "request": "HEAD /-/project/<project:1>/uploads/<SECRET:17>/vector.svg",
+      "status": 200,
+      "headers": {
+        "content-type": "image/svg+xml"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"vector.svg\"; filename*=UTF-8''vector.svg",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": ""
+      }
+    },
+    {
+      "label": "head doc.pdf",
+      "request": "HEAD /-/project/<project:1>/uploads/<SECRET:15>/doc.pdf",
+      "status": 200,
+      "headers": {
+        "content-type": "application/pdf"
+      },
+      "body": {
+        "content-disposition": "inline; filename=\"doc.pdf\"; filename*=UTF-8''doc.pdf",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": ""
+      }
+    },
+    {
+      "label": "head noext",
+      "request": "HEAD /-/project/<project:1>/uploads/<SECRET:11>/noext",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"noext\"; filename*=UTF-8''noext",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": ""
+      }
+    },
+    {
+      "label": "head script.js",
+      "request": "HEAD /-/project/<project:1>/uploads/<SECRET:26>/script.js",
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"script.js\"; filename*=UTF-8''script.js",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": ""
+      }
+    },
+    {
+      "label": "other name",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:7>/other.png",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "name in another case",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:7>/REAL.PNG",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "unknown secret",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:31>/real.png",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "short secret",
+      "request": "GET /-/project/<project:1>/uploads/abc/real.png",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "unknown project",
+      "request": "GET /-/project/<project:4>/uploads/<SECRET:7>/real.png",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "project path instead of id",
+      "request": "GET /-/project/dl-<RUN>/private/uploads/<SECRET:7>/real.png",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "no file name",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:7>/",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "trailing slash",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:7>/real.png/",
+      "status": 200,
+      "headers": {
+        "content-type": "image/png"
+      },
+      "body": {
+        "content-disposition": "inline; filename=\"real.png\"; filename*=UTF-8''real.png",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "�PNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0001\b\u0006\u0000\u0000\u0000\u001f\u0015ĉ\u0000\u0000\u0000\rIDATx�c\u0000\u0001\u0000\u0000\u0005\u0000\u0001\r\n-�\u0000\u0000\u0000\u0000IEND�B`�"
+      }
+    },
+    {
+      "label": "encoded dot",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:7>/real%2Epng",
+      "status": 200,
+      "headers": {
+        "content-type": "image/png"
+      },
+      "body": {
+        "content-disposition": "inline; filename=\"real.png\"; filename*=UTF-8''real.png",
+        "cache-control": "max-age=0, private, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "�PNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0001\b\u0006\u0000\u0000\u0000\u001f\u0015ĉ\u0000\u0000\u0000\rIDATx�c\u0000\u0001\u0000\u0000\u0005\u0000\u0001\r\n-�\u0000\u0000\u0000\u0000IEND�B`�"
+      }
+    },
+    {
+      "label": "traversal",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:7>/..%2Freal.png",
+      "status": 400,
+      "headers": {
+        "content-type": "text/plain"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": null,
+        "x-content-type-options": null,
+        "location": null,
+        "body": "Potential path traversal attempt detected. Feedback issue: https://gitlab.com/gitlab-org/gitlab/-/issues/520714."
+      }
+    },
+    {
+      "label": "backslash traversal",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:7>/..%5Creal.png",
+      "status": 400,
+      "headers": {
+        "content-type": "text/plain"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": null,
+        "x-content-type-options": null,
+        "location": null,
+        "body": "Potential path traversal attempt detected. Feedback issue: https://gitlab.com/gitlab-org/gitlab/-/issues/520714."
+      }
+    },
+    {
+      "label": "group route",
+      "request": "GET /-/group/0/uploads/<SECRET:7>/real.png",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "missing json",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:7>/other.json",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": ""
+      }
+    },
+    {
+      "label": "missing html",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:7>/other.html",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "missing without extension",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:7>/other",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "missing markdown",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:7>/other.md",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    },
+    {
+      "label": "head of a missing file",
+      "request": "HEAD /-/project/<project:1>/uploads/<SECRET:7>/other.png",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": ""
+      }
+    },
+    {
+      "label": "upload to delete",
+      "request": "POST /projects/<project:1>/uploads",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<upload:31>",
+        "alt": "gone.txt",
+        "url": "/uploads/<SECRET:32>/gone.txt",
+        "full_path": "/-/project/<project:1>/uploads/<SECRET:32>/gone.txt",
+        "markdown": "[gone.txt](/uploads/<SECRET:32>/gone.txt)"
+      }
+    },
+    {
+      "label": "delete",
+      "request": "DELETE /projects/<project:1>/uploads/<upload:31>",
+      "status": 204,
+      "headers": {},
+      "body": null
+    },
+    {
+      "label": "deleted",
+      "request": "GET /-/project/<project:1>/uploads/<SECRET:32>/gone.txt",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "content-disposition": null,
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "location": null,
+        "body": "<html>"
+      }
+    }
+  ],
+  "times": [
+    0,
+    195,
+    834,
+    881,
+    1526,
+    1563,
+    3784,
+    3898,
+    6152,
+    6265,
+    8614,
+    20992,
+    21122,
+    21165,
+    21211,
+    21234,
+    21258,
+    21313,
+    21338,
+    21371,
+    21389,
+    21477,
+    21523,
+    21562,
+    21580,
+    21600,
+    21655,
+    21678,
+    21712,
+    21735,
+    21804,
+    21859,
+    21890,
+    21911,
+    21930,
+    21992,
+    22022,
+    22065,
+    22090,
+    22165,
+    22198,
+    22228,
+    22251,
+    22274,
+    22343,
+    22379,
+    22416,
+    22435,
+    22513,
+    22542,
+    22571,
+    22593,
+    22614,
+    22665,
+    22692,
+    22724,
+    22742,
+    22824,
+    22857,
+    22889,
+    22917,
+    22944,
+    22992,
+    23022,
+    23091,
+    23110,
+    23199,
+    23245,
+    23323,
+    23366,
+    23442,
+    23482,
+    23567,
+    23606,
+    23689,
+    23730,
+    23809,
+    23860,
+    23948,
+    23990,
+    24080,
+    24120,
+    24209,
+    24260,
+    24357,
+    24402,
+    24494,
+    24541,
+    24617,
+    24658,
+    24742,
+    24780,
+    24861,
+    24899,
+    24979,
+    25015,
+    25092,
+    25143,
+    25248,
+    25286,
+    25366,
+    25406,
+    25491,
+    25536,
+    25615,
+    25654,
+    25740,
+    25779,
+    25866,
+    25910,
+    25997,
+    26039,
+    26123,
+    26166,
+    26211,
+    26251,
+    26293,
+    26330,
+    26365,
+    26405,
+    26443,
+    26478,
+    26516,
+    26558,
+    26588,
+    26614,
+    26638,
+    26676,
+    26715,
+    26720,
+    26725,
+    26749,
+    26791,
+    26840,
+    26879,
+    26916,
+    26952,
+    27039,
+    27088
+  ],
+  "done_times": [
+    195,
+    834,
+    881,
+    1525,
+    1563,
+    3784,
+    3898,
+    6152,
+    6265,
+    8614,
+    8724,
+    21122,
+    21165,
+    21211,
+    21234,
+    21258,
+    21312,
+    21338,
+    21371,
+    21388,
+    21477,
+    21523,
+    21561,
+    21580,
+    21600,
+    21655,
+    21678,
+    21712,
+    21734,
+    21804,
+    21859,
+    21890,
+    21911,
+    21930,
+    21992,
+    22022,
+    22065,
+    22090,
+    22165,
+    22198,
+    22228,
+    22251,
+    22274,
+    22343,
+    22379,
+    22416,
+    22435,
+    22513,
+    22542,
+    22571,
+    22593,
+    22614,
+    22665,
+    22692,
+    22724,
+    22742,
+    22824,
+    22857,
+    22889,
+    22917,
+    22944,
+    22992,
+    23022,
+    23091,
+    23110,
+    23199,
+    23245,
+    23323,
+    23366,
+    23442,
+    23482,
+    23567,
+    23606,
+    23689,
+    23730,
+    23809,
+    23860,
+    23948,
+    23990,
+    24080,
+    24120,
+    24209,
+    24260,
+    24357,
+    24402,
+    24494,
+    24541,
+    24617,
+    24658,
+    24742,
+    24780,
+    24861,
+    24899,
+    24979,
+    25015,
+    25092,
+    25143,
+    25248,
+    25286,
+    25366,
+    25406,
+    25491,
+    25536,
+    25615,
+    25653,
+    25740,
+    25779,
+    25866,
+    25910,
+    25997,
+    26039,
+    26123,
+    26166,
+    26211,
+    26251,
+    26293,
+    26330,
+    26365,
+    26404,
+    26443,
+    26478,
+    26516,
+    26558,
+    26588,
+    26614,
+    26638,
+    26676,
+    26715,
+    26720,
+    26725,
+    26749,
+    26791,
+    26840,
+    26879,
+    26916,
+    26952,
+    27039,
+    27088,
+    27128
+  ],
+  "ci_times": [],
+  "ci_picks": [],
+  "ci_created": [],
+  "started_at": 1795908332566
+}

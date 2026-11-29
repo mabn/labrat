@@ -4,6 +4,7 @@ pub mod cache;
 pub mod ctx;
 pub mod demo;
 pub mod entities;
+pub mod files;
 pub mod find;
 pub mod git_http;
 pub mod hooks;

@@ -4,7 +4,7 @@
 //! - `POST /users/sign_in` and `POST /users/sign_out` manage a cookie session, as GitLab's web
 //!   sign-in does. The API accepts that session (see `ctx::Req::authenticate`) like GitLab's
 //!   frontend does, with a CSRF token on every write.
-//! - `/uploads/...` serves files attached to descriptions and comments.
+//! - `/-/project/<id>/uploads/...` serves files attached to descriptions and comments.
 //! - `/assets/spa/...` serves the app's static files; every other path serves `index.html`, so
 //!   GitLab's URL paths (and `web_url`s from the API) open the right page.
 
@@ -187,7 +187,7 @@ pub async fn handle(app: Arc<App>, method: Method, path: &str, _query: &str, hea
         return not_found();
     }
     let user = session_user(&app, &method, &headers);
-    if let Some(resp) = upload_file(&app, user.as_ref(), path) {
+    if let Some(resp) = upload_file(&app, user.as_ref(), &method, path) {
         return resp;
     }
     if let Some(rel) = path.strip_prefix("/assets/spa/") {
@@ -240,53 +240,147 @@ fn asset(rel: &str) -> Option<(&'static [u8], &'static str)> {
     Some((data, ctype))
 }
 
-/// Uploaded files: `/<project path>/uploads/<secret>/<name>` and
-/// `/-/project/<id>/uploads/<secret>/<name>`, for users who can read the project.
+/// Markdown uploads, as `Banzai::UploadsController` serves them:
+/// `/-/project/<id>/uploads/<secret>/<name>`, for anyone who can read the project (session
+/// cookie only; tokens don't count on web routes).
 ///
-/// labrat also answers `/uploads/<secret>/<name>` (the link stored in Markdown), so images in
-/// rendered notes work without rewriting links per project as GitLab's renderer does.
-fn upload_file(app: &Arc<App>, user: Option<&User>, path: &str) -> Option<Response> {
+/// GitLab no longer serves uploads made since it switched to id-based links (all of labrat's) at
+/// `/<project path>/uploads/...` or `/uploads/...`. Those answer 404, or send an anonymous user
+/// to sign in where GitLab does.
+fn upload_file(app: &Arc<App>, user: Option<&User>, method: &Method, path: &str) -> Option<Response> {
+    if let Some(rest) = path.strip_prefix("/-/project/")
+        && rest.contains("/uploads/")
+    {
+        return Some(project_upload(app, user, method, rest));
+    }
+    // Group uploads (labrat has none).
+    if let Some(rest) = path.strip_prefix("/-/group/")
+        && rest.split('/').nth(1) == Some("uploads")
+    {
+        return Some(upload_not_found(rest.rsplit('/').next().unwrap_or_default()));
+    }
     let (head, tail) = match path.strip_prefix("/uploads/") {
         Some(t) => ("", t),
         None => path.trim_start_matches('/').split_once("/uploads/")?,
     };
     let (secret, name) = tail.split_once('/')?;
-    if secret.len() != 32 || name.contains('/') {
+    if secret.len() != 32 || !secret.bytes().all(|b| b.is_ascii_hexdigit()) {
         return None;
     }
+    if user.is_some() {
+        // No route matches the bare path; the project path's controller refuses new uploads.
+        return Some(if head.is_empty() { html_not_found("no-cache") } else { upload_not_found(name) });
+    }
+    // Anonymous: the bare path, and a project GitLab doesn't show anonymously, ask to sign in.
+    let public = head.is_empty()
+        || app
+            .db
+            .read(|c| match Project::find_by_full_path(c, head)? {
+                Some(p) => labrat_core::perms::ProjectPerms::load(c, None, &p).map(|perms| perms.read_project()),
+                None => Ok(true),
+            })
+            .unwrap_or(true);
+    Some(if head.is_empty() || !public { sign_in_redirect(app) } else { upload_not_found(name) })
+}
+
+/// GitLab's redirect of an anonymous user to the sign-in page.
+fn sign_in_redirect(app: &Arc<App>) -> Response {
+    let to = app.config.url("/users/sign_in");
+    (
+        StatusCode::FOUND,
+        [
+            (header::LOCATION, to.clone()),
+            (header::CONTENT_TYPE, "text/html; charset=utf-8".into()),
+            (header::CACHE_CONTROL, "no-cache".into()),
+            (header::X_CONTENT_TYPE_OPTIONS, "nosniff".into()),
+        ],
+        format!("<html><body>You are being <a href=\"{to}\">redirected</a>.</body></html>"),
+    )
+        .into_response()
+}
+
+/// GitLab's 404 for a missing upload named `name` (its extension picks the format).
+fn upload_not_found(name: &str) -> Response {
+    if name.rsplit_once('.').is_some_and(|(_, e)| e == "json") {
+        return (
+            StatusCode::NOT_FOUND,
+            [(header::CONTENT_TYPE, "application/json"), (header::CACHE_CONTROL, "no-cache"), (header::X_CONTENT_TYPE_OPTIONS, "nosniff")],
+            "",
+        )
+            .into_response();
+    }
+    html_not_found(crate::files::not_found_cache_control(name))
+}
+
+/// GitLab's HTML 404 page, reduced.
+fn html_not_found(cache_control: &'static str) -> Response {
+    (
+        StatusCode::NOT_FOUND,
+        [
+            (header::CONTENT_TYPE, "text/html; charset=utf-8"),
+            (header::CACHE_CONTROL, cache_control),
+            (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+        ],
+        "<!DOCTYPE html>\n<html><head><title>Not Found</title></head><body><h1>404</h1><p>Page not found</p></body></html>\n",
+    )
+        .into_response()
+}
+
+/// `<id>/uploads/<secret>/<name>` under `/-/project/`.
+fn project_upload(app: &Arc<App>, user: Option<&User>, method: &Method, rest: &str) -> Response {
+    let mut parts = rest.splitn(4, '/');
+    // Rails' route: a numeric id, `uploads`, the secret and a name without `/`.
+    let (Some(id), Some("uploads"), Some(secret), Some(raw_name)) = (parts.next(), parts.next(), parts.next(), parts.next()) else {
+        return html_not_found("no-cache");
+    };
+    // A trailing slash is ignored, as Rails does.
+    let raw_name = raw_name.strip_suffix('/').unwrap_or(raw_name);
+    if raw_name.is_empty() || raw_name.contains('/') || id.is_empty() || !id.bytes().all(|b| b.is_ascii_digit()) {
+        return html_not_found("no-cache");
+    }
+    let Ok(name) = percent_encoding::percent_decode_str(raw_name).decode_utf8() else { return html_not_found("no-cache") };
+    // `.` and `..` are resolved away before the request reaches Rails.
+    if name == "." || name == ".." {
+        return html_not_found("no-cache");
+    }
+    if name.contains('\0') {
+        return (StatusCode::BAD_REQUEST, [(header::CONTENT_TYPE, "text/html")], "").into_response();
+    }
+    if crate::files::path_traversal(&name) {
+        return (
+            StatusCode::BAD_REQUEST,
+            [(header::CONTENT_TYPE, "text/plain")],
+            "Potential path traversal attempt detected. Feedback issue: https://gitlab.com/gitlab-org/gitlab/-/issues/520714.",
+        )
+            .into_response();
+    }
+    let id: i64 = id.parse().unwrap_or(-1);
     let found = app.db.read(|c| {
-        let p = if head.is_empty() {
-            let pid: Option<i64> = c.query_row("SELECT project_id FROM uploads WHERE secret = ?1", [secret], |r| r.get(0)).ok();
-            match pid {
-                Some(id) => Project::find(c, id)?,
-                None => None,
-            }
-        } else {
-            match head.strip_prefix("-/project/") {
-                Some(id) => Project::find(c, id.parse().unwrap_or(-1))?,
-                None => Project::find_by_full_path(c, head)?,
-            }
-        };
-        let Some(p) = p else { return Ok::<_, labrat_core::Error>(None) };
+        let Some(p) = Project::find(c, id)? else { return Ok::<_, labrat_core::Error>(None) };
         if !labrat_core::perms::ProjectPerms::load(c, user, &p)?.read_project() {
             return Ok(None);
         }
-        let data: Option<Vec<u8>> = c
-            .query_row("SELECT data FROM uploads WHERE project_id = ?1 AND secret = ?2 AND filename = ?3", rusqlite::params![p.id, secret, name], |r| r.get(0))
-            .ok();
-        Ok(data)
+        Ok(c.query_row(
+            "SELECT filename, data FROM uploads WHERE project_id = ?1 AND secret = ?2 AND filename = ?3",
+            rusqlite::params![p.id, secret, name.as_ref()],
+            |r| Ok((r.get::<_, String>(0)?, r.get::<_, Vec<u8>>(1)?)),
+        )
+        .ok())
     });
-    let Ok(Some(data)) = found else { return Some(not_found()) };
-    let ext = name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default();
-    let ctype = match ext.as_str() {
-        "png" => "image/png",
-        "jpg" | "jpeg" => "image/jpeg",
-        "gif" => "image/gif",
-        "webp" => "image/webp",
-        "svg" => "image/svg+xml",
-        "txt" | "log" => "text/plain; charset=utf-8",
-        "mp4" => "video/mp4",
-        _ => "application/octet-stream",
+    let Ok(Some((filename, data))) = found else { return upload_not_found(&name) };
+    let (ctype, disposition) = if *method == Method::HEAD {
+        (crate::files::rails_content_type(&filename), crate::files::content_disposition(crate::files::rails_disposition(&filename), &filename))
+    } else {
+        crate::files::served_as(&filename, &data)
     };
-    Some(([(header::CONTENT_TYPE, ctype.to_string())], data).into_response())
+    (
+        [
+            (header::CONTENT_TYPE, ctype.to_string()),
+            (header::CONTENT_DISPOSITION, disposition),
+            (header::CACHE_CONTROL, "max-age=0, private, must-revalidate".to_string()),
+            (header::X_CONTENT_TYPE_OPTIONS, "nosniff".to_string()),
+        ],
+        data,
+    )
+        .into_response()
 }

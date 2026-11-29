@@ -398,6 +398,12 @@ that the conformance suite catches.
 - Quick actions in descriptions and comments: `/approve`, `/merge`, `/draft`, `/ready`, `/assign`,
   `/assign_reviewer`, `/label`, `/milestone`, `/close`, `/reopen`, `/rebase`, `/title`,
   `/submit_review` and so on.
+- Markdown uploads (files attached to descriptions and comments):
+  - `/projects/:id/uploads`: upload, list, show and delete, with GitLab's file name sanitizing;
+  - browser downloads at `/-/project/:id/uploads/:secret/:filename` (the `full_path` link). Like
+    GitLab, they accept a session cookie but not a token, and send the content type and
+    disposition that GitLab's Rails and Workhorse pick from the name and the first bytes. Tokens
+    download through `/api/v4/projects/:id/uploads/:secret/:filename`.
 - MR resource events (label, state and milestone changes).
 - The to-dos API: to-dos for assignment, review requests and mentions.
 
@@ -455,7 +461,9 @@ that the conformance suite catches.
     lock, notifications and to-dos; in EE mode also merge request dependencies;
   - commits, pipelines (from commit statuses) and changes with versions, inline comments and
     suggestions;
-  - draft comments and review submission (with an optional summary and approval).
+  - draft comments and review submission (with an optional summary and approval);
+  - attaching files to descriptions and comments: a button, pasting or dropping them (through
+    the uploads API); rendered upload links point at `/-/project/:id/uploads/...`, as GitLab's do.
 - Merge trains (EE): the project's active and merged cars, per target branch.
 - Settings:
   - project general, repository (default branch, protected branches) and merge request settings;

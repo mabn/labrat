@@ -155,14 +155,14 @@ export function Changes({
                                   </button>
                                 </span>
                               </div>
-                              <Markdown source={d.note} projectPath={project.path_with_namespace} />
+                              <Markdown source={d.note} project={project} />
                             </div>
                           </div>
                         ))}
                       {isOpen && (
                         <div className="note-body-wrap" style={{ padding: 12 }}>
                           <CommentForm
-                            projectPath={project.path_with_namespace}
+                            project={project}
                             autoFocus
                             insertSuggestion={l.type !== 'del' ? l.text : undefined}
                             onCancel={() => setOpen(null)}

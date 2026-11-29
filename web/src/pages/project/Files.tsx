@@ -223,7 +223,7 @@ export function Blob({ parts }: { parts: string[] }) {
           <Empty title="This file is binary and can’t be shown." />
         ) : isMd && rendered ? (
           <div style={{ padding: 24 }}>
-            <Markdown source={text} projectPath={project.path_with_namespace} />
+            <Markdown source={text} project={project} />
           </div>
         ) : (
           <div className="blob-code">
