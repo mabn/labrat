@@ -22,6 +22,8 @@ pub struct Req {
     pub files: Vec<crate::params::UploadedFile>,
     pub user: Option<User>,
     pub token: Option<Token>,
+    /// The OAuth access token the request authenticated with.
+    pub oauth: Option<labrat_core::services::oauth::AccessToken>,
     /// Set when the request authenticated with a token that failed (expired, revoked, ...).
     auth_error: Option<ApiError>,
 }
@@ -40,6 +42,7 @@ impl Req {
             files: vec![],
             user: self.user.clone(),
             token: self.token.clone(),
+            oauth: self.oauth.clone(),
             auth_error: None,
         }
     }
@@ -249,15 +252,18 @@ pub fn json_response(status: StatusCode, body: &Value) -> Response {
     r
 }
 
-fn token_from_request(headers: &HeaderMap, params: &Params) -> Option<String> {
+/// The token a request carries, and whether it may be an OAuth token: `PRIVATE-TOKEN` and
+/// `private_token` take personal (and project, group, impersonation) tokens only; `Bearer`
+/// and `access_token` take OAuth access tokens too (`Gitlab::Auth::AuthFinders`).
+fn token_from_request(headers: &HeaderMap, params: &Params) -> Option<(String, bool)> {
     if let Some(v) = headers.get("private-token").and_then(|v| v.to_str().ok()) {
-        return Some(v.to_string());
+        return Some((v.to_string(), false));
     }
-    if let Some(v) = params
-        .str("private_token")
-        .or_else(|| params.str("access_token"))
-    {
-        return Some(v);
+    if let Some(v) = params.str("private_token") {
+        return Some((v, false));
+    }
+    if let Some(v) = params.str("access_token") {
+        return Some((v, true));
     }
     if let Some(v) = headers
         .get(header::AUTHORIZATION)
@@ -266,7 +272,7 @@ fn token_from_request(headers: &HeaderMap, params: &Params) -> Option<String> {
         let mut parts = v.splitn(2, ' ');
         let scheme = parts.next().unwrap_or("");
         if scheme.eq_ignore_ascii_case("bearer") {
-            return parts.next().map(|t| t.trim().to_string());
+            return parts.next().map(|t| (t.trim().to_string(), true));
         }
     }
     None
@@ -367,6 +373,7 @@ impl FromRequest<Arc<App>> for Req {
             files,
             user: None,
             token: None,
+            oauth: None,
             auth_error: None,
         };
         if let Some(crate::demo::InternalUser(id)) = parts.extensions.get::<crate::demo::InternalUser>() {
@@ -376,14 +383,25 @@ impl FromRequest<Arc<App>> for Req {
             r.user = app.db.read(|c| User::find(c, id))?;
             return Ok(r);
         }
-        r.authenticate()?;
+        if let Err(e) = r.authenticate() {
+            // GraphQL answers a token that doesn't sign anyone in itself:
+            // `GraphqlController#authorize_access_api!` (401 `Invalid token`).
+            if r.path == "/api/graphql" {
+                r.user = None;
+                r.token = None;
+                r.oauth = None;
+                r.auth_error = Some(e);
+                return Ok(r);
+            }
+            return Err(e);
+        }
         Ok(r)
     }
 }
 
 impl Req {
     fn authenticate(&mut self) -> Result<(), ApiError> {
-        let Some(value) = token_from_request(&self.headers, &self.params) else {
+        let Some((value, oauth_ok)) = token_from_request(&self.headers, &self.params) else {
             if self.params.str("sudo").is_some() || self.headers.contains_key("sudo") {
                 return Err(Error::Unauthorized(None).into());
             }
@@ -393,6 +411,9 @@ impl Req {
             return Ok(());
         };
         let app = self.app.clone();
+        if oauth_ok && app.db.read(|c| tokens::find_by_value(c, &value))?.is_none() {
+            return self.authenticate_oauth(&value);
+        }
         let (user, token) = app.db.tx(|c| {
             let Some(token) = tokens::find_by_value(c, &value)? else {
                 return Ok::<_, Error>((None, None));
@@ -428,6 +449,69 @@ impl Req {
                 "Token is expired. You can either do re-authorization or token refresh.",
             ));
         }
+        self.check_user_state(&user)?;
+        if let Err(e) = self.check_scopes(&|s| token.has_scope(s)) {
+            return self.scope_failure(e);
+        }
+        self.user = Some(user);
+        self.token = Some(token);
+        self.sudo()?;
+        Ok(())
+    }
+
+    /// An OAuth access token (`validate_and_save_access_token!`): revoked and expired tokens
+    /// are told apart; then the same scope rules as personal access tokens.
+    fn authenticate_oauth(&mut self, value: &str) -> Result<(), ApiError> {
+        use labrat_core::services::oauth::AccessToken;
+        let app = self.app.clone();
+        let found = app.db.tx(|c| {
+            let Some(t) = AccessToken::by_token(c, value)? else { return Ok::<_, Error>(None) };
+            let user = match t.resource_owner_id {
+                Some(id) => User::find(c, id)?,
+                None => None,
+            };
+            let now = labrat_core::time::now();
+            if t.accessible(now)
+                && let Some(u) = &user
+                && u.active()
+            {
+                labrat_core::services::users::touch_activity(c, u)?;
+            }
+            Ok(Some((t, user, now)))
+        })?;
+        let Some((t, user, now)) = found else {
+            return Err(Error::Unauthorized(None).into());
+        };
+        if t.revoked(now) {
+            return Err(oauth_error(401, "invalid_token", "Token was revoked. You have to re-authorize from the user."));
+        }
+        if t.expired(now) {
+            return Err(oauth_error(401, "invalid_token", "Token is expired. You can either do re-authorization or token refresh."));
+        }
+        let Some(user) = user else {
+            return Err(Error::Unauthorized(None).into());
+        };
+        self.check_user_state(&user)?;
+        if let Err(e) = self.check_scopes(&|s| t.has_scope(s)) {
+            return self.scope_failure(e);
+        }
+        self.user = app.db.read(|c| User::find(c, user.id))?.or(Some(user));
+        self.oauth = Some(t);
+        self.sudo()?;
+        Ok(())
+    }
+
+    /// A token without the scope: refused, except that GraphQL answers it itself (401
+    /// `Invalid token`).
+    fn scope_failure(&mut self, e: ApiError) -> Result<(), ApiError> {
+        if self.path == "/api/graphql" {
+            self.auth_error = Some(e);
+            return Ok(());
+        }
+        Err(e)
+    }
+
+    fn check_user_state(&self, user: &User) -> Result<(), ApiError> {
         match user.state.as_str() {
             "active" => {}
             "blocked" | "ldap_blocked" => {
@@ -449,20 +533,20 @@ impl Req {
             }
             _ => return Err(Error::Unauthorized(None).into()),
         }
-        self.check_scopes(&token)?;
-        self.user = Some(user);
-        self.token = Some(token);
-        self.sudo()?;
         Ok(())
     }
 
     /// API-wide scope rules: `api` allows everything, `read_api` allows reads; some API
     /// classes register extra scopes (e.g. `read_user` on the users API).
-    fn check_scopes(&self, token: &Token) -> Result<(), ApiError> {
+    fn check_scopes(&self, has: &dyn Fn(&str) -> bool) -> Result<(), ApiError> {
         let read = self.method == Method::GET || self.method == Method::HEAD;
         let p = self.path.trim_start_matches("/api/v4");
         if p == "/personal_access_tokens/self" || p.starts_with("/personal_access_tokens/self/") {
             return Ok(());
+        }
+        // GraphQL takes `api` and `read_api` tokens (`GraphqlController#authorize_access_api!`).
+        if self.path == "/api/graphql" {
+            return if has("api") || has("read_api") { Ok(()) } else { Err(Error::Unauthorized(None).into()) };
         }
         let users_api =
             p == "/user" || p.starts_with("/user/") || p == "/users" || p.starts_with("/users/");
@@ -471,15 +555,28 @@ impl Req {
             || p.starts_with("/projects/")
             || p == "/groups"
             || p.starts_with("/groups/");
-        if token.has_scope("api") || (read && token.has_scope("read_api")) {
+        // `API::Metadata` and `API::Version`; `API::Events`; `API::Files`.
+        let meta_api = p == "/version" || p == "/metadata";
+        let events_api = p == "/events" || (p.starts_with("/projects/") && p.ends_with("/events") && p.matches('/').count() == 3);
+        let files_api = p.starts_with("/projects/") && p.contains("/repository/files/");
+        if has("api") || (read && has("read_api")) {
             return Ok(());
         }
-        if users_api && read && token.has_scope("read_user") {
+        if (users_api || meta_api || events_api) && read && has("read_user") {
+            return Ok(());
+        }
+        if files_api && read && has("read_repository") {
             return Ok(());
         }
         // Registered scopes in registration order: the endpoint class first, then API::API's.
         let generic_members = p.contains("/members") || p.starts_with("/personal_access_tokens");
-        let scopes = if users_api {
+        let scopes = if meta_api {
+            "read_user ai_features api read_api"
+        } else if events_api {
+            "read_user api read_api"
+        } else if files_api {
+            "read_repository ai_workflows api read_api"
+        } else if users_api {
             "read_user ai_workflows api read_api"
         } else if ai_api && !generic_members {
             "ai_workflows api read_api"
@@ -512,7 +609,12 @@ impl Req {
         if !user.admin {
             return Err(Error::Forbidden(Some("Must be admin to use sudo".into())).into());
         }
-        if !self.token.as_ref().unwrap().has_scope("sudo") {
+        let sudo_scope = match (&self.token, &self.oauth) {
+            (Some(t), _) => t.has_scope("sudo"),
+            (None, Some(t)) => t.has_scope("sudo"),
+            _ => false,
+        };
+        if !sudo_scope {
             let mut body = Map::new();
             body.insert("error".into(), json!("insufficient_scope"));
             body.insert(

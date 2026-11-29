@@ -30,7 +30,7 @@ fn unauthorized(app: &App) -> Response {
         .header(header::WWW_AUTHENTICATE, "Basic realm=\"GitLab\"")
         .header(header::CONTENT_TYPE, "text/plain; charset=utf-8")
         .body(Body::from(format!(
-            "HTTP Basic: Access denied. If a password was provided for Git authentication, the password was incorrect or you're required to use a token instead of a password. If a token was provided, it was either incorrect, expired, or improperly scoped. See {}/help/topics/git/troubleshooting_git#error-on-git-fetch-http-basic-access-denied",
+            "HTTP Basic: Access denied. If a password was provided for Git authentication, the password was incorrect or you're required to use a token instead of a password. If a token was provided, it was either incorrect, expired, or improperly scoped. See {}/help/topics/git/troubleshooting_git.md#error-on-git-fetch-http-basic-access-denied",
             app.config.external_url
         )))
         .unwrap()
@@ -72,7 +72,9 @@ fn authenticate(app: &App, headers: &HeaderMap) -> Auth {
             if !t.active() {
                 return Ok(None);
             }
-            let Some(u) = User::find(c, t.user_id)? else {
+            // `personal_access_token_check`: the token's user must be able to sign in; a
+            // blocked user's token doesn't authenticate at all.
+            let Some(u) = User::find(c, t.user_id)?.filter(|u| !u.blocked()) else {
                 return Ok(None);
             };
             tokens::touch(c, &t)?;
@@ -82,6 +84,22 @@ fn authenticate(app: &App, headers: &HeaderMap) -> Auth {
                     || t.has_scope("read_api")
                     || t.has_scope("read_repository")
                     || t.has_scope("write_repository"),
+                can_push: api || t.has_scope("write_repository"),
+                user: u,
+            }));
+        }
+        // An OAuth access token, under any user name (`oauth_access_token_check`); its
+        // owner must be able to sign in.
+        if let Some(t) = labrat_core::services::oauth::AccessToken::by_token(c, password)? {
+            if !t.accessible(labrat_core::time::now()) {
+                return Ok(None);
+            }
+            let Some(u) = t.resource_owner_id.map(|id| User::find(c, id)).transpose()?.flatten().filter(|u| u.active()) else {
+                return Ok(None);
+            };
+            let api = t.has_scope("api");
+            return Ok(Some(Actor {
+                can_download: api || t.has_scope("read_api") || t.has_scope("read_repository") || t.has_scope("write_repository"),
                 can_push: api || t.has_scope("write_repository"),
                 user: u,
             }));
@@ -190,6 +208,17 @@ pub async fn handle(
     let Some(project) = project else {
         return text(StatusCode::NOT_FOUND, NOT_FOUND.into());
     };
+    // `Gitlab::GitAccess#check_authentication_abilities!` runs before the project's
+    // visibility is checked: a token that can't download or push says so even where its user
+    // can't see the project.
+    if let Some(a) = &actor {
+        if push && !a.can_push {
+            return text(StatusCode::FORBIDDEN, "You are not allowed to upload code.".into());
+        }
+        if !push && !a.can_download {
+            return text(StatusCode::FORBIDDEN, "You are not allowed to download code.".into());
+        }
+    }
     if let Some(a) = &actor {
         let perms = match app
             .db

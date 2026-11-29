@@ -176,7 +176,8 @@ export const api = {
 export async function labrat<T>(method: string, path: string, body?: unknown, query?: Query): Promise<T> {
   const res = await fetch(`/-/labrat${path}${qs(query)}`, {
     method,
-    headers: { Accept: 'application/json', 'X-Labrat-UI': '1', ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+    // The session (or stored token) too: some endpoints act as the signed-in user.
+    headers: headers(method, body !== undefined),
     body: body === undefined ? undefined : JSON.stringify(body),
     credentials: 'same-origin',
   });

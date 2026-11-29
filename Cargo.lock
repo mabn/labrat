@@ -1475,6 +1475,7 @@ name = "labrat-core"
 version = "0.2.0"
 dependencies = [
  "anyhow",
+ "aws-lc-rs",
  "base64 0.23.1",
  "chrono",
  "crc32fast",
@@ -1492,6 +1493,7 @@ dependencies = [
  "similar",
  "thiserror 2.0.21",
  "tracing",
+ "url",
 ]
 
 [[package]]

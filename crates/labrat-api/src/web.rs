@@ -32,6 +32,49 @@ struct Session {
     app: usize,
     user_id: i64,
     csrf: String,
+    /// A flash notice for the next page, as Rails' `flash[:notice]`.
+    flash: Option<String>,
+}
+
+/// Where the sign-in page returns to (GitLab keeps `user_return_to` in the session).
+pub const RETURN_COOKIE: &str = "_labrat_return_to";
+
+/// A signed-in browser session: its id, user and CSRF token.
+pub struct WebSession {
+    pub id: String,
+    pub user: User,
+    pub csrf: String,
+}
+
+/// The request's session, whatever the method (form posts check the CSRF token themselves).
+pub fn session(app: &Arc<App>, headers: &HeaderMap) -> Option<WebSession> {
+    let sid = cookie(headers, SESSION_COOKIE)?;
+    let (user_id, csrf) = {
+        let sessions = SESSIONS.lock();
+        let s = sessions.get(sid)?;
+        if s.app != app_key(app) {
+            return None;
+        }
+        (s.user_id, s.csrf.clone())
+    };
+    let user = app.db.read(|c| User::find(c, user_id)).ok().flatten();
+    // Devise signs out a user who can no longer sign in (blocked, deactivated); the session
+    // itself, and its CSRF token, stay.
+    let Some(user) = user.filter(|u| u.state == "active") else {
+        sign_out_session(sid);
+        return None;
+    };
+    Some(WebSession { id: sid.to_string(), user, csrf })
+}
+
+pub fn set_flash(sid: &str, msg: &str) {
+    if let Some(s) = SESSIONS.lock().get_mut(sid) {
+        s.flash = Some(msg.to_string());
+    }
+}
+
+pub fn take_flash(sid: &str) -> Option<String> {
+    SESSIONS.lock().get_mut(sid).and_then(|s| s.flash.take())
 }
 
 /// Signed-in sessions by cookie value. Sessions do not survive a restart.
@@ -75,11 +118,28 @@ pub fn session_user(app: &Arc<App>, method: &Method, headers: &HeaderMap) -> Opt
         }
         s.user_id
     };
-    app.db
-        .read(|c| User::find(c, user_id))
-        .ok()
-        .flatten()
-        .filter(|u| u.state == "active")
+    let user = app.db.read(|c| User::find(c, user_id)).ok().flatten();
+    // Devise signs out a user who can no longer sign in (blocked, deactivated).
+    if !user.as_ref().is_some_and(|u| u.state == "active") {
+        sign_out_session(sid);
+        return None;
+    }
+    user
+}
+
+/// Signs a session's user out, keeping the session (and its CSRF token).
+fn sign_out_session(sid: &str) {
+    if let Some(s) = SESSIONS.lock().get_mut(sid) {
+        s.user_id = 0;
+    }
+}
+
+/// The CSRF token of the request's session, signed in or not.
+pub fn session_csrf(app: &Arc<App>, headers: &HeaderMap) -> Option<String> {
+    let sid = cookie(headers, SESSION_COOKIE)?;
+    let sessions = SESSIONS.lock();
+    let s = sessions.get(sid)?;
+    (s.app == app_key(app)).then(|| s.csrf.clone())
 }
 
 fn redirect(to: &str) -> Response {
@@ -106,7 +166,7 @@ fn form_str(form: &Map<String, Value>, keys: &[&str]) -> String {
         .to_string()
 }
 
-fn sign_in(app: &Arc<App>, form: &Map<String, Value>) -> Response {
+fn sign_in(app: &Arc<App>, form: &Map<String, Value>, return_to: Option<&str>) -> Response {
     let login = form_str(form, &["user[login]", "login"]);
     let password = form_str(form, &["user[password]", "password"]);
     let back = form_str(form, &["redirect"]);
@@ -128,7 +188,13 @@ fn sign_in(app: &Arc<App>, form: &Map<String, Value>) -> Response {
             let csrf = hex::encode(rand::random::<[u8; 20]>());
             SESSIONS
                 .lock()
-                .insert(sid.clone(), Session { app: app_key(app), user_id: u.id, csrf: csrf.clone() });
+                .insert(sid.clone(), Session { app: app_key(app), user_id: u.id, csrf: csrf.clone(), flash: None });
+            let _ = app.db.tx(|c| users::track_sign_in(c, &u));
+            let back = if back.is_empty() {
+                return_to.map(|r| percent_encoding::percent_decode_str(r).decode_utf8_lossy().into_owned()).unwrap_or_default()
+            } else {
+                back
+            };
             let mut r = redirect(safe_redirect(&back));
             let h = r.headers_mut();
             h.append(
@@ -139,6 +205,7 @@ fn sign_in(app: &Arc<App>, form: &Map<String, Value>) -> Response {
                 header::SET_COOKIE,
                 HeaderValue::from_str(&format!("{CSRF_COOKIE}={csrf}; Path=/; SameSite=Strict")).unwrap(),
             );
+            h.append(header::SET_COOKIE, HeaderValue::from_str(&format!("{RETURN_COOKIE}=; Path=/; Max-Age=0")).unwrap());
             r
         }
         _ => {
@@ -178,7 +245,7 @@ pub async fn handle(app: Arc<App>, method: Method, path: &str, _query: &str, hea
         let mut form = Map::new();
         parse_query(&String::from_utf8_lossy(body), &mut form);
         return match path {
-            "/users/sign_in" => sign_in(&app, &form),
+            "/users/sign_in" => sign_in(&app, &form, cookie(&headers, RETURN_COOKIE)),
             "/users/sign_out" => sign_out(&headers, &form),
             _ => not_found(),
         };
@@ -188,6 +255,9 @@ pub async fn handle(app: Arc<App>, method: Method, path: &str, _query: &str, hea
     }
     let user = session_user(&app, &method, &headers);
     if let Some(resp) = upload_file(&app, user.as_ref(), &method, path) {
+        return resp;
+    }
+    if let Some(resp) = raw_file(&app, user.as_ref(), path, _query) {
         return resp;
     }
     if let Some(rel) = path.strip_prefix("/assets/spa/") {
@@ -281,6 +351,71 @@ fn upload_file(app: &Arc<App>, user: Option<&User>, method: &Method, path: &str)
             })
             .unwrap_or(true);
     Some(if head.is_empty() || !public { sign_in_redirect(app) } else { upload_not_found(name) })
+}
+
+/// Repository files as browsers load them (`Projects::RawController#show`):
+/// `/<project>/-/raw/<ref>/<path>`, for anyone who can read the project's code with a
+/// session (tokens don't count, as on other web routes). Images and videos in Markdown that
+/// point at repository files load from here.
+fn raw_file(app: &Arc<App>, user: Option<&User>, path: &str, query: &str) -> Option<Response> {
+    let (project_path, rest) = path.trim_start_matches('/').split_once("/-/raw/")?;
+    let rest = percent_encoding::percent_decode_str(rest).decode_utf8_lossy().into_owned();
+    let inline = !url::form_urlencoded::parse(query.as_bytes()).any(|(k, v)| k == "inline" && v == "false");
+    enum Found {
+        File(String, Vec<u8>, bool, bool),
+        Missing,
+        Hidden,
+    }
+    let found = app.db.read(|c| {
+        let Some(p) = Project::find_by_full_path(c, project_path)? else { return Ok::<_, labrat_core::Error>(Found::Hidden) };
+        let perms = labrat_core::perms::ProjectPerms::load(c, user, &p)?;
+        if !perms.read_code(&p) {
+            return Ok(Found::Hidden);
+        }
+        let r = labrat_core::repo::repo(c, &p);
+        // `ExtractsRef#extract_ref`: the first segment if it names a ref, else the longest
+        // ref the path starts with, else the first segment.
+        let id = if rest.ends_with('/') { rest.clone() } else { format!("{rest}/") };
+        let (first, after) = id.split_once('/').unwrap_or((&id, ""));
+        let names: Vec<String> = r.branches()?.into_iter().chain(r.tags()?).map(|(n, _)| n.rsplit_once("refs/heads/").map(|(_, b)| b.to_string()).or_else(|| n.strip_prefix("refs/tags/").map(str::to_string)).unwrap_or(n)).collect();
+        let (rf, file) = if names.iter().any(|n| n == first) {
+            (first.to_string(), after.to_string())
+        } else if let Some(best) = names.iter().filter(|n| id.starts_with(&format!("{n}/"))).max_by_key(|n| n.len()) {
+            (best.clone(), id[best.len() + 1..].to_string())
+        } else {
+            (first.to_string(), after.to_string())
+        };
+        let file = file.trim_end_matches('/').to_string();
+        let Some(oid) = r.resolve(&rf)? else { return Ok(Found::Missing) };
+        let commit = r.commit(&oid)?;
+        let Some(entry) = r.entry_at(&commit.tree, &file)?.filter(|e| !e.is_tree() && !file.is_empty()) else { return Ok(Found::Missing) };
+        let data = r.blob(&entry.oid)?;
+        let name = file.rsplit('/').next().unwrap_or(&file).to_string();
+        Ok(Found::File(name, data, rf == oid.hex(), p.visibility_level == labrat_core::model::visibility::PUBLIC))
+    });
+    Some(match found {
+        Ok(Found::File(name, data, immutable, public)) => {
+            let (ctype, disposition) = crate::files::raw_served_as(&name, &data, inline);
+            // `SendsBlob#cached_blob?`: a minute, or an hour by commit sha.
+            let cache = format!(
+                "max-age={}, {}, must-revalidate, stale-while-revalidate=60, stale-if-error=300, s-maxage=60",
+                if immutable { 3600 } else { 60 },
+                if public { "public" } else { "private" }
+            );
+            (
+                [
+                    (header::CONTENT_TYPE, ctype.to_string()),
+                    (header::CONTENT_DISPOSITION, disposition),
+                    (header::CACHE_CONTROL, cache),
+                    (header::X_CONTENT_TYPE_OPTIONS, "nosniff".to_string()),
+                ],
+                data,
+            )
+                .into_response()
+        }
+        Ok(Found::Hidden) if user.is_none() => sign_in_redirect(app),
+        _ => html_not_found("no-cache"),
+    })
 }
 
 /// GitLab's redirect of an anonymous user to the sign-in page.

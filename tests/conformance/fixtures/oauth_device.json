@@ -1,0 +1,908 @@
+{
+  "scenario": "oauth_device",
+  "base": "http://localhost:8929",
+  "ssh_port": 2424,
+  "run": "r89c5b1",
+  "steps": [
+    {
+      "label": "ana",
+      "request": "POST /users",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<user:1>",
+        "username": "ana-<RUN>",
+        "public_email": null,
+        "name": "ana",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/ana-<RUN>",
+        "created_at": "<TIME>",
+        "bio": "",
+        "location": "",
+        "linkedin": "",
+        "twitter": "",
+        "discord": "",
+        "website_url": "",
+        "github": "",
+        "job_title": "",
+        "pronouns": null,
+        "organization": "",
+        "bot": false,
+        "work_information": null,
+        "followers": 0,
+        "following": 0,
+        "is_followed": false,
+        "local_time": null,
+        "last_sign_in_at": null,
+        "confirmed_at": "<TIME>",
+        "last_activity_on": null,
+        "email": "ana-<RUN>@example.com",
+        "theme_id": "<other:theme_id:1>",
+        "color_scheme_id": "<other:color_scheme_id:1>",
+        "projects_limit": 100000,
+        "current_sign_in_at": null,
+        "identities": [],
+        "can_create_group": true,
+        "can_create_project": true,
+        "two_factor_enabled": false,
+        "external": false,
+        "private_profile": false,
+        "commit_email": "ana-<RUN>@example.com",
+        "preferred_language": "en",
+        "is_admin": false,
+        "note": null,
+        "namespace_id": "<namespace:1>",
+        "created_by": {
+          "id": "<user:2>",
+          "username": "claude",
+          "public_email": null,
+          "name": "Claude",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+          "web_url": "<BASE>/claude"
+        }
+      }
+    },
+    {
+      "label": "ana token",
+      "request": "POST /users/<user:1>/personal_access_tokens",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<token:1>",
+        "name": "t",
+        "revoked": false,
+        "created_at": "<TIME>",
+        "description": null,
+        "scopes": [
+          "api"
+        ],
+        "user_id": "<user:1>",
+        "last_used_at": null,
+        "active": true,
+        "granular": false,
+        "expires_at": "2027-11-29",
+        "token": "<TOKEN>"
+      }
+    },
+    {
+      "label": "bob",
+      "request": "POST /users",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<user:3>",
+        "username": "bob-<RUN>",
+        "public_email": null,
+        "name": "bob",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/bob-<RUN>",
+        "created_at": "<TIME>",
+        "bio": "",
+        "location": "",
+        "linkedin": "",
+        "twitter": "",
+        "discord": "",
+        "website_url": "",
+        "github": "",
+        "job_title": "",
+        "pronouns": null,
+        "organization": "",
+        "bot": false,
+        "work_information": null,
+        "followers": 0,
+        "following": 0,
+        "is_followed": false,
+        "local_time": null,
+        "last_sign_in_at": null,
+        "confirmed_at": "<TIME>",
+        "last_activity_on": null,
+        "email": "bob-<RUN>@example.com",
+        "theme_id": "<other:theme_id:1>",
+        "color_scheme_id": "<other:color_scheme_id:1>",
+        "projects_limit": 100000,
+        "current_sign_in_at": null,
+        "identities": [],
+        "can_create_group": true,
+        "can_create_project": true,
+        "two_factor_enabled": false,
+        "external": false,
+        "private_profile": false,
+        "commit_email": "bob-<RUN>@example.com",
+        "preferred_language": "en",
+        "is_admin": false,
+        "note": null,
+        "namespace_id": "<namespace:2>",
+        "created_by": {
+          "id": "<user:2>",
+          "username": "claude",
+          "public_email": null,
+          "name": "Claude",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+          "web_url": "<BASE>/claude"
+        }
+      }
+    },
+    {
+      "label": "bob token",
+      "request": "POST /users/<user:3>/personal_access_tokens",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<token:2>",
+        "name": "t",
+        "revoked": false,
+        "created_at": "<TIME>",
+        "description": null,
+        "scopes": [
+          "api"
+        ],
+        "user_id": "<user:3>",
+        "last_used_at": null,
+        "active": true,
+        "granular": false,
+        "expires_at": "2027-11-29",
+        "token": "<TOKEN>"
+      }
+    },
+    {
+      "label": "api app",
+      "request": "POST /applications",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<application:1>",
+        "application_id": "<OAUTH:1>",
+        "application_name": "Api-<RUN>",
+        "callback_url": "http://cb.example/cb",
+        "confidential": false,
+        "scopes": [
+          "read_user",
+          "api"
+        ],
+        "secret": "<OAUTH:2>"
+      }
+    },
+    {
+      "label": "no client",
+      "request": "POST /oauth/authorize_device",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_client\", error_description=\"Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_client",
+        "error_description": "Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method."
+      }
+    },
+    {
+      "label": "unknown client",
+      "request": "POST /oauth/authorize_device",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_client\", error_description=\"Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_client",
+        "error_description": "Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method."
+      }
+    },
+    {
+      "label": "app without the device flow",
+      "request": "POST /oauth/authorize_device",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"access_denied\", error_description=\"The resource owner or authorization server denied the request.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "access_denied",
+        "error_description": "The resource owner or authorization server denied the request."
+      }
+    },
+    {
+      "label": "scope the app lacks",
+      "request": "POST /oauth/authorize_device",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_scope\", error_description=\"The requested scope is invalid, unknown, or malformed.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_scope",
+        "error_description": "The requested scope is invalid, unknown, or malformed."
+      }
+    },
+    {
+      "label": "unknown scope",
+      "request": "POST /oauth/authorize_device",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_scope\", error_description=\"The requested scope is invalid, unknown, or malformed.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_scope",
+        "error_description": "The requested scope is invalid, unknown, or malformed."
+      }
+    },
+    {
+      "label": "no scope",
+      "request": "POST /oauth/authorize_device",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "device_code": "<OAUTH:7>",
+        "user_code": "<OAUTH:8>",
+        "verification_uri": "<BASE>/oauth/device",
+        "verification_uri_complete": "<BASE>/oauth/device?user_code=<OAUTH:8>",
+        "expires_in": 300,
+        "interval": 5
+      }
+    },
+    {
+      "label": "confidential without secret",
+      "request": "POST /oauth/authorize_device",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_client\", error_description=\"Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_client",
+        "error_description": "Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method."
+      }
+    },
+    {
+      "label": "confidential with secret",
+      "request": "POST /oauth/authorize_device",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "device_code": "<OAUTH:9>",
+        "user_code": "<OAUTH:10>",
+        "verification_uri": "<BASE>/oauth/device",
+        "verification_uri_complete": "<BASE>/oauth/device?user_code=<OAUTH:10>",
+        "expires_in": 300,
+        "interval": 5
+      }
+    },
+    {
+      "label": "device code",
+      "request": "POST /oauth/authorize_device",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "device_code": "<OAUTH:11>",
+        "user_code": "<OAUTH:12>",
+        "verification_uri": "<BASE>/oauth/device",
+        "verification_uri_complete": "<BASE>/oauth/device?user_code=<OAUTH:12>",
+        "expires_in": 300,
+        "interval": 5
+      }
+    },
+    {
+      "label": "pending",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"authorization_pending\", error_description=\"The authorization server encountered an unexpected condition which prevented it from fulfilling the request.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "authorization_pending",
+        "error_description": "The authorization server encountered an unexpected condition which prevented it from fulfilling the request."
+      }
+    },
+    {
+      "label": "too fast",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"slow_down\", error_description=\"The authorization server encountered an unexpected condition which prevented it from fulfilling the request.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "slow_down",
+        "error_description": "The authorization server encountered an unexpected condition which prevented it from fulfilling the request."
+      }
+    },
+    {
+      "label": "pending after the interval",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"authorization_pending\", error_description=\"The authorization server encountered an unexpected condition which prevented it from fulfilling the request.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "authorization_pending",
+        "error_description": "The authorization server encountered an unexpected condition which prevented it from fulfilling the request."
+      }
+    },
+    {
+      "label": "wrong client",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_grant\", error_description=\"The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_grant",
+        "error_description": "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+      }
+    },
+    {
+      "label": "unknown code",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_grant\", error_description=\"The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_grant",
+        "error_description": "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+      }
+    },
+    {
+      "label": "no code",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_grant\", error_description=\"The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_grant",
+        "error_description": "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+      }
+    },
+    {
+      "label": "device page anonymously",
+      "request": "GET /oauth/device",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/users/sign_in"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "device page",
+      "request": "GET /oauth/device",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "device",
+        "user_code": null
+      }
+    },
+    {
+      "label": "device page with code",
+      "request": "GET /oauth/device?user_code=<OAUTH:12>",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "device",
+        "user_code": "<OAUTH:12>"
+      }
+    },
+    {
+      "label": "confirm unknown code",
+      "request": "POST /oauth/device/confirm",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "device_confirm",
+        "user_code": "<OAUTH:13>"
+      }
+    },
+    {
+      "label": "confirm",
+      "request": "POST /oauth/device/confirm",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "device_confirm",
+        "scopes": "read_user api",
+        "user_code": "<OAUTH:12>"
+      }
+    },
+    {
+      "label": "authorize unknown code",
+      "request": "POST /oauth/device",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/oauth/device"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "page after unknown code",
+      "request": "GET /oauth/device",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "flash": "The user code is invalid",
+        "page": "device",
+        "user_code": null
+      }
+    },
+    {
+      "label": "authorize unknown code as json",
+      "request": "POST /oauth/device",
+      "status": 422,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "title": "The change you requested was rejected (422)"
+      }
+    },
+    {
+      "label": "authorize",
+      "request": "POST /oauth/device",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/oauth/device"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "page after authorize",
+      "request": "GET /oauth/device",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "flash": "Device successfully authorized",
+        "page": "device",
+        "user_code": null
+      }
+    },
+    {
+      "label": "authorize again",
+      "request": "POST /oauth/device",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/oauth/device"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "page after authorize again",
+      "request": "GET /oauth/device",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "flash": "The user code is invalid",
+        "page": "device",
+        "user_code": null
+      }
+    },
+    {
+      "label": "token",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:14>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:15>",
+        "scope": "read_user api",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "device token",
+      "request": "GET /user",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<user:3>",
+        "username": "bob-<RUN>",
+        "public_email": null,
+        "name": "bob",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/bob-<RUN>",
+        "created_at": "<TIME>",
+        "bio": "",
+        "location": "",
+        "linkedin": "",
+        "twitter": "",
+        "discord": "",
+        "website_url": "",
+        "github": "",
+        "job_title": "",
+        "pronouns": null,
+        "organization": "",
+        "bot": false,
+        "work_information": null,
+        "local_time": null,
+        "last_sign_in_at": "<TIME>",
+        "confirmed_at": "<TIME>",
+        "last_activity_on": "<TODAY>",
+        "email": "bob-<RUN>@example.com",
+        "theme_id": "<other:theme_id:1>",
+        "color_scheme_id": "<other:color_scheme_id:1>",
+        "projects_limit": 100000,
+        "current_sign_in_at": "<TIME>",
+        "identities": [],
+        "can_create_group": true,
+        "can_create_project": true,
+        "two_factor_enabled": false,
+        "external": false,
+        "private_profile": false,
+        "commit_email": "bob-<RUN>@example.com",
+        "preferred_language": "en"
+      }
+    },
+    {
+      "label": "device token info",
+      "request": "GET /oauth/token/info",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+        "resource_owner_id": "<user:3>",
+        "scope": [
+          "read_user",
+          "api"
+        ],
+        "expires_in": 7200,
+        "application": {
+          "uid": "<OAUTH:3>"
+        },
+        "created_at": "<EPOCH>",
+        "scopes": [
+          "read_user",
+          "api"
+        ],
+        "expires_in_seconds": 7200
+      }
+    },
+    {
+      "label": "token again",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_grant\", error_description=\"The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_grant",
+        "error_description": "The provided authorization grant is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+      }
+    },
+    {
+      "label": "refresh a device token",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:16>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:17>",
+        "scope": "read_user api",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "confidential device code",
+      "request": "POST /oauth/authorize_device",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "device_code": "<OAUTH:18>",
+        "user_code": "<OAUTH:19>",
+        "verification_uri": "<BASE>/oauth/device",
+        "verification_uri_complete": "<BASE>/oauth/device?user_code=<OAUTH:19>",
+        "expires_in": 300,
+        "interval": 5
+      }
+    },
+    {
+      "label": "authorize as json",
+      "request": "POST /oauth/device",
+      "status": 204,
+      "headers": {},
+      "body": null
+    },
+    {
+      "label": "confidential without secret",
+      "request": "POST /oauth/token",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_client\", error_description=\"Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "invalid_client",
+        "error_description": "Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method."
+      }
+    },
+    {
+      "label": "confidential token",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:20>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:21>",
+        "scope": "read_user",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "code to expire",
+      "request": "POST /oauth/authorize_device",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "device_code": "<OAUTH:22>",
+        "user_code": "<OAUTH:23>",
+        "verification_uri": "<BASE>/oauth/device",
+        "verification_uri_complete": "<BASE>/oauth/device?user_code=<OAUTH:23>",
+        "expires_in": 300,
+        "interval": 5
+      }
+    },
+    {
+      "label": "expired",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"expired_token\", error_description=\"The authorization server encountered an unexpected condition which prevented it from fulfilling the request.\"",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "error": "expired_token",
+        "error_description": "The authorization server encountered an unexpected condition which prevented it from fulfilling the request."
+      }
+    },
+    {
+      "label": "authorize expired",
+      "request": "POST /oauth/device",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "/oauth/device"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "page after expired",
+      "request": "GET /oauth/device",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "flash": "The user code is invalid",
+        "page": "device",
+        "user_code": null
+      }
+    }
+  ],
+  "times": [
+    30,
+    683,
+    731,
+    1404,
+    1446,
+    9184,
+    9198,
+    9213,
+    9227,
+    9242,
+    9258,
+    9295,
+    9314,
+    9344,
+    9369,
+    9393,
+    14927,
+    14957,
+    14977,
+    14996,
+    15014,
+    15036,
+    15090,
+    15149,
+    15206,
+    15258,
+    15294,
+    15354,
+    15397,
+    15438,
+    15504,
+    15540,
+    21101,
+    21144,
+    21182,
+    26700,
+    26727,
+    26768,
+    26795,
+    32322,
+    32342,
+    32381,
+    333409,
+    333436,
+    333465
+  ],
+  "done_times": [
+    683,
+    731,
+    1404,
+    1446,
+    1484,
+    9198,
+    9213,
+    9227,
+    9242,
+    9258,
+    9295,
+    9314,
+    9344,
+    9369,
+    9393,
+    9425,
+    14957,
+    14977,
+    14996,
+    15014,
+    15036,
+    15090,
+    15149,
+    15206,
+    15258,
+    15294,
+    15354,
+    15397,
+    15438,
+    15504,
+    15540,
+    15600,
+    21144,
+    21182,
+    21198,
+    26727,
+    26768,
+    26795,
+    26820,
+    32342,
+    32381,
+    32408,
+    333436,
+    333465,
+    333518
+  ],
+  "ci_times": [],
+  "ci_picks": [],
+  "ci_created": [],
+  "started_at": 1795962159350
+}

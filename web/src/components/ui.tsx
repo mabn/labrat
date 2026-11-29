@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from './Icon';
-import { renderMarkdown, type MarkdownProject } from '../lib/markdown';
+import { renderMarkdown, type MarkdownFile, type MarkdownProject } from '../lib/markdown';
 import { fullDate, timeAgo } from '../lib/time';
 import type { Label, MergeRequest, Pipeline, UserBasic } from '../api/types';
 import { localPath } from '../lib/paths';
@@ -61,17 +61,22 @@ export function TimeAgo({ at }: { at: string | null | undefined }) {
   );
 }
 
-export function Markdown({ source, project, className }: { source: string | null | undefined; project?: MarkdownProject; className?: string }) {
+export function Markdown({ source, project, file, className }: { source: string | null | undefined; project?: MarkdownProject; file?: MarkdownFile; className?: string }) {
   const id = project?.id;
   const path = project?.path_with_namespace;
-  const html = useMemo(() => renderMarkdown(source ?? '', id === undefined || path === undefined ? undefined : { id, path_with_namespace: path }), [source, id, path]);
+  const ref = file?.ref;
+  const dir = file?.dir;
+  const html = useMemo(
+    () => renderMarkdown(source ?? '', id === undefined || path === undefined ? undefined : { id, path_with_namespace: path }, ref === undefined ? undefined : { ref, dir: dir ?? '' }),
+    [source, id, path, ref, dir],
+  );
   const nav = useNavigate();
   // Links within labrat stay in the app instead of reloading the page.
   const onClick = (e: React.MouseEvent) => {
     const a = (e.target as HTMLElement).closest('a');
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0 || a.target) return;
     const url = new URL(a.href, location.href);
-    if (url.origin !== location.origin || url.pathname.startsWith('/api/') || url.pathname.startsWith('/uploads/') || /^\/-\/project\/\d+\/uploads\//.test(url.pathname)) return;
+    if (url.origin !== location.origin || url.pathname.startsWith('/api/') || url.pathname.startsWith('/uploads/') || url.pathname.includes('/-/raw/') || /^\/-\/project\/\d+\/uploads\//.test(url.pathname)) return;
     e.preventDefault();
     nav(url.pathname + url.search + url.hash);
   };

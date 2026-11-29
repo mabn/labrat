@@ -396,3 +396,182 @@ async fn delete_run(req: Req) -> ApiResult {
     })?;
     Ok(Resp::no_content())
 }
+
+// --- OAuth applications owned by users and groups ---------------------------------------
+//
+// GitLab manages these only in its web UI (User settings > Applications, Group settings >
+// Applications, Admin area > Applications), so labrat's UI and scenarios use these endpoints.
+// They act as the signed-in user (session or token).
+
+pub fn oauth_routes() -> Router<Arc<App>> {
+    Router::new()
+        .route("/-/labrat/oauth/applications", get(list_oauth_apps).post(create_oauth_app))
+        .route("/-/labrat/oauth/applications/{id}", get(show_oauth_app).put(update_oauth_app).delete(delete_oauth_app))
+        .route("/-/labrat/oauth/applications/{id}/renew", post(renew_oauth_app))
+        .route("/-/labrat/oauth/authorized_applications", get(list_authorized))
+        .route("/-/labrat/oauth/authorized_applications/{id}", axum::routing::delete(revoke_authorized))
+}
+
+use labrat_core::services::oauth::{self, Application};
+
+/// Who owns new or listed applications: `owner=user` (default), `group` (with `group`, a
+/// full path; group owners only) or `instance` (admins only).
+fn oauth_owner(c: &rusqlite::Connection, req: &Req) -> Result<Option<(&'static str, i64)>, crate::ctx::ApiError> {
+    let user = req.user()?;
+    match req.params.str("owner").as_deref().unwrap_or("user") {
+        "user" => Ok(Some(("User", user.id))),
+        "group" => {
+            let path = req.params.str("group").unwrap_or_default();
+            let g = labrat_core::model::Namespace::find_by_full_path(c, &path)?.filter(|g| g.is_group()).ok_or(labrat_core::Error::not_found("Group"))?;
+            if !labrat_core::perms::GroupPerms::load(c, Some(user), &g)?.owner() {
+                return Err(labrat_core::Error::forbidden().into());
+            }
+            Ok(Some(("Group", g.id)))
+        }
+        "instance" if user.admin => Ok(None),
+        "instance" => Err(labrat_core::Error::forbidden().into()),
+        _ => Err(labrat_core::Error::Param("owner does not have a valid value".into()).into()),
+    }
+}
+
+fn oauth_app_json(c: &rusqlite::Connection, a: &Application, secret: Option<&str>) -> serde_json::Value {
+    let mut v = super::applications::entity(a, secret);
+    let owner = match (a.owner_type.as_deref(), a.owner_id) {
+        (Some("Group"), Some(id)) => labrat_core::model::Namespace::find(c, id).ok().flatten().map(|g| json!({"type": "group", "id": g.id, "full_path": g.full_path})),
+        (Some("User"), Some(id)) => labrat_core::model::User::find(c, id).ok().flatten().map(|u| json!({"type": "user", "id": u.id, "username": u.username})),
+        _ => Some(json!({"type": "instance"})),
+    };
+    v["owner"] = owner.unwrap_or(serde_json::Value::Null);
+    v["trusted"] = json!(a.trusted);
+    v["device_code_enabled"] = json!(a.device_code_enabled);
+    v["dynamic"] = json!(a.dynamic);
+    v["created_at"] = json!(labrat_core::time::iso(a.created_at));
+    v
+}
+
+/// An application the requester may manage.
+fn managed_oauth_app(c: &rusqlite::Connection, req: &Req) -> Result<Application, crate::ctx::ApiError> {
+    let user = req.user()?;
+    let id: i64 = req.path_param("id").parse().unwrap_or(0);
+    let a = Application::find(c, id)?.ok_or(labrat_core::Error::not_found("Application"))?;
+    let ok = match (a.owner_type.as_deref(), a.owner_id) {
+        (Some("User"), Some(u)) => u == user.id,
+        (Some("Group"), Some(g)) => match labrat_core::model::Namespace::find(c, g)? {
+            Some(g) => labrat_core::perms::GroupPerms::load(c, Some(user), &g)?.owner(),
+            None => false,
+        },
+        _ => user.admin,
+    };
+    if !ok {
+        return Err(labrat_core::Error::not_found("Application").into());
+    }
+    Ok(a)
+}
+
+async fn list_oauth_apps(req: Req) -> ApiResult {
+    let body = req.app.db.read(|c| {
+        let owner = oauth_owner(c, &req)?;
+        let apps = Application::list(c, owner.map(|o| o.0), owner.map(|o| o.1))?;
+        Ok::<_, crate::ctx::ApiError>(serde_json::Value::Array(apps.iter().map(|a| oauth_app_json(c, a, None)).collect()))
+    })?;
+    Ok(Resp::ok(body))
+}
+
+async fn show_oauth_app(req: Req) -> ApiResult {
+    let body = req.app.db.read(|c| {
+        let a = managed_oauth_app(c, &req)?;
+        Ok::<_, crate::ctx::ApiError>(oauth_app_json(c, &a, None))
+    })?;
+    Ok(Resp::ok(body))
+}
+
+async fn create_oauth_app(req: Req) -> ApiResult {
+    let p = &req.params;
+    let body = req.app.db.tx(|c| {
+        let owner = oauth_owner(c, &req)?;
+        let scopes = match p.map.get("scopes") {
+            Some(serde_json::Value::Array(a)) => a.iter().filter_map(|v| v.as_str()).collect::<Vec<_>>().join(" "),
+            _ => p.str("scopes").unwrap_or_default(),
+        };
+        let (a, secret) = oauth::create(
+            c,
+            oauth::NewApplication {
+                name: &p.str("name").unwrap_or_default(),
+                redirect_uri: &p.str("redirect_uri").unwrap_or_default(),
+                scopes: &scopes,
+                confidential: p.bool_or("confidential", true)?,
+                trusted: owner.is_none() && p.bool_or("trusted", false)?,
+                device_code_enabled: p.bool_or("device_code_enabled", false)?,
+                dynamic: false,
+                owner,
+            },
+        )?;
+        Ok::<_, crate::ctx::ApiError>(oauth_app_json(c, &a, Some(&secret)))
+    })?;
+    Ok(Resp::created(body))
+}
+
+async fn update_oauth_app(req: Req) -> ApiResult {
+    let p = &req.params;
+    let body = req.app.db.tx(|c| {
+        let a = managed_oauth_app(c, &req)?;
+        let scopes = match p.map.get("scopes") {
+            Some(serde_json::Value::Array(arr)) => arr.iter().filter_map(|v| v.as_str()).collect::<Vec<_>>().join(" "),
+            Some(_) => p.str("scopes").unwrap_or_default(),
+            None => a.scope_string(),
+        };
+        let a = oauth::update(
+            c,
+            &a,
+            oauth::AppUpdate {
+                name: &p.str("name").unwrap_or(a.name.clone()),
+                redirect_uri: &p.str("redirect_uri").unwrap_or(a.redirect_uri.clone()),
+                scopes: &scopes,
+                confidential: p.bool_or("confidential", a.confidential)?,
+                trusted: a.owner_type.is_none() && p.bool_or("trusted", a.trusted)?,
+                device_code_enabled: p.bool_or("device_code_enabled", a.device_code_enabled)?,
+            },
+        )?;
+        Ok::<_, crate::ctx::ApiError>(oauth_app_json(c, &a, None))
+    })?;
+    Ok(Resp::ok(body))
+}
+
+async fn delete_oauth_app(req: Req) -> ApiResult {
+    req.app.db.tx(|c| {
+        let a = managed_oauth_app(c, &req)?;
+        oauth::destroy(c, &a)?;
+        Ok::<_, crate::ctx::ApiError>(())
+    })?;
+    Ok(Resp::no_content())
+}
+
+async fn renew_oauth_app(req: Req) -> ApiResult {
+    let body = req.app.db.tx(|c| {
+        let a = managed_oauth_app(c, &req)?;
+        let secret = oauth::renew_secret(c, &a)?;
+        Ok::<_, crate::ctx::ApiError>(oauth_app_json(c, &a, Some(&secret)))
+    })?;
+    Ok(Resp::created(body))
+}
+
+/// The applications the user has given access to (User settings > Applications).
+async fn list_authorized(req: Req) -> ApiResult {
+    let user = req.user()?.clone();
+    let body = req.app.db.read(|c| {
+        let rows = oauth::authorized_applications(c, user.id)?;
+        Ok::<_, crate::ctx::ApiError>(serde_json::Value::Array(
+            rows.iter()
+                .map(|(a, at, scopes)| json!({"id": a.id, "application_name": a.name, "authorized_at": labrat_core::time::iso(*at), "scopes": scopes}))
+                .collect(),
+        ))
+    })?;
+    Ok(Resp::ok(body))
+}
+
+async fn revoke_authorized(req: Req) -> ApiResult {
+    let user = req.user()?.clone();
+    let id: i64 = req.path_param("id").parse().unwrap_or(0);
+    req.app.db.tx(|c| oauth::revoke_all_for(c, id, user.id))?;
+    Ok(Resp::no_content())
+}

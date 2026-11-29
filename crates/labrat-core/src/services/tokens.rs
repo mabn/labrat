@@ -89,10 +89,12 @@ pub fn find_by_value(c: &Connection, value: &str) -> Result<Option<Token>> {
     }
 }
 
+/// `PersonalAccessTokens::LastUsedService`: the last use is written at most every ten minutes.
 pub fn touch(c: &Connection, token: &Token) -> Result<()> {
+    let now = time::now();
     c.execute(
-        "UPDATE personal_access_tokens SET last_used_at = ?1 WHERE id = ?2",
-        params![time::now(), token.id],
+        "UPDATE personal_access_tokens SET last_used_at = ?1 WHERE id = ?2 AND (last_used_at IS NULL OR last_used_at <= ?1 - 600000)",
+        params![now, token.id],
     )?;
     Ok(())
 }

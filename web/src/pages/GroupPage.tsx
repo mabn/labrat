@@ -11,6 +11,7 @@ import { MrList } from '../components/MrList';
 import { ProjectList } from './ProjectsDashboard';
 import { GroupList } from './GroupsDashboard';
 import { useSession } from '../session';
+import { GroupApplications } from './Applications';
 
 export function GroupPage({ group, sub }: { group: Group; sub: string }) {
   const base = `/groups/${group.id}`;
@@ -37,7 +38,12 @@ export function GroupPage({ group, sub }: { group: Group; sub: string }) {
       { label: 'Merge requests', to: `/groups/${group.full_path}/-/merge_requests`, icon: 'mr' },
       { label: 'Members', to: `/groups/${group.full_path}/-/group_members`, icon: 'users' },
       { label: 'Labels', to: `/groups/${group.full_path}/-/labels`, icon: 'label' },
-      ...(level >= 50 ? [{ label: 'Settings', to: `/groups/${group.full_path}/-/edit`, icon: 'settings' }] : []),
+      ...(level >= 50
+        ? [
+            { label: 'Settings', to: `/groups/${group.full_path}/-/edit`, icon: 'settings' },
+            { label: 'Applications', to: `/groups/${group.full_path}/-/settings/applications`, icon: 'token' },
+          ]
+        : []),
     ],
   };
   const crumbs = group.full_path.split('/').map((seg, i, all) => ({ label: seg, to: `/${all.slice(0, i + 1).join('/')}` }));
@@ -66,6 +72,10 @@ export function GroupPage({ group, sub }: { group: Group; sub: string }) {
     case 'edit':
       title = 'Settings';
       body = <GroupSettings group={group} />;
+      break;
+    case 'settings/applications':
+      title = 'Applications';
+      body = <GroupApplications group={group.full_path} />;
       break;
     default:
       body = <GroupOverview group={group} canCreate={level >= 30} />;

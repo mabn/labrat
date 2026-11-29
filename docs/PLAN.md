@@ -122,7 +122,8 @@ default. `--noee` switches to exact CE behaviour.
   isn't implemented in labrat.
 - **UI:** a single-page app (React, Vite and TypeScript) in `web/`. It talks to labrat only through
   `/api/v4` and `/api/graphql`, like any other client, so it needs no UI-specific endpoints and
-  exercises the same services. Signing in is a form post to `/users/sign_in` that starts a cookie
+  exercises the same services (OAuth applications of users and groups, which GitLab manages
+  only in its web UI, go through `/-/labrat/oauth/...`). Signing in is a form post to `/users/sign_in` that starts a cookie
   session; the API accepts that session the way GitLab's accepts its own frontend's, with a CSRF
   token required on writes (`labrat-api/src/web.rs`). The built app (`web/dist`) is embedded in the
   binary by a build script, so `cargo build` needs no Node.js; without a build the binary serves a
@@ -289,11 +290,37 @@ that the conformance suite catches.
   - admins.
 - Personal access tokens:
   - scopes (`api`, `read_api`, `read_user`, `read_repository`, `write_repository`, `sudo`,
-    `admin_mode`) and expiry;
-  - `GET /personal_access_tokens/self`.
-- Ways to pass a token: the `PRIVATE-TOKEN` header, `Authorization: Bearer` and `?private_token=`.
+    `admin_mode`, ...) and what each allows on REST, GraphQL and git;
+  - expiry (a year by default and at most), the ten-minute `last_used_at` throttle;
+  - the list's filters (`state`, `revoked`, `created_*`, `last_used_*`, `expires_*`,
+    `search`, `sort`), show, rotate and revoke with GitLab's permission answers;
+  - `GET /personal_access_tokens/self`, `self/associations`, `self/rotate` and revoking
+    oneself.
+- Ways to pass a token: the `PRIVATE-TOKEN` header, `Authorization: Bearer`, `?private_token=`
+  and `?access_token=` (OAuth tokens only through `Bearer` and `access_token`).
 - Impersonation tokens and the `Sudo` header, which make it easy to act as many users in one test.
-- Password login for the web UI.
+- **OAuth 2 provider** (Doorkeeper as GitLab configures it):
+  - applications of the instance (`/api/v4/applications`, admins), of users and of groups
+    (GitLab manages those in its web UI only; labrat's UI and tests use
+    `/-/labrat/oauth/applications`); trusted, confidential and device-flow settings; secrets
+    shown once and renewed;
+  - `/oauth/authorize`: the consent page, approving and denying, PKCE, `state` and `nonce`,
+    every error page and redirect, skipping consent for trusted applications and for
+    confidential ones with a matching token;
+  - `/oauth/token` with the authorization code, refresh token (rotating), password, client
+    credentials (which fails on GitLab, so it fails here) and device code grants; client
+    authentication by HTTP Basic or parameters;
+  - `/oauth/revoke`, `/oauth/introspect`, `/oauth/token/info`; revoking an authorized
+    application from the user's settings;
+  - the device flow (`/oauth/authorize_device`, `/oauth/device`, polling with `slow_down`
+    and expiry);
+  - OpenID Connect: ID tokens (RS256, keys made per database), `/oauth/userinfo` with
+    GitLab's claims, `/oauth/discovery/keys` and the `.well-known` documents; dynamic client
+    registration (`/oauth/register`) with its PKCE requirement;
+  - OAuth access tokens on REST, GraphQL and git over HTTP, with the same scope rules as
+    personal access tokens, revoked and expired answers.
+- Password login for the web UI. Like GitLab, a sign-in (and a token used on GraphQL) is tracked
+  in `last_sign_in_at`, at most once an hour.
 - `/api/v4/version` and `/api/v4/metadata`.
 
 **Groups and projects**
@@ -404,6 +431,9 @@ that the conformance suite catches.
     GitLab, they accept a session cookie but not a token, and send the content type and
     disposition that GitLab's Rails and Workhorse pick from the name and the first bytes. Tokens
     download through `/api/v4/projects/:id/uploads/:secret/:filename`.
+- Repository files as browsers load them, `/<project>/-/raw/<ref>/<path>`, which is how images
+  and videos in Markdown that point at repository files show: a session cookie counts, tokens
+  don't; GitLab's ref extraction, content types, dispositions and cache headers.
 - MR resource events (label, state and milestone changes).
 - The to-dos API: to-dos for assignment, review requests and mentions.
 
@@ -473,6 +503,9 @@ that the conformance suite catches.
     hand) and, for EE, code owners, approval policies and policy results;
   - webhooks with delivery history, test deliveries and resends;
   - project access tokens and personal access tokens;
+  - OAuth applications (user settings, group settings and the admin area) and authorized
+    applications with revoking; the OAuth consent and device pages are labrat's own small
+    server-rendered pages, like GitLab's minimal layout;
   - group settings;
   - admin area: users, system hooks and network settings.
 - The same URL paths as GitLab, so `web_url` in an API response opens the right page.
@@ -710,7 +743,12 @@ Items marked **done** are implemented and covered by conformance scenarios.
 - **Done:** Push options (`git push -o merge_request.create -o merge_request.target=main`).
 - **Done:** Project and group access tokens and their bot users. Not done: deploy keys
   and deploy tokens.
-- OAuth2 applications with the authorization-code flow.
+- **Done:** OAuth 2 applications and every grant (see "Users and authentication").
+- Deploy tokens: the project, group and instance deploy token APIs, and git clone and fetch
+  with a deploy token.
+- EE service accounts: instance and group service accounts and their tokens.
+- CI job tokens for the fake CI's jobs: `JOB-TOKEN` on the API, git with
+  `gitlab-ci-token`, and the job token scope settings.
 - **Done:** The commit statuses API (`POST /statuses/:sha`) and the external pipelines it
   creates. This is for bots that post statuses on MRs.
 - **Done:** Shallow clones and fetches (`--depth`, `--deepen`, `--unshallow`) and pushes from them.
@@ -752,7 +790,8 @@ Items marked **done** are implemented and covered by conformance scenarios.
   - SHA-256 repositories;
   - mirroring, and project import and export.
 - **Identity:**
-  - LDAP, SAML, OIDC and other external sign-in, and SCIM;
+  - LDAP, SAML, OIDC and other external sign-in (signing in to labrat through another
+    identity provider; labrat as an OAuth and OpenID Connect provider is in scope), and SCIM;
   - two-factor authentication;
   - email confirmation, emails and notifications.
 - **Operations:**

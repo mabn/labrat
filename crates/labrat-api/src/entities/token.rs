@@ -17,10 +17,22 @@ pub fn token(t: &Token) -> Map<String, Value> {
     m.insert("active".into(), json!(t.active()));
     m.insert("granular".into(), json!(false));
     m.insert("expires_at".into(), json!(t.expires_at));
-    if t.impersonation {
-        m.insert("impersonation".into(), json!(true));
-    }
     m
+}
+
+/// `ImpersonationToken`.
+pub fn impersonation(t: &Token) -> Value {
+    let mut m = token(t);
+    m.insert("impersonation".into(), json!(t.impersonation));
+    Value::Object(m)
+}
+
+/// `ImpersonationTokenWithToken`.
+pub fn impersonation_with_token(t: &Token, value: &str) -> Value {
+    let mut m = token(t);
+    m.insert("token".into(), json!(value));
+    m.insert("impersonation".into(), json!(t.impersonation));
+    Value::Object(m)
 }
 
 pub fn with_last_used_ips(t: &Token) -> Value {

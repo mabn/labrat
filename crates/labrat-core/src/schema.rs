@@ -42,6 +42,8 @@ CREATE TABLE users (
     current_sign_in_at INTEGER,
     last_activity_on TEXT,
     sign_in_count INTEGER NOT NULL DEFAULT 0,
+    -- When sign-in tracking last ran (it runs at most once an hour).
+    sign_in_tracked_at INTEGER,
     -- An uploaded avatar's URL (bot users); GitLab's Gravatar URL otherwise.
     avatar_url TEXT
 );
@@ -820,6 +822,65 @@ CREATE TABLE jobs (
     payload TEXT NOT NULL,
     run_at INTEGER NOT NULL,
     running INTEGER NOT NULL DEFAULT 0
+);
+
+-- OAuth (Doorkeeper's tables). Applications without an owner are the instance's.
+CREATE TABLE oauth_applications (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    uid TEXT NOT NULL UNIQUE,
+    secret_digest TEXT NOT NULL,
+    redirect_uri TEXT NOT NULL,
+    scopes TEXT NOT NULL DEFAULT '',
+    owner_type TEXT,
+    owner_id INTEGER,
+    trusted INTEGER NOT NULL DEFAULT 0,
+    confidential INTEGER NOT NULL DEFAULT 1,
+    device_code_enabled INTEGER NOT NULL DEFAULT 0,
+    dynamic INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+CREATE TABLE oauth_access_grants (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    application_id INTEGER NOT NULL,
+    resource_owner_id INTEGER NOT NULL,
+    token_digest TEXT NOT NULL UNIQUE,
+    redirect_uri TEXT NOT NULL,
+    scopes TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    revoked_at INTEGER,
+    code_challenge TEXT,
+    code_challenge_method TEXT,
+    nonce TEXT
+);
+CREATE TABLE oauth_access_tokens (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    application_id INTEGER,
+    resource_owner_id INTEGER,
+    token_digest TEXT NOT NULL UNIQUE,
+    refresh_digest TEXT UNIQUE,
+    scopes TEXT NOT NULL,
+    expires_in INTEGER,
+    created_at INTEGER NOT NULL,
+    revoked_at INTEGER
+);
+CREATE INDEX oauth_access_tokens_owner ON oauth_access_tokens (resource_owner_id, application_id);
+CREATE TABLE oauth_device_grants (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    application_id INTEGER NOT NULL,
+    resource_owner_id INTEGER,
+    device_code_digest TEXT NOT NULL UNIQUE,
+    user_code TEXT UNIQUE,
+    scopes TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    last_polling_at INTEGER
+);
+-- Keys and secrets made on first use: the OpenID Connect signing keys (PKCS#8 DER, hex) and
+-- the secret behind `sub_legacy`.
+CREATE TABLE instance_secrets (
+    name TEXT PRIMARY KEY,
+    value TEXT NOT NULL
 );
 
 CREATE TABLE application_settings (

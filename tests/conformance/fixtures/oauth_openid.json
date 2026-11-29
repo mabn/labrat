@@ -1,0 +1,1673 @@
+{
+  "scenario": "oauth_openid",
+  "base": "http://localhost:8929",
+  "ssh_port": 2424,
+  "run": "r7aa0f3",
+  "steps": [
+    {
+      "label": "ana",
+      "request": "POST /users",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<user:1>",
+        "username": "ana-<RUN>",
+        "public_email": null,
+        "name": "ana",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/ana-<RUN>",
+        "created_at": "<TIME>",
+        "bio": "",
+        "location": "",
+        "linkedin": "",
+        "twitter": "",
+        "discord": "",
+        "website_url": "",
+        "github": "",
+        "job_title": "",
+        "pronouns": null,
+        "organization": "",
+        "bot": false,
+        "work_information": null,
+        "followers": 0,
+        "following": 0,
+        "is_followed": false,
+        "local_time": null,
+        "last_sign_in_at": null,
+        "confirmed_at": "<TIME>",
+        "last_activity_on": null,
+        "email": "ana-<RUN>@example.com",
+        "theme_id": "<other:theme_id:1>",
+        "color_scheme_id": "<other:color_scheme_id:1>",
+        "projects_limit": 100000,
+        "current_sign_in_at": null,
+        "identities": [],
+        "can_create_group": true,
+        "can_create_project": true,
+        "two_factor_enabled": false,
+        "external": false,
+        "private_profile": false,
+        "commit_email": "ana-<RUN>@example.com",
+        "preferred_language": "en",
+        "is_admin": false,
+        "note": null,
+        "namespace_id": "<namespace:1>",
+        "created_by": {
+          "id": "<user:2>",
+          "username": "claude",
+          "public_email": null,
+          "name": "Claude",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+          "web_url": "<BASE>/claude"
+        }
+      }
+    },
+    {
+      "label": "ana token",
+      "request": "POST /users/<user:1>/personal_access_tokens",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<token:1>",
+        "name": "t",
+        "revoked": false,
+        "created_at": "<TIME>",
+        "description": null,
+        "scopes": [
+          "api"
+        ],
+        "user_id": "<user:1>",
+        "last_used_at": null,
+        "active": true,
+        "granular": false,
+        "expires_at": "2027-11-29",
+        "token": "<TOKEN>"
+      }
+    },
+    {
+      "label": "ana profile",
+      "request": "PUT /users/<user:1>",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<user:1>",
+        "username": "ana-<RUN>",
+        "public_email": "ana-<RUN>@example.com",
+        "name": "Ana Example",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/ana-<RUN>",
+        "created_at": "<TIME>",
+        "bio": "",
+        "location": "",
+        "linkedin": "",
+        "twitter": "",
+        "discord": "",
+        "website_url": "https://ana.example",
+        "github": "",
+        "job_title": "",
+        "pronouns": null,
+        "organization": "",
+        "bot": false,
+        "work_information": null,
+        "followers": 0,
+        "following": 0,
+        "is_followed": false,
+        "local_time": null,
+        "last_sign_in_at": null,
+        "confirmed_at": "<TIME>",
+        "last_activity_on": null,
+        "email": "ana-<RUN>@example.com",
+        "theme_id": "<other:theme_id:1>",
+        "color_scheme_id": "<other:color_scheme_id:1>",
+        "projects_limit": 100000,
+        "current_sign_in_at": null,
+        "identities": [],
+        "can_create_group": true,
+        "can_create_project": true,
+        "two_factor_enabled": false,
+        "external": false,
+        "private_profile": false,
+        "commit_email": "ana-<RUN>@example.com",
+        "preferred_language": "en",
+        "is_admin": false,
+        "note": null,
+        "namespace_id": "<namespace:1>",
+        "created_by": {
+          "id": "<user:2>",
+          "username": "claude",
+          "public_email": null,
+          "name": "Claude",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+          "web_url": "<BASE>/claude"
+        }
+      }
+    },
+    {
+      "label": "group",
+      "request": "POST /groups",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<namespace:2>",
+        "web_url": "<BASE>/groups/oidc-<RUN>",
+        "name": "oidc-<RUN>",
+        "path": "oidc-<RUN>",
+        "description": null,
+        "visibility": "private",
+        "share_with_group_lock": false,
+        "require_two_factor_authentication": false,
+        "two_factor_grace_period": 48,
+        "project_creation_level": "developer",
+        "auto_devops_enabled": null,
+        "subgroup_creation_level": "maintainer",
+        "emails_disabled": false,
+        "emails_enabled": true,
+        "show_diff_preview_in_email": true,
+        "mentions_disabled": null,
+        "lfs_enabled": true,
+        "archived": false,
+        "math_rendering_limits_enabled": true,
+        "lock_math_rendering_limits_enabled": false,
+        "default_branch": null,
+        "default_branch_protection": 2,
+        "default_branch_protection_defaults": {
+          "allowed_to_push": [
+            {
+              "access_level": 40
+            }
+          ],
+          "allow_force_push": false,
+          "allowed_to_merge": [
+            {
+              "access_level": 40
+            }
+          ],
+          "developer_can_initial_push": false
+        },
+        "avatar_url": null,
+        "request_access_enabled": true,
+        "full_name": "oidc-<RUN>",
+        "full_path": "oidc-<RUN>",
+        "created_at": "<TIME>",
+        "parent_id": null,
+        "organization_id": "<other:organization_id:1>",
+        "shared_runners_setting": "enabled",
+        "max_artifacts_size": null,
+        "marked_for_deletion_on": null,
+        "shared_with_groups": [],
+        "prevent_sharing_groups_outside_hierarchy": false
+      }
+    },
+    {
+      "label": "subgroup",
+      "request": "POST /groups",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<namespace:3>",
+        "web_url": "<BASE>/groups/oidc-<RUN>/sub",
+        "name": "sub",
+        "path": "sub",
+        "description": null,
+        "visibility": "private",
+        "share_with_group_lock": false,
+        "require_two_factor_authentication": false,
+        "two_factor_grace_period": 48,
+        "project_creation_level": "developer",
+        "auto_devops_enabled": null,
+        "subgroup_creation_level": "maintainer",
+        "emails_disabled": false,
+        "emails_enabled": true,
+        "show_diff_preview_in_email": true,
+        "mentions_disabled": null,
+        "lfs_enabled": true,
+        "archived": false,
+        "math_rendering_limits_enabled": true,
+        "lock_math_rendering_limits_enabled": false,
+        "default_branch": null,
+        "default_branch_protection": 2,
+        "default_branch_protection_defaults": {
+          "allowed_to_push": [
+            {
+              "access_level": 40
+            }
+          ],
+          "allow_force_push": false,
+          "allowed_to_merge": [
+            {
+              "access_level": 40
+            }
+          ],
+          "developer_can_initial_push": false
+        },
+        "avatar_url": null,
+        "request_access_enabled": true,
+        "full_name": "oidc-<RUN> / sub",
+        "full_path": "oidc-<RUN>/sub",
+        "created_at": "<TIME>",
+        "parent_id": "<namespace:2>",
+        "organization_id": "<other:organization_id:1>",
+        "shared_runners_setting": "enabled",
+        "max_artifacts_size": null,
+        "marked_for_deletion_on": null,
+        "shared_with_groups": []
+      }
+    },
+    {
+      "label": "group 2",
+      "request": "POST /groups",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<namespace:4>",
+        "web_url": "<BASE>/groups/oidc-dev-<RUN>",
+        "name": "oidc-dev-<RUN>",
+        "path": "oidc-dev-<RUN>",
+        "description": null,
+        "visibility": "private",
+        "share_with_group_lock": false,
+        "require_two_factor_authentication": false,
+        "two_factor_grace_period": 48,
+        "project_creation_level": "developer",
+        "auto_devops_enabled": null,
+        "subgroup_creation_level": "maintainer",
+        "emails_disabled": false,
+        "emails_enabled": true,
+        "show_diff_preview_in_email": true,
+        "mentions_disabled": null,
+        "lfs_enabled": true,
+        "archived": false,
+        "math_rendering_limits_enabled": true,
+        "lock_math_rendering_limits_enabled": false,
+        "default_branch": null,
+        "default_branch_protection": 2,
+        "default_branch_protection_defaults": {
+          "allowed_to_push": [
+            {
+              "access_level": 40
+            }
+          ],
+          "allow_force_push": false,
+          "allowed_to_merge": [
+            {
+              "access_level": 40
+            }
+          ],
+          "developer_can_initial_push": false
+        },
+        "avatar_url": null,
+        "request_access_enabled": true,
+        "full_name": "oidc-dev-<RUN>",
+        "full_path": "oidc-dev-<RUN>",
+        "created_at": "<TIME>",
+        "parent_id": null,
+        "organization_id": "<other:organization_id:1>",
+        "shared_runners_setting": "enabled",
+        "max_artifacts_size": null,
+        "marked_for_deletion_on": null,
+        "shared_with_groups": [],
+        "prevent_sharing_groups_outside_hierarchy": false
+      }
+    },
+    {
+      "label": "ana owner",
+      "request": "POST /groups/<namespace:2>/members",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<user:1>",
+        "username": "ana-<RUN>",
+        "public_email": "ana-<RUN>@example.com",
+        "name": "Ana Example",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/ana-<RUN>",
+        "access_level": 50,
+        "created_at": "<TIME>",
+        "created_by": {
+          "id": "<user:2>",
+          "username": "claude",
+          "public_email": null,
+          "name": "Claude",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+          "web_url": "<BASE>/claude"
+        },
+        "expires_at": null
+      }
+    },
+    {
+      "label": "ana developer",
+      "request": "POST /groups/<namespace:4>/members",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<user:1>",
+        "username": "ana-<RUN>",
+        "public_email": "ana-<RUN>@example.com",
+        "name": "Ana Example",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/ana-<RUN>",
+        "access_level": 30,
+        "created_at": "<TIME>",
+        "created_by": {
+          "id": "<user:2>",
+          "username": "claude",
+          "public_email": null,
+          "name": "Claude",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+          "web_url": "<BASE>/claude"
+        },
+        "expires_at": null
+      }
+    },
+    {
+      "label": "app",
+      "request": "POST /applications",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<application:1>",
+        "application_id": "<OAUTH:1>",
+        "application_name": "Oidc-<RUN>",
+        "callback_url": "http://cb.example/cb",
+        "confidential": true,
+        "scopes": [
+          "openid",
+          "profile",
+          "email",
+          "read_user",
+          "api"
+        ],
+        "secret": "<OAUTH:2>"
+      }
+    },
+    {
+      "label": "openid configuration",
+      "request": "GET /.well-known/openid-configuration",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "max-age=0, private, must-revalidate"
+      },
+      "body": {
+        "issuer": "<BASE>",
+        "authorization_endpoint": "<BASE>/oauth/authorize",
+        "token_endpoint": "<BASE>/oauth/token",
+        "revocation_endpoint": "<BASE>/oauth/revoke",
+        "introspection_endpoint": "<BASE>/oauth/introspect",
+        "userinfo_endpoint": "<BASE>/oauth/userinfo",
+        "jwks_uri": "<BASE>/oauth/discovery/keys",
+        "scopes_supported": [
+          "api",
+          "read_api",
+          "read_user",
+          "create_runner",
+          "manage_runner",
+          "k8s_proxy",
+          "self_rotate",
+          "mcp",
+          "mcp_orbit",
+          "read_repository",
+          "write_repository",
+          "read_virtual_registry",
+          "write_virtual_registry",
+          "read_observability",
+          "write_observability",
+          "ai_features",
+          "sudo",
+          "admin_mode",
+          "read_service_ping",
+          "openid",
+          "profile",
+          "email",
+          "ai_workflows",
+          "user:*"
+        ],
+        "response_types_supported": [
+          "code"
+        ],
+        "response_modes_supported": [
+          "query",
+          "fragment",
+          "form_post"
+        ],
+        "grant_types_supported": [
+          "authorization_code",
+          "password",
+          "client_credentials",
+          "device_code",
+          "refresh_token"
+        ],
+        "token_endpoint_auth_methods_supported": [
+          "client_secret_basic",
+          "client_secret_post"
+        ],
+        "subject_types_supported": [
+          "public"
+        ],
+        "id_token_signing_alg_values_supported": [
+          "RS256"
+        ],
+        "claim_types_supported": [
+          "normal"
+        ],
+        "claims_supported": [
+          "iss",
+          "sub",
+          "aud",
+          "exp",
+          "iat",
+          "sub_legacy",
+          "name",
+          "nickname",
+          "preferred_username",
+          "email",
+          "email_verified",
+          "website",
+          "profile",
+          "picture",
+          "groups",
+          "groups_direct",
+          "https://gitlab.org/claims/groups/owner",
+          "https://gitlab.org/claims/groups/maintainer",
+          "https://gitlab.org/claims/groups/developer",
+          "project_path",
+          "ci_config_ref_uri",
+          "ref_path",
+          "sha",
+          "environment",
+          "jti"
+        ],
+        "code_challenge_methods_supported": [
+          "plain",
+          "S256"
+        ]
+      }
+    },
+    {
+      "label": "authorization server metadata",
+      "request": "GET /.well-known/oauth-authorization-server",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "max-age=86400, public, must-revalidate, no-transform=true"
+      },
+      "body": {
+        "issuer": "<BASE>",
+        "authorization_endpoint": "<BASE>/oauth/authorize",
+        "token_endpoint": "<BASE>/oauth/token",
+        "revocation_endpoint": "<BASE>/oauth/revoke",
+        "introspection_endpoint": "<BASE>/oauth/introspect",
+        "userinfo_endpoint": "<BASE>/oauth/userinfo",
+        "jwks_uri": "<BASE>/oauth/discovery/keys",
+        "scopes_supported": [
+          "api",
+          "read_api",
+          "read_user",
+          "create_runner",
+          "manage_runner",
+          "k8s_proxy",
+          "self_rotate",
+          "mcp",
+          "mcp_orbit",
+          "read_repository",
+          "write_repository",
+          "read_virtual_registry",
+          "write_virtual_registry",
+          "read_observability",
+          "write_observability",
+          "ai_features",
+          "sudo",
+          "admin_mode",
+          "read_service_ping",
+          "openid",
+          "profile",
+          "email",
+          "ai_workflows",
+          "user:*"
+        ],
+        "response_types_supported": [
+          "code"
+        ],
+        "response_modes_supported": [
+          "query",
+          "fragment",
+          "form_post"
+        ],
+        "grant_types_supported": [
+          "authorization_code",
+          "password",
+          "client_credentials",
+          "device_code",
+          "refresh_token"
+        ],
+        "token_endpoint_auth_methods_supported": [
+          "client_secret_basic",
+          "client_secret_post"
+        ],
+        "subject_types_supported": [
+          "public"
+        ],
+        "id_token_signing_alg_values_supported": [
+          "RS256"
+        ],
+        "claim_types_supported": [
+          "normal"
+        ],
+        "claims_supported": [
+          "iss",
+          "sub",
+          "aud",
+          "exp",
+          "iat",
+          "sub_legacy",
+          "name",
+          "nickname",
+          "preferred_username",
+          "email",
+          "email_verified",
+          "website",
+          "profile",
+          "picture",
+          "groups",
+          "groups_direct",
+          "https://gitlab.org/claims/groups/owner",
+          "https://gitlab.org/claims/groups/maintainer",
+          "https://gitlab.org/claims/groups/developer",
+          "project_path",
+          "ci_config_ref_uri",
+          "ref_path",
+          "sha",
+          "environment",
+          "jti"
+        ],
+        "code_challenge_methods_supported": [
+          "plain",
+          "S256"
+        ],
+        "registration_endpoint": "<BASE>/oauth/register"
+      }
+    },
+    {
+      "label": "protected resource metadata",
+      "request": "GET /.well-known/oauth-protected-resource",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "max-age=86400, public, must-revalidate, no-transform=true"
+      },
+      "body": {
+        "resource": [
+          "<BASE>/api/v4/mcp",
+          "<BASE>/api/v4/orbit/mcp"
+        ],
+        "authorization_servers": [
+          "<BASE>"
+        ],
+        "scopes_supported": [
+          "mcp",
+          "mcp_orbit"
+        ]
+      }
+    },
+    {
+      "label": "signing keys",
+      "request": "GET /oauth/discovery/keys",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "max-age=86400, public, must-revalidate, no-transform=true"
+      },
+      "body": {
+        "keys": [
+          {
+            "kty": "RSA",
+            "kid": "<OAUTH:3>",
+            "e": "AQAB",
+            "n": "<OAUTH:4>",
+            "use": "sig",
+            "alg": "RS256"
+          },
+          {
+            "kty": "RSA",
+            "kid": "<OAUTH:5>",
+            "e": "AQAB",
+            "n": "<OAUTH:6>",
+            "use": "sig",
+            "alg": "RS256"
+          }
+        ]
+      }
+    },
+    {
+      "label": "webfinger",
+      "request": "GET /.well-known/webfinger?resource=acct:someone@example.com",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "max-age=0, private, must-revalidate"
+      },
+      "body": {
+        "subject": "acct:someone@example.com",
+        "links": [
+          {
+            "rel": "http://openid.net/specs/connect/1.0/issuer",
+            "href": "<BASE>/"
+          }
+        ]
+      }
+    },
+    {
+      "label": "webfinger without resource",
+      "request": "GET /.well-known/webfinger",
+      "status": 400,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": null
+    },
+    {
+      "label": "token openid",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:7>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:8>",
+        "scope": "openid",
+        "created_at": "<EPOCH>",
+        "id_token": {
+          "header": {
+            "typ": "JWT",
+            "kid": "<OAUTH:3>",
+            "alg": "RS256"
+          },
+          "claims": {
+            "iss": "<BASE>",
+            "sub": "<user:1>",
+            "aud": "<OAUTH:1>",
+            "exp": "<EPOCH>",
+            "iat": "<EPOCH>",
+            "sub_legacy": "<OAUTH:9>",
+            "name": "Ana Example",
+            "nickname": "ana-<RUN>",
+            "preferred_username": "ana-<RUN>",
+            "email": "ana-<RUN>@example.com",
+            "email_verified": true,
+            "website": "https://ana.example",
+            "profile": "<BASE>/ana-<RUN>",
+            "picture": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+            "groups_direct": [
+              "oidc-dev-<RUN>",
+              "oidc-<RUN>"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "userinfo openid",
+      "request": "GET /oauth/userinfo",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+        "sub": "<user:1>",
+        "sub_legacy": "<OAUTH:9>",
+        "name": "Ana Example",
+        "nickname": "ana-<RUN>",
+        "preferred_username": "ana-<RUN>",
+        "email": "ana-<RUN>@example.com",
+        "email_verified": true,
+        "website": "https://ana.example",
+        "profile": "<BASE>/ana-<RUN>",
+        "picture": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "groups": [
+          "oidc-dev-<RUN>",
+          "oidc-<RUN>",
+          "oidc-<RUN>/sub"
+        ],
+        "https://gitlab.org/claims/groups/owner": [
+          "oidc-<RUN>"
+        ],
+        "https://gitlab.org/claims/groups/developer": [
+          "oidc-dev-<RUN>"
+        ]
+      }
+    },
+    {
+      "label": "token openid profile",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:10>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:11>",
+        "scope": "openid profile",
+        "created_at": "<EPOCH>",
+        "id_token": {
+          "header": {
+            "typ": "JWT",
+            "kid": "<OAUTH:3>",
+            "alg": "RS256"
+          },
+          "claims": {
+            "iss": "<BASE>",
+            "sub": "<user:1>",
+            "aud": "<OAUTH:1>",
+            "exp": "<EPOCH>",
+            "iat": "<EPOCH>",
+            "sub_legacy": "<OAUTH:9>",
+            "name": "Ana Example",
+            "nickname": "ana-<RUN>",
+            "preferred_username": "ana-<RUN>",
+            "email": "ana-<RUN>@example.com",
+            "email_verified": true,
+            "website": "https://ana.example",
+            "profile": "<BASE>/ana-<RUN>",
+            "picture": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+            "groups_direct": [
+              "oidc-dev-<RUN>",
+              "oidc-<RUN>"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "userinfo openid profile",
+      "request": "GET /oauth/userinfo",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+        "sub": "<user:1>",
+        "sub_legacy": "<OAUTH:9>",
+        "name": "Ana Example",
+        "nickname": "ana-<RUN>",
+        "preferred_username": "ana-<RUN>",
+        "email": "ana-<RUN>@example.com",
+        "email_verified": true,
+        "website": "https://ana.example",
+        "profile": "<BASE>/ana-<RUN>",
+        "picture": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "groups": [
+          "oidc-dev-<RUN>",
+          "oidc-<RUN>",
+          "oidc-<RUN>/sub"
+        ],
+        "https://gitlab.org/claims/groups/owner": [
+          "oidc-<RUN>"
+        ],
+        "https://gitlab.org/claims/groups/developer": [
+          "oidc-dev-<RUN>"
+        ]
+      }
+    },
+    {
+      "label": "token openid email",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:12>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:13>",
+        "scope": "openid email",
+        "created_at": "<EPOCH>",
+        "id_token": {
+          "header": {
+            "typ": "JWT",
+            "kid": "<OAUTH:3>",
+            "alg": "RS256"
+          },
+          "claims": {
+            "iss": "<BASE>",
+            "sub": "<user:1>",
+            "aud": "<OAUTH:1>",
+            "exp": "<EPOCH>",
+            "iat": "<EPOCH>",
+            "sub_legacy": "<OAUTH:9>",
+            "name": "Ana Example",
+            "nickname": "ana-<RUN>",
+            "preferred_username": "ana-<RUN>",
+            "email": "ana-<RUN>@example.com",
+            "email_verified": true,
+            "website": "https://ana.example",
+            "profile": "<BASE>/ana-<RUN>",
+            "picture": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+            "groups_direct": [
+              "oidc-dev-<RUN>",
+              "oidc-<RUN>"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "userinfo openid email",
+      "request": "GET /oauth/userinfo",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+        "sub": "<user:1>",
+        "sub_legacy": "<OAUTH:9>",
+        "name": "Ana Example",
+        "nickname": "ana-<RUN>",
+        "preferred_username": "ana-<RUN>",
+        "email": "ana-<RUN>@example.com",
+        "email_verified": true,
+        "website": "https://ana.example",
+        "profile": "<BASE>/ana-<RUN>",
+        "picture": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "groups": [
+          "oidc-dev-<RUN>",
+          "oidc-<RUN>",
+          "oidc-<RUN>/sub"
+        ],
+        "https://gitlab.org/claims/groups/owner": [
+          "oidc-<RUN>"
+        ],
+        "https://gitlab.org/claims/groups/developer": [
+          "oidc-dev-<RUN>"
+        ]
+      }
+    },
+    {
+      "label": "token openid profile email",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:14>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:15>",
+        "scope": "openid profile email",
+        "created_at": "<EPOCH>",
+        "id_token": {
+          "header": {
+            "typ": "JWT",
+            "kid": "<OAUTH:3>",
+            "alg": "RS256"
+          },
+          "claims": {
+            "iss": "<BASE>",
+            "sub": "<user:1>",
+            "aud": "<OAUTH:1>",
+            "exp": "<EPOCH>",
+            "iat": "<EPOCH>",
+            "sub_legacy": "<OAUTH:9>",
+            "name": "Ana Example",
+            "nickname": "ana-<RUN>",
+            "preferred_username": "ana-<RUN>",
+            "email": "ana-<RUN>@example.com",
+            "email_verified": true,
+            "website": "https://ana.example",
+            "profile": "<BASE>/ana-<RUN>",
+            "picture": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+            "groups_direct": [
+              "oidc-dev-<RUN>",
+              "oidc-<RUN>"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "userinfo openid profile email",
+      "request": "GET /oauth/userinfo",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+        "sub": "<user:1>",
+        "sub_legacy": "<OAUTH:9>",
+        "name": "Ana Example",
+        "nickname": "ana-<RUN>",
+        "preferred_username": "ana-<RUN>",
+        "email": "ana-<RUN>@example.com",
+        "email_verified": true,
+        "website": "https://ana.example",
+        "profile": "<BASE>/ana-<RUN>",
+        "picture": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "groups": [
+          "oidc-dev-<RUN>",
+          "oidc-<RUN>",
+          "oidc-<RUN>/sub"
+        ],
+        "https://gitlab.org/claims/groups/owner": [
+          "oidc-<RUN>"
+        ],
+        "https://gitlab.org/claims/groups/developer": [
+          "oidc-dev-<RUN>"
+        ]
+      }
+    },
+    {
+      "label": "token profile email",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:16>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:17>",
+        "scope": "profile email",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "userinfo profile email",
+      "request": "GET /oauth/userinfo",
+      "status": 403,
+      "headers": {
+        "content-type": "text/html"
+      },
+      "body": null
+    },
+    {
+      "label": "token read_user",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:18>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:19>",
+        "scope": "read_user",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "userinfo read_user",
+      "request": "GET /oauth/userinfo",
+      "status": 403,
+      "headers": {
+        "content-type": "text/html"
+      },
+      "body": null
+    },
+    {
+      "label": "token api",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:20>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:21>",
+        "scope": "api",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "userinfo api",
+      "request": "GET /oauth/userinfo",
+      "status": 403,
+      "headers": {
+        "content-type": "text/html"
+      },
+      "body": null
+    },
+    {
+      "label": "token openid",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:22>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:23>",
+        "scope": "openid",
+        "created_at": "<EPOCH>",
+        "id_token": {
+          "header": {
+            "typ": "JWT",
+            "kid": "<OAUTH:3>",
+            "alg": "RS256"
+          },
+          "claims": {
+            "iss": "<BASE>",
+            "sub": "<user:1>",
+            "aud": "<OAUTH:1>",
+            "exp": "<EPOCH>",
+            "iat": "<EPOCH>",
+            "sub_legacy": "<OAUTH:9>",
+            "name": "Ana Example",
+            "nickname": "ana-<RUN>",
+            "preferred_username": "ana-<RUN>",
+            "email": "ana-<RUN>@example.com",
+            "email_verified": true,
+            "website": "https://ana.example",
+            "profile": "<BASE>/ana-<RUN>",
+            "picture": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+            "groups_direct": [
+              "oidc-dev-<RUN>",
+              "oidc-<RUN>"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "userinfo by POST",
+      "request": "POST /oauth/userinfo",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+        "sub": "<user:1>",
+        "sub_legacy": "<OAUTH:9>",
+        "name": "Ana Example",
+        "nickname": "ana-<RUN>",
+        "preferred_username": "ana-<RUN>",
+        "email": "ana-<RUN>@example.com",
+        "email_verified": true,
+        "website": "https://ana.example",
+        "profile": "<BASE>/ana-<RUN>",
+        "picture": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "groups": [
+          "oidc-dev-<RUN>",
+          "oidc-<RUN>",
+          "oidc-<RUN>/sub"
+        ],
+        "https://gitlab.org/claims/groups/owner": [
+          "oidc-<RUN>"
+        ],
+        "https://gitlab.org/claims/groups/developer": [
+          "oidc-dev-<RUN>"
+        ]
+      }
+    },
+    {
+      "label": "userinfo by param",
+      "request": "GET /oauth/userinfo?access_token=<OAUTH:22>",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+        "sub": "<user:1>",
+        "sub_legacy": "<OAUTH:9>",
+        "name": "Ana Example",
+        "nickname": "ana-<RUN>",
+        "preferred_username": "ana-<RUN>",
+        "email": "ana-<RUN>@example.com",
+        "email_verified": true,
+        "website": "https://ana.example",
+        "profile": "<BASE>/ana-<RUN>",
+        "picture": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "groups": [
+          "oidc-dev-<RUN>",
+          "oidc-<RUN>",
+          "oidc-<RUN>/sub"
+        ],
+        "https://gitlab.org/claims/groups/owner": [
+          "oidc-<RUN>"
+        ],
+        "https://gitlab.org/claims/groups/developer": [
+          "oidc-dev-<RUN>"
+        ]
+      }
+    },
+    {
+      "label": "userinfo without token",
+      "request": "GET /oauth/userinfo",
+      "status": 401,
+      "headers": {
+        "content-type": "text/html",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_token\", error_description=\"The access token is invalid\""
+      },
+      "body": null
+    },
+    {
+      "label": "userinfo with a refresh token",
+      "request": "GET /oauth/userinfo",
+      "status": 401,
+      "headers": {
+        "content-type": "text/html",
+        "www-authenticate": "Bearer realm=\"Doorkeeper\", error=\"invalid_token\", error_description=\"The access token is invalid\""
+      },
+      "body": null
+    },
+    {
+      "label": "refresh an openid token",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:24>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:25>",
+        "scope": "openid",
+        "created_at": "<EPOCH>",
+        "id_token": {
+          "header": {
+            "typ": "JWT",
+            "kid": "<OAUTH:3>",
+            "alg": "RS256"
+          },
+          "claims": {
+            "iss": "<BASE>",
+            "sub": "<user:1>",
+            "aud": "<OAUTH:1>",
+            "exp": "<EPOCH>",
+            "iat": "<EPOCH>",
+            "sub_legacy": "<OAUTH:9>",
+            "name": "Ana Example",
+            "nickname": "ana-<RUN>",
+            "preferred_username": "ana-<RUN>",
+            "email": "ana-<RUN>@example.com",
+            "email_verified": true,
+            "website": "https://ana.example",
+            "profile": "<BASE>/ana-<RUN>",
+            "picture": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+            "groups_direct": [
+              "oidc-dev-<RUN>",
+              "oidc-<RUN>"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "nonce authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s&scope=openid+email&nonce=n-0S6_WzA2Mj",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "redirect",
+        "to": "http://cb.example/cb?code=<OAUTH:26>&state=s"
+      }
+    },
+    {
+      "label": "code with nonce",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:27>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:28>",
+        "scope": "openid email",
+        "created_at": "<EPOCH>",
+        "id_token": {
+          "header": {
+            "typ": "JWT",
+            "kid": "<OAUTH:3>",
+            "alg": "RS256"
+          },
+          "claims": {
+            "iss": "<BASE>",
+            "sub": "<user:1>",
+            "aud": "<OAUTH:1>",
+            "exp": "<EPOCH>",
+            "iat": "<EPOCH>",
+            "nonce": "n-0S6_WzA2Mj",
+            "auth_time": "<EPOCH>",
+            "sub_legacy": "<OAUTH:9>",
+            "name": "Ana Example",
+            "nickname": "ana-<RUN>",
+            "preferred_username": "ana-<RUN>",
+            "email": "ana-<RUN>@example.com",
+            "email_verified": true,
+            "website": "https://ana.example",
+            "profile": "<BASE>/ana-<RUN>",
+            "picture": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+            "groups_direct": [
+              "oidc-dev-<RUN>",
+              "oidc-<RUN>"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "no nonce authorize",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:1>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s&scope=openid+profile",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "redirect",
+        "to": "http://cb.example/cb?code=<OAUTH:29>&state=s"
+      }
+    },
+    {
+      "label": "code without nonce",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:30>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:31>",
+        "scope": "openid profile",
+        "created_at": "<EPOCH>",
+        "id_token": {
+          "header": {
+            "typ": "JWT",
+            "kid": "<OAUTH:3>",
+            "alg": "RS256"
+          },
+          "claims": {
+            "iss": "<BASE>",
+            "sub": "<user:1>",
+            "aud": "<OAUTH:1>",
+            "exp": "<EPOCH>",
+            "iat": "<EPOCH>",
+            "auth_time": "<EPOCH>",
+            "sub_legacy": "<OAUTH:9>",
+            "name": "Ana Example",
+            "nickname": "ana-<RUN>",
+            "preferred_username": "ana-<RUN>",
+            "email": "ana-<RUN>@example.com",
+            "email_verified": true,
+            "website": "https://ana.example",
+            "profile": "<BASE>/ana-<RUN>",
+            "picture": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+            "groups_direct": [
+              "oidc-dev-<RUN>",
+              "oidc-<RUN>"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "register nothing",
+      "request": "POST /oauth/register",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-cache"
+      },
+      "body": {
+        "error": "invalid_client_metadata",
+        "error_description": "client_name is too long"
+      }
+    },
+    {
+      "label": "register without redirect uris",
+      "request": "POST /oauth/register",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-cache"
+      },
+      "body": {
+        "error": "invalid_client_metadata",
+        "error_description": "Redirect URI can't be blank"
+      }
+    },
+    {
+      "label": "register bad redirect uri",
+      "request": "POST /oauth/register",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-cache"
+      },
+      "body": {
+        "error": "invalid_client_metadata",
+        "error_description": "Redirect URI is forbidden by the server., Redirect URI must specify a scheme."
+      }
+    },
+    {
+      "label": "register",
+      "request": "POST /oauth/register",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "max-age=0, private, must-revalidate"
+      },
+      "body": {
+        "client_id": "<OAUTH:32>",
+        "client_id_issued_at": "<EPOCH>",
+        "redirect_uris": [
+          "http://cb.example/cb",
+          "http://localhost:4321/cb"
+        ],
+        "token_endpoint_auth_method": "none",
+        "grant_types": [
+          "authorization_code"
+        ],
+        "require_pkce": true,
+        "client_name": "[Unverified Dynamic Application] Dynamic-<RUN>",
+        "scope": "mcp",
+        "dynamic": true
+      }
+    },
+    {
+      "label": "dynamic without pkce",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:32>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "error",
+        "error": "PKCE code_challenge is required for dynamic OAuth applications."
+      }
+    },
+    {
+      "label": "dynamic with plain pkce",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:32>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=plain",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "error",
+        "error": "{:zero=>\"The authorization server does not support PKCE as there are no accepted code_challenge_method values.\", :one=>\"The code_challenge_method must be %{challenge_methods}.\", :other=>\"The code_challenge_method must be one of %{challenge_methods}.\"}"
+      }
+    },
+    {
+      "label": "dynamic with pkce",
+      "request": "GET /oauth/authorize?client_id=<OAUTH:32>&redirect_uri=http%3A%2F%2Fcb.example%2Fcb&response_type=code&state=s&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&scope=api",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": {
+        "page": "consent",
+        "client": "[Unverified Dynamic Application] Dynamic-<RUN>",
+        "fields": {
+          "code_challenge_method": "S256",
+          "client_id": "<OAUTH:32>",
+          "redirect_uri": "http://cb.example/cb",
+          "state": "s",
+          "response_type": "code",
+          "scope": "mcp",
+          "nonce": "",
+          "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+        },
+        "deny": "delete"
+      }
+    },
+    {
+      "label": "dynamic approve",
+      "request": "POST /oauth/authorize",
+      "status": 302,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "location": "http://cb.example/cb?code=<OAUTH:33>&state=s"
+      },
+      "body": {
+        "page": "redirected"
+      }
+    },
+    {
+      "label": "dynamic exchange without verifier",
+      "request": "POST /oauth/token",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-cache"
+      },
+      "body": {
+        "error": "invalid_request",
+        "error_description": "PKCE code_verifier is required for dynamic OAuth applications"
+      }
+    },
+    {
+      "label": "dynamic exchange",
+      "request": "POST /oauth/token",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "body": {
+        "access_token": "<OAUTH:34>",
+        "token_type": "Bearer",
+        "expires_in": 7200,
+        "refresh_token": "<OAUTH:35>",
+        "scope": "mcp",
+        "created_at": "<EPOCH>"
+      }
+    },
+    {
+      "label": "dynamic apps are not listed",
+      "request": "GET /applications",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": [
+        {
+          "id": "<application:1>",
+          "application_id": "<OAUTH:1>",
+          "application_name": "Oidc-<RUN>",
+          "callback_url": "http://cb.example/cb",
+          "confidential": true,
+          "scopes": [
+            "openid",
+            "profile",
+            "email",
+            "read_user",
+            "api"
+          ]
+        },
+        {
+          "id": "<application:2>",
+          "application_id": "<OAUTH:32>",
+          "application_name": "[Unverified Dynamic Application] Dynamic-<RUN>",
+          "callback_url": "http://cb.example/cb\nhttp://localhost:4321/cb",
+          "confidential": false,
+          "scopes": [
+            "mcp"
+          ]
+        }
+      ]
+    }
+  ],
+  "times": [
+    27,
+    760,
+    812,
+    893,
+    1029,
+    1205,
+    1350,
+    1460,
+    1562,
+    7211,
+    7228,
+    7249,
+    7263,
+    7284,
+    7300,
+    7317,
+    7919,
+    7964,
+    8578,
+    8626,
+    9240,
+    9283,
+    9883,
+    10065,
+    10643,
+    10658,
+    11228,
+    11244,
+    11825,
+    11839,
+    12442,
+    12483,
+    12522,
+    12533,
+    12568,
+    13318,
+    13374,
+    13437,
+    13489,
+    13549,
+    13568,
+    13594,
+    13618,
+    13644,
+    13725,
+    13785,
+    13861,
+    13921,
+    13937,
+    13970
+  ],
+  "done_times": [
+    760,
+    811,
+    892,
+    1029,
+    1205,
+    1350,
+    1460,
+    1562,
+    1596,
+    7228,
+    7249,
+    7263,
+    7284,
+    7300,
+    7317,
+    7919,
+    7964,
+    8578,
+    8626,
+    9240,
+    9283,
+    9883,
+    10065,
+    10643,
+    10658,
+    11228,
+    11244,
+    11825,
+    11839,
+    12442,
+    12483,
+    12522,
+    12533,
+    12568,
+    12642,
+    13374,
+    13437,
+    13489,
+    13549,
+    13568,
+    13594,
+    13618,
+    13644,
+    13725,
+    13785,
+    13861,
+    13921,
+    13937,
+    13970,
+    13999
+  ],
+  "ci_times": [],
+  "ci_picks": [],
+  "ci_created": [],
+  "started_at": 1795965920541
+}

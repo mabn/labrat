@@ -101,6 +101,9 @@ function UserMenu() {
           <Link className="dropdown-item" to="/-/user_settings/personal_access_tokens" onClick={close}>
             <Icon name="token" /> Access tokens
           </Link>
+          <Link className="dropdown-item" to="/-/user_settings/applications" onClick={close}>
+            <Icon name="settings" /> Applications
+          </Link>
           <Link className="dropdown-item" to="/-/labrat/requests" onClick={close}>
             <Icon name="activity" /> Request log
           </Link>
@@ -198,6 +201,7 @@ export function Layout({ context, children, wide }: { context?: SidebarContext; 
                   <div className="sidebar-heading">Admin</div>
                   <NavItem e={{ label: 'Users', to: '/admin/users', icon: 'users' }} />
                   <NavItem e={{ label: 'System hooks', to: '/admin/hooks', icon: 'hook' }} />
+                  <NavItem e={{ label: 'Applications', to: '/admin/applications', icon: 'token' }} />
                   <NavItem e={{ label: 'Settings', to: '/admin/application_settings/network', icon: 'settings' }} />
                 </>
               )}

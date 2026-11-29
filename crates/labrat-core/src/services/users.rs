@@ -383,6 +383,67 @@ pub fn touch_activity(c: &Connection, user: &User) -> Result<()> {
     Ok(())
 }
 
+/// Devise's `Trackable` on a sign-in (a web sign-in, or a token on GraphQL), at most once an
+/// hour per user as `User#update_tracked_fields!` throttles it.
+pub fn track_sign_in(c: &Connection, user: &User) -> Result<()> {
+    let now = time::now();
+    let last: Option<i64> = c.query_row("SELECT sign_in_tracked_at FROM users WHERE id = ?1", [user.id], |r| r.get(0))?;
+    if last.is_some_and(|t| now - t < 3_600_000) {
+        return Ok(());
+    }
+    c.execute(
+        "UPDATE users SET last_sign_in_at = COALESCE(current_sign_in_at, ?1), current_sign_in_at = ?1, sign_in_count = sign_in_count + 1, sign_in_tracked_at = ?1 WHERE id = ?2",
+        params![now, user.id],
+    )?;
+    Ok(())
+}
+
+/// What a token's user can reach (`PersonalAccessTokens::SelfInformation#load_groups` and
+/// `#load_projects`), newest first: groups with the user's access level (none for public
+/// groups they aren't in, which only show without `min_access_level`), and projects with the
+/// direct project level and the inherited group level.
+#[allow(clippy::type_complexity)]
+pub fn token_associations(
+    c: &Connection,
+    user: &User,
+    min_level: Option<i64>,
+) -> Result<(Vec<(crate::model::Namespace, Option<i64>)>, Vec<(crate::model::Project, Option<i64>, Option<i64>)>)> {
+    use crate::model::{Namespace, Project};
+    let groups = Namespace::list_where(c, "n.type = 'Group' ORDER BY n.id DESC", [])?;
+    let mut gs = vec![];
+    for g in groups {
+        let level = crate::perms::group_access(c, user.id, g.id)?;
+        let level = (level > 0).then_some(level);
+        let keep = match min_level {
+            Some(m) => level.is_some_and(|l| l >= m),
+            None => level.is_some() || g.visibility_level == visibility::PUBLIC,
+        };
+        if keep {
+            gs.push((g, level));
+        }
+    }
+    let mut ps = vec![];
+    let mut st = c.prepare("SELECT id FROM projects ORDER BY id DESC")?;
+    let ids: Vec<i64> = st.query_map([], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?;
+    for id in ids {
+        let Some(p) = Project::find(c, id)? else { continue };
+        let direct: Option<i64> = c
+            .query_row("SELECT access_level FROM members WHERE source_type = 'Project' AND source_id = ?1 AND user_id = ?2", params![p.id, user.id], |r| r.get(0))
+            .ok();
+        let group = crate::perms::group_access(c, user.id, p.namespace_id)?;
+        let group = (group > 0).then_some(group);
+        let best = direct.max(group);
+        let keep = match min_level {
+            Some(m) => best.is_some_and(|l| l >= m),
+            None => best.is_some(),
+        };
+        if keep {
+            ps.push((p, direct, group));
+        }
+    }
+    Ok((gs, ps))
+}
+
 /// Creates the initial administrator if the instance has no users.
 pub fn ensure_root(c: &Connection, password: &str) -> Result<User> {
     if let Some(u) = User::find_by_username(c, "root")? {

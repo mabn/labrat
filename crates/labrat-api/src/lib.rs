@@ -11,6 +11,7 @@ pub mod hooks;
 pub mod graphql;
 pub mod jobs;
 pub mod markdown;
+pub mod oauth_web;
 pub mod pagination;
 pub mod params;
 pub mod request_log;
@@ -73,6 +74,9 @@ async fn fallback(
     if git_http::split_git_path(&path).is_some() {
         return git_http::handle(app, parts.method, &path, &query, parts.headers, bytes).await;
     }
+    if let Some(r) = oauth_web::handle(app.clone(), parts.method.clone(), &path, &query, parts.headers.clone(), &bytes).await {
+        return r;
+    }
     web::handle(app, parts.method, &path, &query, parts.headers, &bytes).await
 }
 
@@ -89,6 +93,7 @@ pub(crate) fn routes(app: Arc<App>) -> Router {
         .merge(routes::meta::routes())
         .merge(routes::users::routes())
         .merge(routes::access_tokens::routes())
+        .merge(routes::applications::routes())
         .merge(routes::namespaces::routes())
         .merge(routes::repo_extras::routes())
         .merge(routes::groups::routes())
@@ -118,6 +123,7 @@ pub(crate) fn routes(app: Arc<App>) -> Router {
     Router::new()
         .nest("/api/v4", api)
         .merge(routes::labrat::routes())
+        .merge(routes::labrat::oauth_routes())
         .merge(graphql::routes())
         .fallback(fallback)
         .layer(axum::middleware::from_fn_with_state(app.clone(), kick_jobs))
