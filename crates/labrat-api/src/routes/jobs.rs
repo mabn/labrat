@@ -77,7 +77,7 @@ fn runner_values(c: &Connection, config: &Config) -> labrat_core::Result<(Value,
         "platform": "linux",
         "architecture": "amd64",
         "created_at": time::iso(created),
-        "contacted_at": time::iso(time::now()),
+        "contacted_at": time::iso(labrat_core::time::now()),
         "ip_address": "127.0.0.1",
         "status": "online",
         "job_execution_status": exec,
@@ -543,7 +543,7 @@ async fn delete_project_artifacts(req: Req) -> ApiResult {
     let app = req.app.clone();
     app.db.tx(|c| {
         let p = delete_access(c, &req)?;
-        let now = time::now();
+        let now = req.app.db.now();
         let mut kept: Vec<i64> = vec![];
         let mut seen: Vec<String> = vec![];
         for pl in Pipeline::list(c, p.id)? {

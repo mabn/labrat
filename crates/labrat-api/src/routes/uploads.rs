@@ -77,7 +77,7 @@ async fn create(req: Req) -> ApiResult {
         let filename = crate::files::sanitize_filename(&file.filename);
         c.execute(
             "INSERT INTO uploads (project_id, secret, filename, data, uploaded_by_id, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-            params![p.id, secret, filename, file.data, user.id, time::now()],
+            params![p.id, secret, filename, file.data, user.id, req.app.db.now()],
         )?;
         Ok::<_, ApiError>(upload_value(&p, c.last_insert_rowid(), &secret, &filename))
     })?;

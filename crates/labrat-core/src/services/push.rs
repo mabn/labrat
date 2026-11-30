@@ -33,6 +33,7 @@ pub fn post_receive(
     user: &User,
     updates: &[RefUpdate],
 ) -> Result<String> {
+    refresh_statistics(c, project)?;
     for u in updates {
         if let Some(branch) = u.name.strip_prefix("refs/heads/")
             && u.old.is_zero() && !u.new.is_zero() {
@@ -67,6 +68,11 @@ pub fn post_receive(
 /// `post_receive` for a git push with options: the push is processed (merge request refresh
 /// included) before `push_options` creates or updates merge requests, so an MR created by the
 /// push gets no "added commits" or "restored source branch" notes; the MR links come last.
+/// `ProjectCacheWorker#update_statistics` after a push.
+fn refresh_statistics(c: &Connection, project: &Project) -> Result<()> {
+    crate::languages::on_push(c, project)
+}
+
 pub fn post_receive_with_options(
     c: &Connection,
     config: &crate::Config,

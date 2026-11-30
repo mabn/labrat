@@ -233,6 +233,9 @@ pub fn update(c: &Connection, project: &Project, attrs: ProjectAttrs) -> Result<
             params![v, project.id],
         )?;
     }
+    // `Project#set_last_activity_at`: a new name or description is activity.
+    let activity = attrs.name.as_ref().is_some_and(|n| *n != project.name)
+        || attrs.description.as_ref().is_some_and(|d| Some(d) != project.description.as_ref());
     apply(
         c,
         project,
@@ -247,6 +250,9 @@ pub fn update(c: &Connection, project: &Project, attrs: ProjectAttrs) -> Result<
         "UPDATE projects SET updated_at = ?1 WHERE id = ?2",
         params![time::now(), project.id],
     )?;
+    if activity {
+        c.execute("UPDATE projects SET last_activity_at = ?1 WHERE id = ?2", params![time::now(), project.id])?;
+    }
     Ok(Project::find(c, project.id)?.expect("exists"))
 }
 

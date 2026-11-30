@@ -37,3 +37,4 @@ pub mod suggestions;
 pub mod todos;
 pub mod tokens;
 pub mod users;
+pub mod project_social;

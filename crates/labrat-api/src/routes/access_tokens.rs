@@ -81,7 +81,7 @@ async fn create(req: Req) -> ApiResult {
         return Err(Error::Param("access_level does not have a valid value".into()).into());
     }
     let expires_at = p.date("expires_at")?;
-    let limit = time::date(time::now() + 365 * 86_400_000);
+    let limit = time::date(req.app.db.now() + 365 * 86_400_000);
     if expires_at.as_deref().is_some_and(|e| e > limit.as_str()) {
         return Err(Error::BadRequest(Some(format!("Expiration date must be before {limit}"))).into());
     }
@@ -146,7 +146,7 @@ async fn rotate(req: Req) -> ApiResult {
     app.db.tx(|c| {
         let res = load(c, &req)?;
         let t = token_of(c, &req, &res)?;
-        let expires = expires_at.clone().unwrap_or_else(|| time::date(time::now() + 7 * 86_400_000));
+        let expires = expires_at.clone().unwrap_or_else(|| time::date(req.app.db.now() + 7 * 86_400_000));
         let (id, value) = access_tokens::rotate(c, t.id, Some(&expires))?;
         let new = Token::find(c, id)?.ok_or(Error::not_found("Token"))?;
         Ok(Resp::ok(entity(c, &new, Some(&value))?))

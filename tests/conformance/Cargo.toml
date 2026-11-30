@@ -8,6 +8,8 @@ publish.workspace = true
 rusqlite = { version = "0.41.1", features = ["bundled", "backup"] }
 axum = "0.8.9"
 base64 = "0.23.1"
+bzip2 = "0.6.1"
+flate2 = "1.1.11"
 labrat-api = { path = "../../crates/labrat-api" }
 labrat-core = { path = "../../crates/labrat-core" }
 rand = "0.10.3"

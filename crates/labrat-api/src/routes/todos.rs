@@ -181,7 +181,7 @@ async fn list(req: Req) -> ApiResult {
              AND (?2 != 'pending' OR snoozed_until IS NULL OR snoozed_until <= ?3) ORDER BY id DESC",
         )?;
         let rows: Vec<(i64, i64, String, Option<i64>, i64)> = st
-            .query_map(params![me.id, state, time::now()], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)))?
+            .query_map(params![me.id, state, req.app.db.now()], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)))?
             .collect::<rusqlite::Result<_>>()?;
         let ids: Vec<i64> = rows
             .into_iter()
@@ -207,7 +207,7 @@ async fn mark_done(req: Req) -> ApiResult {
     let body = app.db.tx(|c| {
         let n = c.execute(
             "UPDATE todos SET state = 'done', updated_at = ?1 WHERE id = ?2 AND user_id = ?3",
-            params![time::now(), id, me.id],
+            params![req.app.db.now(), id, me.id],
         )?;
         if n == 0 {
             return Err(Error::Api(404, json!("404 Not found")).into());
@@ -221,7 +221,7 @@ async fn mark_all_done(req: Req) -> ApiResult {
     let me = req.user()?.clone();
     let app = req.app.clone();
     app.db.tx(|c| {
-        c.execute("UPDATE todos SET state = 'done', updated_at = ?1 WHERE user_id = ?2 AND state = 'pending'", params![time::now(), me.id])?;
+        c.execute("UPDATE todos SET state = 'done', updated_at = ?1 WHERE user_id = ?2 AND state = 'pending'", params![req.app.db.now(), me.id])?;
         Ok::<_, ApiError>(())
     })?;
     Ok(Resp::no_content())

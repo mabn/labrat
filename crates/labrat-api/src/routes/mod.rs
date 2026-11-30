@@ -1,3 +1,7 @@
+pub mod project_extras;
+pub mod changelog;
+pub mod repo_health;
+pub mod archive;
 pub mod labrat;
 pub mod commit_notes;
 pub mod context_commits;

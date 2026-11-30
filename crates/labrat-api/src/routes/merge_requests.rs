@@ -1617,7 +1617,7 @@ async fn time_op(req: Req, op: &'static str) -> ApiResult {
                 if mr.time_estimate != 0 {
                     c.execute(
                         "UPDATE merge_requests SET time_estimate = 0, updated_at = ?1, updated_by_id = ?2 WHERE id = ?3",
-                        params![labrat_core::time::now(), me.id, mr.id],
+                        params![req.app.db.now(), me.id, mr.id],
                     )?;
                     note(format!("removed time estimate of {}", fmt(mr.time_estimate)))?;
                 }
@@ -1634,12 +1634,12 @@ async fn time_op(req: Req, op: &'static str) -> ApiResult {
                 before.spend = true;
                 before.time_change = Some((s, s));
                 c.execute("UPDATE merge_requests SET total_time_spent = max(0, total_time_spent + ?1) WHERE id = ?2", params![s, mr.id])?;
-                let now = labrat_core::time::now();
+                let now = req.app.db.now();
                 c.execute(
                     "INSERT INTO timelogs (merge_request_id, user_id, time_spent, summary, spent_at, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?5)",
                     params![mr.id, me.id, s, req.params.str("summary"), now],
                 )?;
-                let at = labrat_core::time::ruby_utc(labrat_core::time::now());
+                let at = labrat_core::time::ruby_utc(req.app.db.now());
                 let body = if s >= 0 {
                     format!("added {} of time spent at {}", fmt(s), at)
                 } else {

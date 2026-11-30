@@ -444,7 +444,7 @@ fn test_data(c: &Connection, req: &Req, p: &Project, trigger: &str) -> Result<(S
                 let v = core_hooks::note_payload(c, config, p, &mr, &user, &note, "create").map_err(|e| e.to_string())?;
                 return Ok(("note_hooks".into(), v));
             }
-            let now = time::now();
+            let now = req.app.db.now();
             let award = labrat_core::services::emoji::Award {
                 id: 1,
                 name: "thumbsup".into(),
@@ -588,7 +588,7 @@ async fn events(mut req: Req) -> ApiResult {
             "SELECT id, url, trigger, request_headers, request_data, response_headers, response_body, execution_duration, response_status, created_at
              FROM web_hook_logs WHERE web_hook_id = ?1 AND created_at >= ?2 ORDER BY created_at DESC, id DESC",
         )?;
-        let since = time::now() - 7 * 86_400_000;
+        let since = req.app.db.now() - 7 * 86_400_000;
         let rows: Vec<Value> = st
             .query_map(params![h.id, since], |r| {
                 let parse = |s: String| serde_json::from_str::<Value>(&s).unwrap_or(Value::Null);

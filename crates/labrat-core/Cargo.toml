@@ -24,4 +24,5 @@ flate2 = "1.1.11"
 crc32fast = "1.5.4"
 base64 = "0.23.1"
 url = "2.5.8"
+yaml-rust = "0.4.5"
 aws-lc-rs = { version = "1.19.0", default-features = false, features = ["aws-lc-sys"] }

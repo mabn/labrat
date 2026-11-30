@@ -198,6 +198,28 @@ pub fn raw_served_as(name: &str, data: &[u8], inline: bool) -> (&'static str, St
     ("application/octet-stream", "attachment".into())
 }
 
+/// A repository file through the API (`GET .../files/:path/raw`): Rails says `inline` with the
+/// file's name and Workhorse settles type and disposition from the content.
+pub fn api_raw_served_as(name: &str, data: &[u8]) -> (&'static str, String) {
+    if data.is_empty() {
+        return ("text/plain", content_disposition("inline", name));
+    }
+    if is_svg(data) {
+        return ("image/svg+xml", content_disposition("attachment", name));
+    }
+    let detected = detect(data);
+    if detected == "text/html" || detected == "text/xml" {
+        return ("text/plain; charset=utf-8", "inline; filename=blob".into());
+    }
+    if detected.starts_with("text/") {
+        return ("text/plain; charset=utf-8", content_disposition("inline", name));
+    }
+    if detected.starts_with("image/") || detected.starts_with("video/") || detected == "application/pdf" {
+        return (detected, content_disposition("inline", name));
+    }
+    ("application/octet-stream", content_disposition("attachment", name))
+}
+
 /// The `Cache-Control` of GitLab's 404 for a missing upload: Rails formats (lowercase
 /// extensions it knows, html aside) get `no-store` too.
 pub fn not_found_cache_control(name: &str) -> &'static str {

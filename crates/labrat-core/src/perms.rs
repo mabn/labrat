@@ -40,7 +40,15 @@ pub fn project_access(c: &Connection, user: &User, project: &Project) -> Result<
         Some(ns) if ns.owner_id == Some(user.id) => access::OWNER,
         _ => 0,
     };
-    Ok(direct.max(inherited))
+    // Groups the project is shared with give their members up to the link's access level
+    // (an expired link counts until the daily cleanup deletes it).
+    let mut shared = 0;
+    let mut st = c.prepare("SELECT group_id, group_access FROM project_group_links WHERE project_id = ?1")?;
+    let links: Vec<(i64, i64)> = st.query_map([project.id], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<rusqlite::Result<_>>()?;
+    for (gid, level) in links {
+        shared = shared.max(group_access(c, user.id, gid)?.min(level));
+    }
+    Ok(direct.max(inherited).max(shared))
 }
 
 /// What a (possibly anonymous) user may do with a project.
@@ -109,9 +117,23 @@ impl ProjectPerms {
         self.feature(project, "merge_requests", access::REPORTER) && self.read_code(project)
     }
 
-    pub fn create_merge_request_in(&self, project: &Project) -> bool {
+    /// Creating a merge request within the project: `create_merge_request_from` the source
+    /// (pushing to it) and into it.
+    pub fn create_merge_request_from(&self, project: &Project) -> bool {
         !project.archived
             && self.at_least(access::DEVELOPER)
+            && project.feature_level("merge_requests") != feature::DISABLED
+            && project.feature_level("repository") != feature::DISABLED
+    }
+
+    /// `create_merge_request_in`: guest access (every signed-in user on a public or internal
+    /// project) and `download_code`; not for a private project's planners.
+    pub fn create_merge_request_in(&self, project: &Project) -> bool {
+        let guest = self.at_least(access::GUEST) || (self.authenticated && !self.external && self.visibility != visibility::PRIVATE);
+        let planner = self.visibility == visibility::PRIVATE && self.level == access::PLANNER && !self.admin;
+        guest
+            && !planner
+            && self.read_code(project)
             && project.feature_level("merge_requests") != feature::DISABLED
             && project.feature_level("repository") != feature::DISABLED
     }

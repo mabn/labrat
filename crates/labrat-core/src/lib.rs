@@ -1,9 +1,11 @@
 //! labrat domain logic: storage, permissions and the services behind every user action.
 
+pub mod changelog;
 pub mod chronic;
 pub mod db;
 pub mod error;
 pub mod jobs;
+pub mod languages;
 pub mod model;
 pub mod perms;
 pub mod repo;

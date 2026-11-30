@@ -5,7 +5,7 @@ use crate::model::{Namespace, Project, User, access};
 use crate::perms::ProjectPerms;
 use crate::{Error, Result, time};
 use labrat_git::merge::{FileMap, write_tree};
-use labrat_git::object::{MODE_EXEC, MODE_FILE};
+use labrat_git::object::{MODE_COMMIT, MODE_EXEC, MODE_FILE};
 use labrat_git::{Commit, Kind, Oid, Repo, Signature};
 use rusqlite::{Connection, params};
 
@@ -299,6 +299,11 @@ pub enum FileAction {
         path: String,
         exec: bool,
     },
+    /// `UserUpdateSubmodule`: points an existing submodule at another commit.
+    Gitlink {
+        path: String,
+        oid: Oid,
+    },
 }
 
 fn bad(msg: impl Into<String>) -> Error {
@@ -333,19 +338,22 @@ pub fn apply_actions(repo: &Repo, files: &mut FileMap, actions: &[FileAction]) -
                 exec,
             } => {
                 validate_path(path)?;
-                if is_dir(files, path) {
-                    return Err(bad("A directory with this name already exists"));
-                }
                 if files.contains_key(path) {
                     return Err(bad("A file with this name already exists"));
                 }
-                // A parent path that is a file can't become a directory.
+                // A parent path that is a file can't become a directory: Gitaly fails to write
+                // the tree.
                 let mut parent = path.as_str();
                 while let Some((p, _)) = parent.rsplit_once('/') {
                     if files.contains_key(p) {
-                        return Err(bad("A file with this name already exists"));
+                        return Err(bad("13:writing tree writing tree: exit status 128."));
                     }
                     parent = p;
+                }
+                // A file written where a directory is replaces the directory.
+                if is_dir(files, path) {
+                    let prefix = format!("{path}/");
+                    files.retain(|k, _| !k.starts_with(&prefix));
                 }
                 let oid = repo.write(Kind::Blob, content)?;
                 files.insert(
@@ -366,6 +374,15 @@ pub fn apply_actions(repo: &Repo, files: &mut FileMap, actions: &[FileAction]) -
                 exec,
             } => {
                 validate_path(path)?;
+                // Gitaly "updates" a directory by pointing its tree entry at the new blob: the
+                // commit goes through and the tree is corrupt (reading into it fails later).
+                if !files.contains_key(path) && is_dir(files, path) {
+                    let prefix = format!("{path}/");
+                    files.retain(|k, _| !k.starts_with(&prefix));
+                    let oid = repo.write(Kind::Blob, content)?;
+                    files.insert(path.clone(), (labrat_git::object::MODE_TREE, oid));
+                    continue;
+                }
                 let Some((mode, _)) = files.get(path).copied() else {
                     return Err(bad("A file with this name doesn't exist"));
                 };
@@ -379,6 +396,9 @@ pub fn apply_actions(repo: &Repo, files: &mut FileMap, actions: &[FileAction]) -
             }
             FileAction::Delete { path } => {
                 validate_path(path)?;
+                if is_dir(files, path) {
+                    return Err(bad("13:reading tree: waiting for git-ls-tree: exit status 1."));
+                }
                 if files.remove(path).is_none() {
                     return Err(bad("A file with this name doesn't exist"));
                 }
@@ -396,6 +416,17 @@ pub fn apply_actions(repo: &Repo, files: &mut FileMap, actions: &[FileAction]) -
                     None => oid,
                 };
                 files.insert(to.clone(), (mode, oid));
+            }
+            FileAction::Gitlink { path, oid } => {
+                match files.get(path).copied() {
+                    Some((MODE_COMMIT, current)) if current == *oid => {
+                        return Err(bad(format!("The submodule {path} is already at {}", oid.hex())));
+                    }
+                    Some((MODE_COMMIT, _)) => {
+                        files.insert(path.clone(), (MODE_COMMIT, *oid));
+                    }
+                    _ => return Err(bad("Invalid submodule path")),
+                }
             }
             FileAction::Chmod { path, exec } => {
                 validate_path(path)?;
@@ -497,8 +528,9 @@ pub fn create_commit(c: &Connection, p: &Project, user: &User, n: NewCommit) -> 
             n.branch
         )));
     }
+    // A corrupt tree (see `FileAction::Update` on a directory) can't be read: Gitaly's error.
     let mut files = match start {
-        Some(s) => labrat_git::diff::flatten(&r, &r.commit(&s)?.tree)?,
+        Some(s) => labrat_git::diff::flatten(&r, &r.commit(&s)?.tree).map_err(|_| bad("13:reading tree: waiting for git-ls-tree: exit status 1."))?,
         None => FileMap::new(),
     };
     let known_blobs: std::collections::HashSet<Oid> = files.values().map(|(_, o)| *o).collect();
@@ -538,6 +570,17 @@ pub fn create_commit(c: &Connection, p: &Project, user: &User, n: NewCommit) -> 
         },
     };
     let oid = r.write_commit(&commit)?;
+    // A forced update that isn't a fast-forward is a force push, which a protected branch
+    // allows only when a matching rule does.
+    if let Some(e) = existing
+        && n.force
+        && !labrat_git::walk::is_ancestor(&r, &e, &oid)?
+    {
+        let rules = matching_rules(c, p, n.branch)?;
+        if !rules.is_empty() && !rules.iter().any(|r| r.allow_force_push) {
+            return Err(bad("You are not allowed to force push code to a protected branch on this project."));
+        }
+    }
     r.set_ref(&format!("refs/heads/{}", n.branch), &oid)?;
     let p = Project::find(c, p.id)?.expect("project exists");
     if existing.is_none() {

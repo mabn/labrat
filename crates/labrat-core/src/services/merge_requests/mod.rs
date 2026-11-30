@@ -533,7 +533,9 @@ fn label_events(c: &Connection, mr_id: i64, user: &User, old: &[i64], new: &[i64
     let mut added: Vec<i64> = new.iter().filter(|i| !old.contains(i)).copied().collect();
     let mut removed: Vec<i64> = old.iter().filter(|i| !new.contains(i)).copied().collect();
     added.sort();
-    removed.sort();
+    // The removed labels come from the MR's labels, which are ordered by title.
+    let title = |id: &i64| -> String { c.query_row("SELECT title FROM labels WHERE id = ?1", [id], |r| r.get(0)).unwrap_or_default() };
+    removed.sort_by_key(|id| (title(id), *id));
     for id in added {
         c.execute(
             "INSERT INTO resource_label_events (merge_request_id, user_id, label_id, action, created_at) VALUES (?1, ?2, ?3, 'add', ?4)",
@@ -598,7 +600,7 @@ pub fn create(
     prm: MrParams,
 ) -> Result<MergeRequest> {
     let perms = ProjectPerms::load(c, Some(user), p)?;
-    if !perms.create_merge_request_in(p) {
+    if !perms.create_merge_request_from(p) {
         return Err(Error::forbidden());
     }
     let title = prm.title.clone().unwrap_or_default().trim().to_string();

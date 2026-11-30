@@ -1,0 +1,2617 @@
+{
+  "scenario": "random_walk_repo_4",
+  "base": "http://localhost:8929",
+  "ssh_port": 2224,
+  "run": "re9e2fb",
+  "steps": [
+    {
+      "label": "group",
+      "request": "POST /groups",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<namespace:1>",
+        "web_url": "<BASE>/groups/rr-<RUN>",
+        "name": "rr-<RUN>",
+        "path": "rr-<RUN>",
+        "description": null,
+        "visibility": "private",
+        "share_with_group_lock": false,
+        "require_two_factor_authentication": false,
+        "two_factor_grace_period": 48,
+        "project_creation_level": "developer",
+        "auto_devops_enabled": null,
+        "subgroup_creation_level": "maintainer",
+        "emails_disabled": false,
+        "emails_enabled": true,
+        "show_diff_preview_in_email": true,
+        "mentions_disabled": null,
+        "lfs_enabled": true,
+        "archived": false,
+        "math_rendering_limits_enabled": true,
+        "lock_math_rendering_limits_enabled": false,
+        "default_branch": null,
+        "default_branch_protection": 2,
+        "default_branch_protection_defaults": {
+          "allowed_to_push": [
+            {
+              "access_level": 40
+            }
+          ],
+          "allow_force_push": false,
+          "allowed_to_merge": [
+            {
+              "access_level": 40
+            }
+          ],
+          "developer_can_initial_push": false
+        },
+        "avatar_url": null,
+        "request_access_enabled": true,
+        "full_name": "rr-<RUN>",
+        "full_path": "rr-<RUN>",
+        "created_at": "<TIME>",
+        "parent_id": null,
+        "organization_id": "<other:organization_id:1>",
+        "shared_runners_setting": "enabled",
+        "max_artifacts_size": null,
+        "marked_for_deletion_on": null,
+        "ldap_cn": null,
+        "ldap_access": null,
+        "wiki_access_level": "enabled",
+        "repository_storage": null,
+        "duo_core_features_enabled": null,
+        "duo_features_enabled": true,
+        "lock_duo_features_enabled": false,
+        "duo_namespace_access_rules": [],
+        "shared_with_groups": [],
+        "prevent_sharing_groups_outside_hierarchy": false,
+        "shared_runners_minutes_limit": null,
+        "extra_shared_runners_minutes_limit": null,
+        "prevent_forking_outside_group": false,
+        "service_access_tokens_expiration_enforced": true,
+        "experiment_features_enabled": false,
+        "membership_lock": false,
+        "ip_restriction_ranges": null,
+        "allowed_email_domains_list": null,
+        "only_allow_merge_if_pipeline_succeeds": false,
+        "allow_merge_on_skipped_pipeline": false,
+        "only_allow_merge_if_all_discussions_are_resolved": false,
+        "unique_project_download_limit": 0,
+        "unique_project_download_limit_interval_in_seconds": 0,
+        "unique_project_download_limit_allowlist": [],
+        "unique_project_download_limit_alertlist": [
+          "<user:1>"
+        ],
+        "auto_ban_user_on_excessive_projects_download": false
+      }
+    },
+    {
+      "label": "project",
+      "request": "POST /projects",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<project:1>",
+        "description": null,
+        "name": "app",
+        "name_with_namespace": "rr-<RUN> / app",
+        "path": "app",
+        "path_with_namespace": "rr-<RUN>/app",
+        "created_at": "<TIME>",
+        "default_branch": "main",
+        "tag_list": [],
+        "topics": [],
+        "ssh_url_to_repo": "<SSH>/rr-<RUN>/app.git",
+        "http_url_to_repo": "<BASE>/rr-<RUN>/app.git",
+        "web_url": "<BASE>/rr-<RUN>/app",
+        "readme_url": "<BASE>/rr-<RUN>/app/-/blob/main/README.md",
+        "forks_count": 0,
+        "avatar_url": null,
+        "star_count": 0,
+        "last_activity_at": "<TIME>",
+        "visibility": "private",
+        "namespace": {
+          "id": "<namespace:1>",
+          "name": "rr-<RUN>",
+          "path": "rr-<RUN>",
+          "kind": "group",
+          "full_path": "rr-<RUN>",
+          "parent_id": null,
+          "avatar_url": null,
+          "web_url": "<BASE>/groups/rr-<RUN>"
+        },
+        "repository_storage": "default",
+        "_links": {
+          "self": "<BASE>/api/v4/projects/<project:1>",
+          "issues": "<BASE>/api/v4/projects/<project:1>/issues",
+          "merge_requests": "<BASE>/api/v4/projects/<project:1>/merge_requests",
+          "repo_branches": "<BASE>/api/v4/projects/<project:1>/repository/branches",
+          "labels": "<BASE>/api/v4/projects/<project:1>/labels",
+          "events": "<BASE>/api/v4/projects/<project:1>/events",
+          "members": "<BASE>/api/v4/projects/<project:1>/members",
+          "cluster_agents": "<BASE>/api/v4/projects/<project:1>/cluster_agents"
+        },
+        "marked_for_deletion_at": null,
+        "marked_for_deletion_on": null,
+        "packages_enabled": true,
+        "empty_repo": false,
+        "archived": false,
+        "resolve_outdated_diff_discussions": false,
+        "container_expiration_policy": {
+          "cadence": "1d",
+          "enabled": false,
+          "keep_n": 10,
+          "older_than": "90d",
+          "name_regex": ".*",
+          "name_regex_keep": null,
+          "next_run_at": "<TIME>"
+        },
+        "repository_object_format": "sha1",
+        "issues_enabled": true,
+        "merge_requests_enabled": true,
+        "wiki_enabled": true,
+        "jobs_enabled": true,
+        "snippets_enabled": true,
+        "container_registry_enabled": true,
+        "service_desk_enabled": false,
+        "service_desk_address": null,
+        "can_create_merge_request_in": true,
+        "issues_access_level": "enabled",
+        "repository_access_level": "enabled",
+        "merge_requests_access_level": "enabled",
+        "forking_access_level": "enabled",
+        "wiki_access_level": "enabled",
+        "builds_access_level": "enabled",
+        "snippets_access_level": "enabled",
+        "pages_access_level": "private",
+        "analytics_access_level": "enabled",
+        "container_registry_access_level": "enabled",
+        "security_and_compliance_access_level": "private",
+        "releases_access_level": "enabled",
+        "environments_access_level": "enabled",
+        "feature_flags_access_level": "enabled",
+        "infrastructure_access_level": "enabled",
+        "monitor_access_level": "enabled",
+        "model_experiments_access_level": "enabled",
+        "model_registry_access_level": "enabled",
+        "package_registry_access_level": "enabled",
+        "emails_disabled": false,
+        "emails_enabled": true,
+        "show_diff_preview_in_email": true,
+        "shared_runners_enabled": true,
+        "lfs_enabled": true,
+        "creator_id": "<user:1>",
+        "import_url": null,
+        "import_type": null,
+        "import_status": "none",
+        "import_error": null,
+        "open_issues_count": 0,
+        "description_html": "",
+        "updated_at": "<TIME>",
+        "ci_default_git_depth": 20,
+        "ci_delete_pipelines_in_seconds": null,
+        "ci_forward_deployment_enabled": true,
+        "ci_forward_deployment_rollback_allowed": true,
+        "ci_job_token_scope_enabled": false,
+        "ci_separated_caches": true,
+        "ci_allow_fork_pipelines_to_run_in_parent_project": true,
+        "ci_id_token_sub_claim_components": [
+          "project_path",
+          "ref_type",
+          "ref"
+        ],
+        "build_git_strategy": "fetch",
+        "keep_latest_artifact": true,
+        "restrict_user_defined_variables": false,
+        "ci_pipeline_variables_minimum_override_role": "developer",
+        "runner_token_expiration_interval": null,
+        "group_runners_enabled": true,
+        "resource_group_default_process_mode": "unordered",
+        "auto_cancel_pending_pipelines": "enabled",
+        "build_timeout": 3600,
+        "auto_devops_enabled": true,
+        "auto_devops_deploy_strategy": "continuous",
+        "ci_push_repository_for_job_token_allowed": false,
+        "protect_merge_request_pipelines": true,
+        "ci_display_pipeline_variables": false,
+        "runners_token": "<RUNNERS_TOKEN>",
+        "ci_config_path": null,
+        "public_jobs": true,
+        "shared_with_groups": [],
+        "only_allow_merge_if_pipeline_succeeds": false,
+        "allow_merge_on_skipped_pipeline": null,
+        "request_access_enabled": true,
+        "only_allow_merge_if_all_discussions_are_resolved": false,
+        "remove_source_branch_after_merge": true,
+        "printing_merge_request_link_enabled": true,
+        "merge_method": "merge",
+        "squash_option": "default_off",
+        "enforce_auth_checks_on_uploads": true,
+        "suggestion_commit_message": null,
+        "merge_commit_template": null,
+        "squash_commit_template": null,
+        "issue_branch_template": null,
+        "warn_about_potentially_unwanted_characters": true,
+        "autoclose_referenced_issues": true,
+        "max_artifacts_size": null,
+        "approvals_before_merge": 0,
+        "mirror": false,
+        "external_authorization_classification_label": null,
+        "requirements_enabled": true,
+        "requirements_access_level": "enabled",
+        "security_and_compliance_enabled": true,
+        "secret_push_protection_enabled": false,
+        "pre_receive_secret_detection_enabled": false,
+        "compliance_frameworks": [],
+        "issues_template": null,
+        "merge_requests_template": null,
+        "ci_restrict_pipeline_cancellation_role": "developer",
+        "merge_pipelines_enabled": false,
+        "merge_trains_enabled": false,
+        "merge_trains_skip_train_allowed": false,
+        "only_allow_merge_if_all_status_checks_passed": false,
+        "allow_pipeline_trigger_approve_deployment": false,
+        "prevent_merge_without_jira_issue": false,
+        "duo_remote_flows_enabled": true,
+        "duo_foundational_flows_enabled": true,
+        "duo_sast_fp_detection_enabled": false,
+        "duo_secret_detection_fp_enabled": false,
+        "duo_sast_vr_workflow_enabled": false,
+        "spp_repository_pipeline_access": true,
+        "security_policy_pipeline_must_succeed": false,
+        "merge_request_title_regex": null,
+        "merge_request_title_regex_description": null
+      }
+    },
+    {
+      "label": "dev",
+      "request": "POST /users",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<user:2>",
+        "username": "dev-<RUN>",
+        "public_email": null,
+        "name": "Dev",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/dev-<RUN>",
+        "created_at": "<TIME>",
+        "bio": "",
+        "location": "",
+        "linkedin": "",
+        "twitter": "",
+        "discord": "",
+        "website_url": "",
+        "github": "",
+        "job_title": "",
+        "pronouns": null,
+        "organization": "",
+        "bot": false,
+        "work_information": null,
+        "followers": 0,
+        "following": 0,
+        "is_followed": false,
+        "local_time": null,
+        "last_sign_in_at": null,
+        "confirmed_at": "<TIME>",
+        "last_activity_on": null,
+        "email": "dev-<RUN>@example.com",
+        "theme_id": "<other:theme_id:1>",
+        "color_scheme_id": "<other:color_scheme_id:1>",
+        "projects_limit": 100000,
+        "current_sign_in_at": null,
+        "identities": [],
+        "can_create_group": true,
+        "can_create_project": true,
+        "two_factor_enabled": false,
+        "external": false,
+        "private_profile": false,
+        "commit_email": "dev-<RUN>@example.com",
+        "preferred_language": "en",
+        "shared_runners_minutes_limit": null,
+        "extra_shared_runners_minutes_limit": null,
+        "scim_identities": [],
+        "is_admin": false,
+        "note": null,
+        "namespace_id": "<namespace:2>",
+        "created_by": {
+          "id": "<user:1>",
+          "username": "claude",
+          "public_email": null,
+          "name": "Claude",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+          "web_url": "<BASE>/claude"
+        },
+        "using_license_seat": false,
+        "is_auditor": false,
+        "provisioned_by_group_id": null,
+        "enterprise_group_id": null,
+        "enterprise_group_associated_at": null
+      }
+    },
+    {
+      "label": "dev token",
+      "request": "POST /users/<user:2>/personal_access_tokens",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<token:1>",
+        "name": "t",
+        "revoked": false,
+        "created_at": "<TIME>",
+        "description": null,
+        "scopes": [
+          "api"
+        ],
+        "user_id": "<user:2>",
+        "last_used_at": null,
+        "active": true,
+        "granular": false,
+        "expires_at": "2027-11-30",
+        "token": "<TOKEN>"
+      }
+    },
+    {
+      "label": "dev developer",
+      "request": "POST /projects/<project:1>/members",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<member:1>",
+        "username": "dev-<RUN>",
+        "public_email": null,
+        "name": "Dev",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+        "web_url": "<BASE>/dev-<RUN>",
+        "access_level": 30,
+        "created_at": "<TIME>",
+        "created_by": {
+          "id": "<user:1>",
+          "username": "claude",
+          "public_email": null,
+          "name": "Claude",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/<HASH>?s=80&d=identicon",
+          "web_url": "<BASE>/claude"
+        },
+        "expires_at": null,
+        "email": "dev-<RUN>@example.com",
+        "membership_state": "active"
+      }
+    },
+    {
+      "label": "branch b1",
+      "request": "POST /projects/<project:1>/repository/branches",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "name": "b1",
+        "commit": {
+          "id": "<SHA1>",
+          "short_id": "<SHA1:short>",
+          "created_at": "<TIME>",
+          "parent_ids": [],
+          "title": "Initial commit",
+          "message": "Initial commit",
+          "author_name": "Claude",
+          "author_email": "claude@gitlab.unhood.org",
+          "authored_date": "<TIME>",
+          "committer_name": "Claude",
+          "committer_email": "claude@gitlab.unhood.org",
+          "committed_date": "<TIME>",
+          "trailers": {},
+          "extended_trailers": {},
+          "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA1>"
+        },
+        "merged": false,
+        "protected": false,
+        "developers_can_push": false,
+        "developers_can_merge": false,
+        "can_push": true,
+        "default": false,
+        "web_url": "<BASE>/rr-<RUN>/app/-/tree/b1"
+      }
+    },
+    {
+      "label": "00 dev main src op7",
+      "request": "GET /projects/<project:1>/repository/compare",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "commit": null,
+        "commits": [],
+        "diffs": [],
+        "compare_timeout": false,
+        "compare_same_ref": true,
+        "web_url": "<BASE>/rr-<RUN>/app/-/compare/<SHA1>...<SHA1>"
+      }
+    },
+    {
+      "label": "01 dev b2 a.txt op4",
+      "request": "DELETE /projects/<project:1>/repository/files/a.txt",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "You can only create or edit files when you are on a branch"
+      }
+    },
+    {
+      "label": "02 dev b1 docs/guide.md op8",
+      "request": "GET /projects/<project:1>/repository/archive.zip?sha=b1&path=docs%2Fguide.md",
+      "status": 200,
+      "headers": {
+        "content-type": "application/zip"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"app-b1-<SHA1>-docs-guide.md.zip\"",
+        "body": null
+      }
+    },
+    {
+      "label": "03 admin main src/deep/x.md op5",
+      "request": "GET /projects/<project:1>/repository/files/src%2Fdeep%2Fx.md",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "404 File Not Found"
+      }
+    },
+    {
+      "label": "04 dev main src op8",
+      "request": "GET /projects/<project:1>/repository/archive.tar.gz?sha=main&path=src",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"app-main-<SHA1>-src.tar.gz\"",
+        "body": null
+      }
+    },
+    {
+      "label": "05 admin b1 src/lib.rs op1",
+      "request": "POST /projects/<project:1>/repository/files/src%2Flib.rs",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "file_path": "src/lib.rs",
+        "branch": "b1"
+      }
+    },
+    {
+      "label": "06 dev b2 bin/run.sh op8",
+      "request": "GET /projects/<project:1>/repository/archive.tar.gz?sha=b2",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "content-disposition": null,
+        "body": {
+          "message": "404 File Not Found"
+        }
+      }
+    },
+    {
+      "label": "07 admin main bin/run.sh op0",
+      "request": "POST /projects/<project:1>/repository/files/bin%2Frun.sh",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "file_path": "bin/run.sh",
+        "branch": "main"
+      }
+    },
+    {
+      "label": "cp07 tree main",
+      "request": "GET /projects/<project:1>/repository/tree",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "3",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "100",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/projects/<project:1>/repository/tree?id=<project:1>&page=1&pagination=legacy&per_page=100&recursive=true&ref=main>; rel=\"first\", <<BASE>/api/v4/projects/<project:1>/repository/tree?id=<project:1>&page=1&pagination=legacy&per_page=100&recursive=true&ref=main>; rel=\"last\""
+      },
+      "body": [
+        {
+          "id": "<SHA2>",
+          "name": "bin",
+          "type": "tree",
+          "path": "bin",
+          "mode": "040000"
+        },
+        {
+          "id": "<SHA3>",
+          "name": "README.md",
+          "type": "blob",
+          "path": "README.md",
+          "mode": "100644"
+        },
+        {
+          "id": "<SHA4>",
+          "name": "run.sh",
+          "type": "blob",
+          "path": "bin/run.sh",
+          "mode": "100755"
+        }
+      ]
+    },
+    {
+      "label": "cp07 tree b1",
+      "request": "GET /projects/<project:1>/repository/tree",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "3",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "100",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/projects/<project:1>/repository/tree?id=<project:1>&page=1&pagination=legacy&per_page=100&recursive=true&ref=b1>; rel=\"first\", <<BASE>/api/v4/projects/<project:1>/repository/tree?id=<project:1>&page=1&pagination=legacy&per_page=100&recursive=true&ref=b1>; rel=\"last\""
+      },
+      "body": [
+        {
+          "id": "<SHA5>",
+          "name": "src",
+          "type": "tree",
+          "path": "src",
+          "mode": "040000"
+        },
+        {
+          "id": "<SHA3>",
+          "name": "README.md",
+          "type": "blob",
+          "path": "README.md",
+          "mode": "100644"
+        },
+        {
+          "id": "<SHA6>",
+          "name": "lib.rs",
+          "type": "blob",
+          "path": "src/lib.rs",
+          "mode": "100755"
+        }
+      ]
+    },
+    {
+      "label": "cp07 tree b2",
+      "request": "GET /projects/<project:1>/repository/tree",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "404 Tree Not Found"
+      }
+    },
+    {
+      "label": "cp07 contributors",
+      "request": "GET /projects/<project:1>/repository/contributors",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "1",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "20",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/projects/<project:1>/repository/contributors?id=<project:1>&order_by=commits&page=1&per_page=20&sort=asc>; rel=\"first\", <<BASE>/api/v4/projects/<project:1>/repository/contributors?id=<project:1>&order_by=commits&page=1&per_page=20&sort=asc>; rel=\"last\""
+      },
+      "body": [
+        {
+          "name": "Claude",
+          "email": "claude@gitlab.unhood.org",
+          "commits": 2,
+          "additions": 0,
+          "deletions": 0
+        }
+      ]
+    },
+    {
+      "label": "cp07 branches",
+      "request": "GET /projects/<project:1>/repository/branches",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "2",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "27",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/projects/<project:1>/repository/branches?id=<project:1>&page=1&per_page=27>; rel=\"first\", <<BASE>/api/v4/projects/<project:1>/repository/branches?id=<project:1>&page=1&per_page=27>; rel=\"last\""
+      },
+      "body": [
+        {
+          "name": "b1",
+          "commit": {
+            "id": "<SHA7>",
+            "short_id": "<SHA7:short>",
+            "created_at": "<TIME>",
+            "parent_ids": [
+              "<SHA1>"
+            ],
+            "title": "Create src/lib.rs 5",
+            "message": "Create src/lib.rs 5",
+            "author_name": "Claude",
+            "author_email": "claude@gitlab.unhood.org",
+            "authored_date": "<TIME>",
+            "committer_name": "Claude",
+            "committer_email": "claude@gitlab.unhood.org",
+            "committed_date": "<TIME>",
+            "trailers": {},
+            "extended_trailers": {},
+            "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA7>"
+          },
+          "merged": false,
+          "protected": false,
+          "developers_can_push": false,
+          "developers_can_merge": false,
+          "can_push": true,
+          "default": false,
+          "web_url": "<BASE>/rr-<RUN>/app/-/tree/b1"
+        },
+        {
+          "name": "main",
+          "commit": {
+            "id": "<SHA8>",
+            "short_id": "<SHA8:short>",
+            "created_at": "<TIME>",
+            "parent_ids": [
+              "<SHA1>"
+            ],
+            "title": "Create bin/run.sh 7",
+            "message": "Create bin/run.sh 7",
+            "author_name": "Claude",
+            "author_email": "claude@gitlab.unhood.org",
+            "authored_date": "<TIME>",
+            "committer_name": "Claude",
+            "committer_email": "claude@gitlab.unhood.org",
+            "committed_date": "<TIME>",
+            "trailers": {},
+            "extended_trailers": {},
+            "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA8>"
+          },
+          "merged": false,
+          "protected": true,
+          "developers_can_push": false,
+          "developers_can_merge": false,
+          "can_push": true,
+          "default": true,
+          "web_url": "<BASE>/rr-<RUN>/app/-/tree/main"
+        }
+      ]
+    },
+    {
+      "label": "08 dev main src op8",
+      "request": "GET /projects/<project:1>/repository/archive.zip?sha=main&path=src",
+      "status": 200,
+      "headers": {
+        "content-type": "application/zip"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"app-main-<SHA8>-src.zip\"",
+        "body": null
+      }
+    },
+    {
+      "label": "09 admin b2 src/deep/x.md op0",
+      "request": "POST /projects/<project:1>/repository/files/src%2Fdeep%2Fx.md",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "file_path": "src/deep/x.md",
+        "branch": "b2"
+      }
+    },
+    {
+      "label": "10 admin b2 bin/run.sh op1",
+      "request": "POST /projects/<project:1>/repository/files/bin%2Frun.sh",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "A branch called 'b2' already exists. Switch to that branch in order to make changes"
+      }
+    },
+    {
+      "label": "11 admin b2 a.txt op2",
+      "request": "PUT /projects/<project:1>/repository/files/a.txt",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "A file with this name doesn't exist"
+      }
+    },
+    {
+      "label": "12 admin main src op3",
+      "request": "PUT /projects/<project:1>/repository/files/src",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "A file with this name doesn't exist"
+      }
+    },
+    {
+      "label": "13 dev b1 src/lib.rs op4",
+      "request": "DELETE /projects/<project:1>/repository/files/src%2Flib.rs",
+      "status": 204,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": null
+    },
+    {
+      "label": "14 dev main bin/run.sh op5",
+      "request": "GET /projects/<project:1>/repository/files/bin%2Frun.sh",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "file_name": "run.sh",
+        "file_path": "bin/run.sh",
+        "size": 16,
+        "encoding": "base64",
+        "content_sha256": "792dd129371643b1c51293e7ae5a25d22e6e170b44e39e414e272081b6536c5a",
+        "ref": "main",
+        "blob_id": "<SHA4>",
+        "commit_id": "<SHA8>",
+        "last_commit_id": "<SHA8>",
+        "execute_filemode": true,
+        "content": "NyBhZG1pbgpsaW5lIDI3Cg=="
+      }
+    },
+    {
+      "label": "15 dev b2 src/lib.rs op4",
+      "request": "DELETE /projects/<project:1>/repository/files/src%2Flib.rs",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "A file with this name doesn't exist"
+      }
+    },
+    {
+      "label": "cp15 tree main",
+      "request": "GET /projects/<project:1>/repository/tree",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "3",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "100",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/projects/<project:1>/repository/tree?id=<project:1>&page=1&pagination=legacy&per_page=100&recursive=true&ref=main>; rel=\"first\", <<BASE>/api/v4/projects/<project:1>/repository/tree?id=<project:1>&page=1&pagination=legacy&per_page=100&recursive=true&ref=main>; rel=\"last\""
+      },
+      "body": [
+        {
+          "id": "<SHA2>",
+          "name": "bin",
+          "type": "tree",
+          "path": "bin",
+          "mode": "040000"
+        },
+        {
+          "id": "<SHA3>",
+          "name": "README.md",
+          "type": "blob",
+          "path": "README.md",
+          "mode": "100644"
+        },
+        {
+          "id": "<SHA4>",
+          "name": "run.sh",
+          "type": "blob",
+          "path": "bin/run.sh",
+          "mode": "100755"
+        }
+      ]
+    },
+    {
+      "label": "cp15 tree b1",
+      "request": "GET /projects/<project:1>/repository/tree",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "1",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "100",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/projects/<project:1>/repository/tree?id=<project:1>&page=1&pagination=legacy&per_page=100&recursive=true&ref=b1>; rel=\"first\", <<BASE>/api/v4/projects/<project:1>/repository/tree?id=<project:1>&page=1&pagination=legacy&per_page=100&recursive=true&ref=b1>; rel=\"last\""
+      },
+      "body": [
+        {
+          "id": "<SHA3>",
+          "name": "README.md",
+          "type": "blob",
+          "path": "README.md",
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "label": "cp15 tree b2",
+      "request": "GET /projects/<project:1>/repository/tree",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "6",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "100",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/projects/<project:1>/repository/tree?id=<project:1>&page=1&pagination=legacy&per_page=100&recursive=true&ref=b2>; rel=\"first\", <<BASE>/api/v4/projects/<project:1>/repository/tree?id=<project:1>&page=1&pagination=legacy&per_page=100&recursive=true&ref=b2>; rel=\"last\""
+      },
+      "body": [
+        {
+          "id": "<SHA2>",
+          "name": "bin",
+          "type": "tree",
+          "path": "bin",
+          "mode": "040000"
+        },
+        {
+          "id": "<SHA9>",
+          "name": "src",
+          "type": "tree",
+          "path": "src",
+          "mode": "040000"
+        },
+        {
+          "id": "<SHA10>",
+          "name": "deep",
+          "type": "tree",
+          "path": "src/deep",
+          "mode": "040000"
+        },
+        {
+          "id": "<SHA3>",
+          "name": "README.md",
+          "type": "blob",
+          "path": "README.md",
+          "mode": "100644"
+        },
+        {
+          "id": "<SHA4>",
+          "name": "run.sh",
+          "type": "blob",
+          "path": "bin/run.sh",
+          "mode": "100755"
+        },
+        {
+          "id": "<SHA11>",
+          "name": "x.md",
+          "type": "blob",
+          "path": "src/deep/x.md",
+          "mode": "100755"
+        }
+      ]
+    },
+    {
+      "label": "cp15 contributors",
+      "request": "GET /projects/<project:1>/repository/contributors",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "1",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "20",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/projects/<project:1>/repository/contributors?id=<project:1>&order_by=commits&page=1&per_page=20&sort=asc>; rel=\"first\", <<BASE>/api/v4/projects/<project:1>/repository/contributors?id=<project:1>&order_by=commits&page=1&per_page=20&sort=asc>; rel=\"last\""
+      },
+      "body": [
+        {
+          "name": "Claude",
+          "email": "claude@gitlab.unhood.org",
+          "commits": 2,
+          "additions": 0,
+          "deletions": 0
+        }
+      ]
+    },
+    {
+      "label": "cp15 branches",
+      "request": "GET /projects/<project:1>/repository/branches",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "3",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "35",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/projects/<project:1>/repository/branches?id=<project:1>&page=1&per_page=35>; rel=\"first\", <<BASE>/api/v4/projects/<project:1>/repository/branches?id=<project:1>&page=1&per_page=35>; rel=\"last\""
+      },
+      "body": [
+        {
+          "name": "b1",
+          "commit": {
+            "id": "<SHA12>",
+            "short_id": "<SHA12:short>",
+            "created_at": "<TIME>",
+            "parent_ids": [
+              "<SHA7>"
+            ],
+            "title": "Delete src/lib.rs 13",
+            "message": "Delete src/lib.rs 13",
+            "author_name": "Dev",
+            "author_email": "dev-<RUN>@example.com",
+            "authored_date": "<TIME>",
+            "committer_name": "Dev",
+            "committer_email": "dev-<RUN>@example.com",
+            "committed_date": "<TIME>",
+            "trailers": {},
+            "extended_trailers": {},
+            "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA12>"
+          },
+          "merged": false,
+          "protected": false,
+          "developers_can_push": false,
+          "developers_can_merge": false,
+          "can_push": true,
+          "default": false,
+          "web_url": "<BASE>/rr-<RUN>/app/-/tree/b1"
+        },
+        {
+          "name": "b2",
+          "commit": {
+            "id": "<SHA13>",
+            "short_id": "<SHA13:short>",
+            "created_at": "<TIME>",
+            "parent_ids": [
+              "<SHA8>"
+            ],
+            "title": "Create src/deep/x.md 9",
+            "message": "Create src/deep/x.md 9",
+            "author_name": "Claude",
+            "author_email": "claude@gitlab.unhood.org",
+            "authored_date": "<TIME>",
+            "committer_name": "Claude",
+            "committer_email": "claude@gitlab.unhood.org",
+            "committed_date": "<TIME>",
+            "trailers": {},
+            "extended_trailers": {},
+            "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA13>"
+          },
+          "merged": false,
+          "protected": false,
+          "developers_can_push": false,
+          "developers_can_merge": false,
+          "can_push": true,
+          "default": false,
+          "web_url": "<BASE>/rr-<RUN>/app/-/tree/b2"
+        },
+        {
+          "name": "main",
+          "commit": {
+            "id": "<SHA8>",
+            "short_id": "<SHA8:short>",
+            "created_at": "<TIME>",
+            "parent_ids": [
+              "<SHA1>"
+            ],
+            "title": "Create bin/run.sh 7",
+            "message": "Create bin/run.sh 7",
+            "author_name": "Claude",
+            "author_email": "claude@gitlab.unhood.org",
+            "authored_date": "<TIME>",
+            "committer_name": "Claude",
+            "committer_email": "claude@gitlab.unhood.org",
+            "committed_date": "<TIME>",
+            "trailers": {},
+            "extended_trailers": {},
+            "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA8>"
+          },
+          "merged": false,
+          "protected": true,
+          "developers_can_push": false,
+          "developers_can_merge": false,
+          "can_push": true,
+          "default": true,
+          "web_url": "<BASE>/rr-<RUN>/app/-/tree/main"
+        }
+      ]
+    },
+    {
+      "label": "16 admin b2 src op8",
+      "request": "GET /projects/<project:1>/repository/archive.zip?sha=b2",
+      "status": 200,
+      "headers": {
+        "content-type": "application/zip"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"app-b2-<SHA13>.zip\"",
+        "body": {
+          "compression": "zip",
+          "zip": {
+            "comment": "<SHA13>",
+            "entries": [
+              {
+                "name": "app-b2-<SHA13>/",
+                "made_by": "0x0000",
+                "utf8_flag": false,
+                "dos_time": "<TIME>",
+                "internal_attr": 0,
+                "external_attr": "0",
+                "dos_attr": 16,
+                "extra": [
+                  {
+                    "id": "UT",
+                    "flags": 1,
+                    "times": [
+                      "<TIME>"
+                    ]
+                  }
+                ],
+                "local_extra": [
+                  {
+                    "id": "UT",
+                    "flags": 1,
+                    "times": [
+                      "<TIME>"
+                    ]
+                  }
+                ],
+                "size": 0
+              },
+              {
+                "name": "app-b2-<SHA13>/README.md",
+                "made_by": "0x0000",
+                "utf8_flag": false,
+                "dos_time": "<TIME>",
+                "internal_attr": 1,
+                "external_attr": "0",
+                "dos_attr": 0,
+                "extra": [
+                  {
+                    "id": "UT",
+                    "flags": 1,
+                    "times": [
+                      "<TIME>"
+                    ]
+                  }
+                ],
+                "local_extra": [
+                  {
+                    "id": "UT",
+                    "flags": 1,
+                    "times": [
+                      "<TIME>"
+                    ]
+                  }
+                ],
+                "size": 6004,
+                "content": "# app\n\n\n\n## Getting started\n\nTo make it easy for you to get started with GitLab, here's a list of recommended next steps.\n\nAlready a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!\n\n## Add your files\n\n* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files\n* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:\n\n```\ncd existing_repo\ngit remote add origin <BASE>/rr-<RUN>/app.git\ngit branch -M main\ngit push -uf origin main\n```\n\n## Integrate with your tools\n\n* [Set up project integrations](<BASE>/rr-<RUN>/app/-/settings/integrations)\n\n## Collaborate with your team\n\n* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)\n* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)\n* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)\n* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)\n* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)\n\n## Test and Deploy\n\nUse the built-in continuous integration in GitLab.\n\n* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)\n* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)\n* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)\n* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)\n* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)\n\n***\n\n# Editing this README\n\nWhen you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.\n\n## Suggestions for a good README\n\nEvery project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.\n\n## Name\nChoose a self-explaining name for your project.\n\n## Description\nLet people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.\n\n## Badges\nOn some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.\n\n## Visuals\nDepending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.\n\n## Installation\nWithin a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.\n\n## Usage\nUse examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.\n\n## Support\nTell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.\n\n## Roadmap\nIf you have ideas for releases in the future, it is a good idea to list them in the README.\n\n## Contributing\nState if you are open to contributions and what your requirements are for accepting them.\n\nFor people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.\n\nYou can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.\n\n## Authors and acknowledgment\nShow your appreciation to those who have contributed to the project.\n\n## License\nFor open source projects, say how it is licensed.\n\n## Project status\nIf you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.\n"
+              },
+              {
+                "name": "app-b2-<SHA13>/bin/",
+                "made_by": "0x0000",
+                "utf8_flag": false,
+                "dos_time": "<TIME>",
+                "internal_attr": 0,
+                "external_attr": "0",
+                "dos_attr": 16,
+                "extra": [
+                  {
+                    "id": "UT",
+                    "flags": 1,
+                    "times": [
+                      "<TIME>"
+                    ]
+                  }
+                ],
+                "local_extra": [
+                  {
+                    "id": "UT",
+                    "flags": 1,
+                    "times": [
+                      "<TIME>"
+                    ]
+                  }
+                ],
+                "size": 0
+              },
+              {
+                "name": "app-b2-<SHA13>/bin/run.sh",
+                "made_by": "0x0317",
+                "utf8_flag": false,
+                "dos_time": "<TIME>",
+                "internal_attr": 1,
+                "external_attr": "100755",
+                "dos_attr": 0,
+                "extra": [
+                  {
+                    "id": "UT",
+                    "flags": 1,
+                    "times": [
+                      "<TIME>"
+                    ]
+                  }
+                ],
+                "local_extra": [
+                  {
+                    "id": "UT",
+                    "flags": 1,
+                    "times": [
+                      "<TIME>"
+                    ]
+                  }
+                ],
+                "size": 16,
+                "content": "7 admin\nline 27\n"
+              },
+              {
+                "name": "app-b2-<SHA13>/src/",
+                "made_by": "0x0000",
+                "utf8_flag": false,
+                "dos_time": "<TIME>",
+                "internal_attr": 0,
+                "external_attr": "0",
+                "dos_attr": 16,
+                "extra": [
+                  {
+                    "id": "UT",
+                    "flags": 1,
+                    "times": [
+                      "<TIME>"
+                    ]
+                  }
+                ],
+                "local_extra": [
+                  {
+                    "id": "UT",
+                    "flags": 1,
+                    "times": [
+                      "<TIME>"
+                    ]
+                  }
+                ],
+                "size": 0
+              },
+              {
+                "name": "app-b2-<SHA13>/src/deep/",
+                "made_by": "0x0000",
+                "utf8_flag": false,
+                "dos_time": "<TIME>",
+                "internal_attr": 0,
+                "external_attr": "0",
+                "dos_attr": 16,
+                "extra": [
+                  {
+                    "id": "UT",
+                    "flags": 1,
+                    "times": [
+                      "<TIME>"
+                    ]
+                  }
+                ],
+                "local_extra": [
+                  {
+                    "id": "UT",
+                    "flags": 1,
+                    "times": [
+                      "<TIME>"
+                    ]
+                  }
+                ],
+                "size": 0
+              },
+              {
+                "name": "app-b2-<SHA13>/src/deep/x.md",
+                "made_by": "0x0317",
+                "utf8_flag": false,
+                "dos_time": "<TIME>",
+                "internal_attr": 1,
+                "external_attr": "100755",
+                "dos_attr": 0,
+                "extra": [
+                  {
+                    "id": "UT",
+                    "flags": 1,
+                    "times": [
+                      "<TIME>"
+                    ]
+                  }
+                ],
+                "local_extra": [
+                  {
+                    "id": "UT",
+                    "flags": 1,
+                    "times": [
+                      "<TIME>"
+                    ]
+                  }
+                ],
+                "size": 16,
+                "content": "9 admin\nline 76\n"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "17 admin main bin/run.sh op2",
+      "request": "PUT /projects/<project:1>/repository/files/bin%2Frun.sh",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "file_path": "bin/run.sh",
+        "branch": "main"
+      }
+    },
+    {
+      "label": "18 admin b1 src/deep/x.md op0",
+      "request": "POST /projects/<project:1>/repository/files/src%2Fdeep%2Fx.md",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "file_path": "src/deep/x.md",
+        "branch": "b1"
+      }
+    },
+    {
+      "label": "19 admin b2 src op2",
+      "request": "PUT /projects/<project:1>/repository/files/src",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "file_path": "src",
+        "branch": "b2"
+      }
+    },
+    {
+      "label": "20 admin b1 a.txt op8",
+      "request": "GET /projects/<project:1>/repository/archive.tar?sha=b1&path=a.txt",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"app-b1-<SHA14>-a.txt.tar\"",
+        "body": null
+      }
+    },
+    {
+      "label": "21 admin b1 docs/guide.md op7",
+      "request": "GET /projects/<project:1>/repository/compare",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "commit": {
+          "id": "<SHA15>",
+          "short_id": "<SHA15:short>",
+          "created_at": "<TIME>",
+          "parent_ids": [
+            "<SHA8>"
+          ],
+          "title": "Update bin/run.sh 17",
+          "message": "Update bin/run.sh 17",
+          "author_name": "Claude",
+          "author_email": "claude@gitlab.unhood.org",
+          "authored_date": "<TIME>",
+          "committer_name": "Claude",
+          "committer_email": "claude@gitlab.unhood.org",
+          "committed_date": "<TIME>",
+          "trailers": {},
+          "extended_trailers": {},
+          "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA15>"
+        },
+        "commits": [
+          {
+            "id": "<SHA8>",
+            "short_id": "<SHA8:short>",
+            "created_at": "<TIME>",
+            "parent_ids": [
+              "<SHA1>"
+            ],
+            "title": "Create bin/run.sh 7",
+            "message": "Create bin/run.sh 7",
+            "author_name": "Claude",
+            "author_email": "claude@gitlab.unhood.org",
+            "authored_date": "<TIME>",
+            "committer_name": "Claude",
+            "committer_email": "claude@gitlab.unhood.org",
+            "committed_date": "<TIME>",
+            "trailers": {},
+            "extended_trailers": {},
+            "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA8>"
+          },
+          {
+            "id": "<SHA15>",
+            "short_id": "<SHA15:short>",
+            "created_at": "<TIME>",
+            "parent_ids": [
+              "<SHA8>"
+            ],
+            "title": "Update bin/run.sh 17",
+            "message": "Update bin/run.sh 17",
+            "author_name": "Claude",
+            "author_email": "claude@gitlab.unhood.org",
+            "authored_date": "<TIME>",
+            "committer_name": "Claude",
+            "committer_email": "claude@gitlab.unhood.org",
+            "committed_date": "<TIME>",
+            "trailers": {},
+            "extended_trailers": {},
+            "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA15>"
+          }
+        ],
+        "diffs": [
+          {
+            "diff": "@@ -0,0 +1,2 @@\n+17 admin\n+line 60\n",
+            "collapsed": false,
+            "too_large": false,
+            "new_path": "bin/run.sh",
+            "old_path": "bin/run.sh",
+            "a_mode": "0",
+            "b_mode": "100755",
+            "new_file": true,
+            "renamed_file": false,
+            "deleted_file": false,
+            "generated_file": null
+          },
+          {
+            "diff": "@@ -1,2 +0,0 @@\n-18 admin\n-line 33\n",
+            "collapsed": false,
+            "too_large": false,
+            "new_path": "src/deep/x.md",
+            "old_path": "src/deep/x.md",
+            "a_mode": "100644",
+            "b_mode": "0",
+            "new_file": false,
+            "renamed_file": false,
+            "deleted_file": true,
+            "generated_file": null
+          }
+        ],
+        "compare_timeout": false,
+        "compare_same_ref": false,
+        "web_url": "<BASE>/rr-<RUN>/app/-/compare/<SHA14>..<SHA15>"
+      }
+    },
+    {
+      "label": "22 dev b1 src/deep/x.md op4",
+      "request": "DELETE /projects/<project:1>/repository/files/src%2Fdeep%2Fx.md",
+      "status": 204,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": null
+    },
+    {
+      "label": "23 admin main bin/run.sh op3",
+      "request": "PUT /projects/<project:1>/repository/files/bin%2Frun.sh",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "file_path": "bin/run.sh",
+        "branch": "main"
+      }
+    },
+    {
+      "label": "cp23 tree main",
+      "request": "GET /projects/<project:1>/repository/tree",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "3",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "100",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/projects/<project:1>/repository/tree?id=<project:1>&page=1&pagination=legacy&per_page=100&recursive=true&ref=main>; rel=\"first\", <<BASE>/api/v4/projects/<project:1>/repository/tree?id=<project:1>&page=1&pagination=legacy&per_page=100&recursive=true&ref=main>; rel=\"last\""
+      },
+      "body": [
+        {
+          "id": "<SHA16>",
+          "name": "bin",
+          "type": "tree",
+          "path": "bin",
+          "mode": "040000"
+        },
+        {
+          "id": "<SHA3>",
+          "name": "README.md",
+          "type": "blob",
+          "path": "README.md",
+          "mode": "100644"
+        },
+        {
+          "id": "<SHA17>",
+          "name": "run.sh",
+          "type": "blob",
+          "path": "bin/run.sh",
+          "mode": "100755"
+        }
+      ]
+    },
+    {
+      "label": "cp23 tree b1",
+      "request": "GET /projects/<project:1>/repository/tree",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "1",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "100",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/projects/<project:1>/repository/tree?id=<project:1>&page=1&pagination=legacy&per_page=100&recursive=true&ref=b1>; rel=\"first\", <<BASE>/api/v4/projects/<project:1>/repository/tree?id=<project:1>&page=1&pagination=legacy&per_page=100&recursive=true&ref=b1>; rel=\"last\""
+      },
+      "body": [
+        {
+          "id": "<SHA3>",
+          "name": "README.md",
+          "type": "blob",
+          "path": "README.md",
+          "mode": "100644"
+        }
+      ]
+    },
+    {
+      "label": "cp23 tree b2",
+      "request": "GET /projects/<project:1>/repository/tree",
+      "status": 500,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "500 Internal Server Error"
+      }
+    },
+    {
+      "label": "cp23 contributors",
+      "request": "GET /projects/<project:1>/repository/contributors",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "1",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "20",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/projects/<project:1>/repository/contributors?id=<project:1>&order_by=commits&page=1&per_page=20&sort=asc>; rel=\"first\", <<BASE>/api/v4/projects/<project:1>/repository/contributors?id=<project:1>&order_by=commits&page=1&per_page=20&sort=asc>; rel=\"last\""
+      },
+      "body": [
+        {
+          "name": "Claude",
+          "email": "claude@gitlab.unhood.org",
+          "commits": 4,
+          "additions": 0,
+          "deletions": 0
+        }
+      ]
+    },
+    {
+      "label": "cp23 branches",
+      "request": "GET /projects/<project:1>/repository/branches",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "3",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "43",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/projects/<project:1>/repository/branches?id=<project:1>&page=1&per_page=43>; rel=\"first\", <<BASE>/api/v4/projects/<project:1>/repository/branches?id=<project:1>&page=1&per_page=43>; rel=\"last\""
+      },
+      "body": [
+        {
+          "name": "b1",
+          "commit": {
+            "id": "<SHA18>",
+            "short_id": "<SHA18:short>",
+            "created_at": "<TIME>",
+            "parent_ids": [
+              "<SHA14>"
+            ],
+            "title": "Delete src/deep/x.md 22",
+            "message": "Delete src/deep/x.md 22",
+            "author_name": "Dev",
+            "author_email": "dev-<RUN>@example.com",
+            "authored_date": "<TIME>",
+            "committer_name": "Dev",
+            "committer_email": "dev-<RUN>@example.com",
+            "committed_date": "<TIME>",
+            "trailers": {},
+            "extended_trailers": {},
+            "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA18>"
+          },
+          "merged": false,
+          "protected": false,
+          "developers_can_push": false,
+          "developers_can_merge": false,
+          "can_push": true,
+          "default": false,
+          "web_url": "<BASE>/rr-<RUN>/app/-/tree/b1"
+        },
+        {
+          "name": "b2",
+          "commit": {
+            "id": "<SHA19>",
+            "short_id": "<SHA19:short>",
+            "created_at": "<TIME>",
+            "parent_ids": [
+              "<SHA13>"
+            ],
+            "title": "Update src 19",
+            "message": "Update src 19",
+            "author_name": "Claude",
+            "author_email": "claude@gitlab.unhood.org",
+            "authored_date": "<TIME>",
+            "committer_name": "Claude",
+            "committer_email": "claude@gitlab.unhood.org",
+            "committed_date": "<TIME>",
+            "trailers": {},
+            "extended_trailers": {},
+            "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA19>"
+          },
+          "merged": false,
+          "protected": false,
+          "developers_can_push": false,
+          "developers_can_merge": false,
+          "can_push": true,
+          "default": false,
+          "web_url": "<BASE>/rr-<RUN>/app/-/tree/b2"
+        },
+        {
+          "name": "main",
+          "commit": {
+            "id": "<SHA20>",
+            "short_id": "<SHA20:short>",
+            "created_at": "<TIME>",
+            "parent_ids": [
+              "<SHA15>"
+            ],
+            "title": "Update bin/run.sh 23",
+            "message": "Update bin/run.sh 23",
+            "author_name": "Claude",
+            "author_email": "claude@gitlab.unhood.org",
+            "authored_date": "<TIME>",
+            "committer_name": "Claude",
+            "committer_email": "claude@gitlab.unhood.org",
+            "committed_date": "<TIME>",
+            "trailers": {},
+            "extended_trailers": {},
+            "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA20>"
+          },
+          "merged": false,
+          "protected": true,
+          "developers_can_push": false,
+          "developers_can_merge": false,
+          "can_push": true,
+          "default": true,
+          "web_url": "<BASE>/rr-<RUN>/app/-/tree/main"
+        }
+      ]
+    },
+    {
+      "label": "24 dev main docs/guide.md op7",
+      "request": "GET /projects/<project:1>/repository/compare",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "commit": null,
+        "commits": [],
+        "diffs": [],
+        "compare_timeout": false,
+        "compare_same_ref": true,
+        "web_url": "<BASE>/rr-<RUN>/app/-/compare/<SHA20>..<SHA20>"
+      }
+    },
+    {
+      "label": "25 dev main docs/guide.md op3",
+      "request": "PUT /projects/<project:1>/repository/files/docs%2Fguide.md",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "403 Forbidden - You are not allowed to push into this branch"
+      }
+    },
+    {
+      "label": "26 dev main src/lib.rs op1",
+      "request": "POST /projects/<project:1>/repository/files/src%2Flib.rs",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "403 Forbidden - You are not allowed to push into this branch"
+      }
+    },
+    {
+      "label": "27 admin b1 bin/run.sh op7",
+      "request": "GET /projects/<project:1>/repository/compare",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "commit": {
+          "id": "<SHA20>",
+          "short_id": "<SHA20:short>",
+          "created_at": "<TIME>",
+          "parent_ids": [
+            "<SHA15>"
+          ],
+          "title": "Update bin/run.sh 23",
+          "message": "Update bin/run.sh 23",
+          "author_name": "Claude",
+          "author_email": "claude@gitlab.unhood.org",
+          "authored_date": "<TIME>",
+          "committer_name": "Claude",
+          "committer_email": "claude@gitlab.unhood.org",
+          "committed_date": "<TIME>",
+          "trailers": {},
+          "extended_trailers": {},
+          "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA20>"
+        },
+        "commits": [
+          {
+            "id": "<SHA8>",
+            "short_id": "<SHA8:short>",
+            "created_at": "<TIME>",
+            "parent_ids": [
+              "<SHA1>"
+            ],
+            "title": "Create bin/run.sh 7",
+            "message": "Create bin/run.sh 7",
+            "author_name": "Claude",
+            "author_email": "claude@gitlab.unhood.org",
+            "authored_date": "<TIME>",
+            "committer_name": "Claude",
+            "committer_email": "claude@gitlab.unhood.org",
+            "committed_date": "<TIME>",
+            "trailers": {},
+            "extended_trailers": {},
+            "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA8>"
+          },
+          {
+            "id": "<SHA15>",
+            "short_id": "<SHA15:short>",
+            "created_at": "<TIME>",
+            "parent_ids": [
+              "<SHA8>"
+            ],
+            "title": "Update bin/run.sh 17",
+            "message": "Update bin/run.sh 17",
+            "author_name": "Claude",
+            "author_email": "claude@gitlab.unhood.org",
+            "authored_date": "<TIME>",
+            "committer_name": "Claude",
+            "committer_email": "claude@gitlab.unhood.org",
+            "committed_date": "<TIME>",
+            "trailers": {},
+            "extended_trailers": {},
+            "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA15>"
+          },
+          {
+            "id": "<SHA20>",
+            "short_id": "<SHA20:short>",
+            "created_at": "<TIME>",
+            "parent_ids": [
+              "<SHA15>"
+            ],
+            "title": "Update bin/run.sh 23",
+            "message": "Update bin/run.sh 23",
+            "author_name": "Claude",
+            "author_email": "claude@gitlab.unhood.org",
+            "authored_date": "<TIME>",
+            "committer_name": "Claude",
+            "committer_email": "claude@gitlab.unhood.org",
+            "committed_date": "<TIME>",
+            "trailers": {},
+            "extended_trailers": {},
+            "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA20>"
+          }
+        ],
+        "diffs": [
+          {
+            "diff": "@@ -0,0 +1 @@\n+line one\n",
+            "collapsed": false,
+            "too_large": false,
+            "new_path": "bin/run.sh",
+            "old_path": "bin/run.sh",
+            "a_mode": "0",
+            "b_mode": "100755",
+            "new_file": true,
+            "renamed_file": false,
+            "deleted_file": false,
+            "generated_file": null
+          }
+        ],
+        "compare_timeout": false,
+        "compare_same_ref": false,
+        "web_url": "<BASE>/rr-<RUN>/app/-/compare/<SHA1>...<SHA20>"
+      }
+    },
+    {
+      "label": "28 admin main docs/guide.md op8",
+      "request": "GET /projects/<project:1>/repository/archive.tar.gz?sha=main&path=docs%2Fguide.md",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": {
+        "content-disposition": "attachment; filename=\"app-main-<SHA20>-docs-guide.md.tar.gz\"",
+        "body": null
+      }
+    },
+    {
+      "label": "29 dev main docs/guide.md op3",
+      "request": "PUT /projects/<project:1>/repository/files/docs%2Fguide.md",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "403 Forbidden - You are not allowed to push into this branch"
+      }
+    },
+    {
+      "label": "30 admin b1 bin/run.sh op1",
+      "request": "POST /projects/<project:1>/repository/files/bin%2Frun.sh",
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "file_path": "bin/run.sh",
+        "branch": "b1"
+      }
+    },
+    {
+      "label": "31 admin b1 bin/run.sh op0",
+      "request": "POST /projects/<project:1>/repository/files/bin%2Frun.sh",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "A file with this name already exists"
+      }
+    },
+    {
+      "label": "cp31 tree main",
+      "request": "GET /projects/<project:1>/repository/tree",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "3",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "100",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/projects/<project:1>/repository/tree?id=<project:1>&page=1&pagination=legacy&per_page=100&recursive=true&ref=main>; rel=\"first\", <<BASE>/api/v4/projects/<project:1>/repository/tree?id=<project:1>&page=1&pagination=legacy&per_page=100&recursive=true&ref=main>; rel=\"last\""
+      },
+      "body": [
+        {
+          "id": "<SHA16>",
+          "name": "bin",
+          "type": "tree",
+          "path": "bin",
+          "mode": "040000"
+        },
+        {
+          "id": "<SHA3>",
+          "name": "README.md",
+          "type": "blob",
+          "path": "README.md",
+          "mode": "100644"
+        },
+        {
+          "id": "<SHA17>",
+          "name": "run.sh",
+          "type": "blob",
+          "path": "bin/run.sh",
+          "mode": "100755"
+        }
+      ]
+    },
+    {
+      "label": "cp31 tree b1",
+      "request": "GET /projects/<project:1>/repository/tree",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "3",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "100",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/projects/<project:1>/repository/tree?id=<project:1>&page=1&pagination=legacy&per_page=100&recursive=true&ref=b1>; rel=\"first\", <<BASE>/api/v4/projects/<project:1>/repository/tree?id=<project:1>&page=1&pagination=legacy&per_page=100&recursive=true&ref=b1>; rel=\"last\""
+      },
+      "body": [
+        {
+          "id": "<SHA21>",
+          "name": "bin",
+          "type": "tree",
+          "path": "bin",
+          "mode": "040000"
+        },
+        {
+          "id": "<SHA3>",
+          "name": "README.md",
+          "type": "blob",
+          "path": "README.md",
+          "mode": "100644"
+        },
+        {
+          "id": "<SHA22>",
+          "name": "run.sh",
+          "type": "blob",
+          "path": "bin/run.sh",
+          "mode": "100755"
+        }
+      ]
+    },
+    {
+      "label": "cp31 tree b2",
+      "request": "GET /projects/<project:1>/repository/tree",
+      "status": 500,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "500 Internal Server Error"
+      }
+    },
+    {
+      "label": "cp31 contributors",
+      "request": "GET /projects/<project:1>/repository/contributors",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "1",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "20",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/projects/<project:1>/repository/contributors?id=<project:1>&order_by=commits&page=1&per_page=20&sort=asc>; rel=\"first\", <<BASE>/api/v4/projects/<project:1>/repository/contributors?id=<project:1>&order_by=commits&page=1&per_page=20&sort=asc>; rel=\"last\""
+      },
+      "body": [
+        {
+          "name": "Claude",
+          "email": "claude@gitlab.unhood.org",
+          "commits": 4,
+          "additions": 0,
+          "deletions": 0
+        }
+      ]
+    },
+    {
+      "label": "cp31 branches",
+      "request": "GET /projects/<project:1>/repository/branches",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "3",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "51",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/projects/<project:1>/repository/branches?id=<project:1>&page=1&per_page=51>; rel=\"first\", <<BASE>/api/v4/projects/<project:1>/repository/branches?id=<project:1>&page=1&per_page=51>; rel=\"last\""
+      },
+      "body": [
+        {
+          "name": "b1",
+          "commit": {
+            "id": "<SHA23>",
+            "short_id": "<SHA23:short>",
+            "created_at": "<TIME>",
+            "parent_ids": [
+              "<SHA18>"
+            ],
+            "title": "Create bin/run.sh 30",
+            "message": "Create bin/run.sh 30",
+            "author_name": "Claude",
+            "author_email": "claude@gitlab.unhood.org",
+            "authored_date": "<TIME>",
+            "committer_name": "Claude",
+            "committer_email": "claude@gitlab.unhood.org",
+            "committed_date": "<TIME>",
+            "trailers": {},
+            "extended_trailers": {},
+            "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA23>"
+          },
+          "merged": false,
+          "protected": false,
+          "developers_can_push": false,
+          "developers_can_merge": false,
+          "can_push": true,
+          "default": false,
+          "web_url": "<BASE>/rr-<RUN>/app/-/tree/b1"
+        },
+        {
+          "name": "b2",
+          "commit": {
+            "id": "<SHA19>",
+            "short_id": "<SHA19:short>",
+            "created_at": "<TIME>",
+            "parent_ids": [
+              "<SHA13>"
+            ],
+            "title": "Update src 19",
+            "message": "Update src 19",
+            "author_name": "Claude",
+            "author_email": "claude@gitlab.unhood.org",
+            "authored_date": "<TIME>",
+            "committer_name": "Claude",
+            "committer_email": "claude@gitlab.unhood.org",
+            "committed_date": "<TIME>",
+            "trailers": {},
+            "extended_trailers": {},
+            "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA19>"
+          },
+          "merged": false,
+          "protected": false,
+          "developers_can_push": false,
+          "developers_can_merge": false,
+          "can_push": true,
+          "default": false,
+          "web_url": "<BASE>/rr-<RUN>/app/-/tree/b2"
+        },
+        {
+          "name": "main",
+          "commit": {
+            "id": "<SHA20>",
+            "short_id": "<SHA20:short>",
+            "created_at": "<TIME>",
+            "parent_ids": [
+              "<SHA15>"
+            ],
+            "title": "Update bin/run.sh 23",
+            "message": "Update bin/run.sh 23",
+            "author_name": "Claude",
+            "author_email": "claude@gitlab.unhood.org",
+            "authored_date": "<TIME>",
+            "committer_name": "Claude",
+            "committer_email": "claude@gitlab.unhood.org",
+            "committed_date": "<TIME>",
+            "trailers": {},
+            "extended_trailers": {},
+            "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA20>"
+          },
+          "merged": false,
+          "protected": true,
+          "developers_can_push": false,
+          "developers_can_merge": false,
+          "can_push": true,
+          "default": true,
+          "web_url": "<BASE>/rr-<RUN>/app/-/tree/main"
+        }
+      ]
+    },
+    {
+      "label": "32 dev main docs/guide.md op0",
+      "request": "POST /projects/<project:1>/repository/files/docs%2Fguide.md",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "403 Forbidden - You are not allowed to push into this branch"
+      }
+    },
+    {
+      "label": "33 admin b2 docs/guide.md op0",
+      "request": "POST /projects/<project:1>/repository/files/docs%2Fguide.md",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "A branch called 'b2' already exists. Switch to that branch in order to make changes"
+      }
+    },
+    {
+      "label": "34 dev b1 src/deep/x.md op7",
+      "request": "GET /projects/<project:1>/repository/compare",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "commit": null,
+        "commits": [],
+        "diffs": [],
+        "compare_timeout": false,
+        "compare_same_ref": true,
+        "web_url": "<BASE>/rr-<RUN>/app/-/compare/<SHA23>...<SHA23>"
+      }
+    },
+    {
+      "label": "35 admin main bin/run.sh op9",
+      "request": "GET /projects/<project:1>/repository/merge_base?refs[]=main&refs[]=b2",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "<SHA8>",
+        "short_id": "<SHA8:short>",
+        "created_at": "<TIME>",
+        "parent_ids": [
+          "<SHA1>"
+        ],
+        "title": "Create bin/run.sh 7",
+        "message": "Create bin/run.sh 7",
+        "author_name": "Claude",
+        "author_email": "claude@gitlab.unhood.org",
+        "authored_date": "<TIME>",
+        "committer_name": "Claude",
+        "committer_email": "claude@gitlab.unhood.org",
+        "committed_date": "<TIME>",
+        "trailers": {},
+        "extended_trailers": {},
+        "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA8>"
+      }
+    },
+    {
+      "label": "36 admin b1 src op7",
+      "request": "GET /projects/<project:1>/repository/compare",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "commit": null,
+        "commits": [],
+        "diffs": [],
+        "compare_timeout": false,
+        "compare_same_ref": true,
+        "web_url": "<BASE>/rr-<RUN>/app/-/compare/<SHA23>..<SHA23>"
+      }
+    },
+    {
+      "label": "37 dev b2 src/deep/x.md op7",
+      "request": "GET /projects/<project:1>/repository/compare",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "commit": {
+          "id": "<SHA20>",
+          "short_id": "<SHA20:short>",
+          "created_at": "<TIME>",
+          "parent_ids": [
+            "<SHA15>"
+          ],
+          "title": "Update bin/run.sh 23",
+          "message": "Update bin/run.sh 23",
+          "author_name": "Claude",
+          "author_email": "claude@gitlab.unhood.org",
+          "authored_date": "<TIME>",
+          "committer_name": "Claude",
+          "committer_email": "claude@gitlab.unhood.org",
+          "committed_date": "<TIME>",
+          "trailers": {},
+          "extended_trailers": {},
+          "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA20>"
+        },
+        "commits": [
+          {
+            "id": "<SHA15>",
+            "short_id": "<SHA15:short>",
+            "created_at": "<TIME>",
+            "parent_ids": [
+              "<SHA8>"
+            ],
+            "title": "Update bin/run.sh 17",
+            "message": "Update bin/run.sh 17",
+            "author_name": "Claude",
+            "author_email": "claude@gitlab.unhood.org",
+            "authored_date": "<TIME>",
+            "committer_name": "Claude",
+            "committer_email": "claude@gitlab.unhood.org",
+            "committed_date": "<TIME>",
+            "trailers": {},
+            "extended_trailers": {},
+            "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA15>"
+          },
+          {
+            "id": "<SHA20>",
+            "short_id": "<SHA20:short>",
+            "created_at": "<TIME>",
+            "parent_ids": [
+              "<SHA15>"
+            ],
+            "title": "Update bin/run.sh 23",
+            "message": "Update bin/run.sh 23",
+            "author_name": "Claude",
+            "author_email": "claude@gitlab.unhood.org",
+            "authored_date": "<TIME>",
+            "committer_name": "Claude",
+            "committer_email": "claude@gitlab.unhood.org",
+            "committed_date": "<TIME>",
+            "trailers": {},
+            "extended_trailers": {},
+            "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA20>"
+          }
+        ],
+        "diffs": [
+          {
+            "diff": "@@ -1,2 +1 @@\n-7 admin\n-line 27\n+line one\n",
+            "collapsed": false,
+            "too_large": false,
+            "new_path": "bin/run.sh",
+            "old_path": "bin/run.sh",
+            "a_mode": "100755",
+            "b_mode": "100755",
+            "new_file": false,
+            "renamed_file": false,
+            "deleted_file": false,
+            "generated_file": null
+          }
+        ],
+        "compare_timeout": false,
+        "compare_same_ref": false,
+        "web_url": "<BASE>/rr-<RUN>/app/-/compare/<SHA8>...<SHA20>"
+      }
+    },
+    {
+      "label": "38 admin b2 a.txt op3",
+      "request": "PUT /projects/<project:1>/repository/files/a.txt",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "13:reading tree: waiting for git-ls-tree: exit status 1."
+      }
+    },
+    {
+      "label": "39 dev b2 bin/run.sh op4",
+      "request": "DELETE /projects/<project:1>/repository/files/bin%2Frun.sh",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "13:reading tree: waiting for git-ls-tree: exit status 1."
+      }
+    },
+    {
+      "label": "cp39 tree main",
+      "request": "GET /projects/<project:1>/repository/tree",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "3",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "100",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/projects/<project:1>/repository/tree?id=<project:1>&page=1&pagination=legacy&per_page=100&recursive=true&ref=main>; rel=\"first\", <<BASE>/api/v4/projects/<project:1>/repository/tree?id=<project:1>&page=1&pagination=legacy&per_page=100&recursive=true&ref=main>; rel=\"last\""
+      },
+      "body": [
+        {
+          "id": "<SHA16>",
+          "name": "bin",
+          "type": "tree",
+          "path": "bin",
+          "mode": "040000"
+        },
+        {
+          "id": "<SHA3>",
+          "name": "README.md",
+          "type": "blob",
+          "path": "README.md",
+          "mode": "100644"
+        },
+        {
+          "id": "<SHA17>",
+          "name": "run.sh",
+          "type": "blob",
+          "path": "bin/run.sh",
+          "mode": "100755"
+        }
+      ]
+    },
+    {
+      "label": "cp39 tree b1",
+      "request": "GET /projects/<project:1>/repository/tree",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "3",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "100",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/projects/<project:1>/repository/tree?id=<project:1>&page=1&pagination=legacy&per_page=100&recursive=true&ref=b1>; rel=\"first\", <<BASE>/api/v4/projects/<project:1>/repository/tree?id=<project:1>&page=1&pagination=legacy&per_page=100&recursive=true&ref=b1>; rel=\"last\""
+      },
+      "body": [
+        {
+          "id": "<SHA21>",
+          "name": "bin",
+          "type": "tree",
+          "path": "bin",
+          "mode": "040000"
+        },
+        {
+          "id": "<SHA3>",
+          "name": "README.md",
+          "type": "blob",
+          "path": "README.md",
+          "mode": "100644"
+        },
+        {
+          "id": "<SHA22>",
+          "name": "run.sh",
+          "type": "blob",
+          "path": "bin/run.sh",
+          "mode": "100755"
+        }
+      ]
+    },
+    {
+      "label": "cp39 tree b2",
+      "request": "GET /projects/<project:1>/repository/tree",
+      "status": 500,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "message": "500 Internal Server Error"
+      }
+    },
+    {
+      "label": "cp39 contributors",
+      "request": "GET /projects/<project:1>/repository/contributors",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "1",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "20",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/projects/<project:1>/repository/contributors?id=<project:1>&order_by=commits&page=1&per_page=20&sort=asc>; rel=\"first\", <<BASE>/api/v4/projects/<project:1>/repository/contributors?id=<project:1>&order_by=commits&page=1&per_page=20&sort=asc>; rel=\"last\""
+      },
+      "body": [
+        {
+          "name": "Claude",
+          "email": "claude@gitlab.unhood.org",
+          "commits": 4,
+          "additions": 0,
+          "deletions": 0
+        }
+      ]
+    },
+    {
+      "label": "cp39 branches",
+      "request": "GET /projects/<project:1>/repository/branches",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-total": "3",
+        "x-total-pages": "1",
+        "x-page": "1",
+        "x-per-page": "59",
+        "x-next-page": "",
+        "x-prev-page": "",
+        "link": "<<BASE>/api/v4/projects/<project:1>/repository/branches?id=<project:1>&page=1&per_page=59>; rel=\"first\", <<BASE>/api/v4/projects/<project:1>/repository/branches?id=<project:1>&page=1&per_page=59>; rel=\"last\""
+      },
+      "body": [
+        {
+          "name": "b1",
+          "commit": {
+            "id": "<SHA23>",
+            "short_id": "<SHA23:short>",
+            "created_at": "<TIME>",
+            "parent_ids": [
+              "<SHA18>"
+            ],
+            "title": "Create bin/run.sh 30",
+            "message": "Create bin/run.sh 30",
+            "author_name": "Claude",
+            "author_email": "claude@gitlab.unhood.org",
+            "authored_date": "<TIME>",
+            "committer_name": "Claude",
+            "committer_email": "claude@gitlab.unhood.org",
+            "committed_date": "<TIME>",
+            "trailers": {},
+            "extended_trailers": {},
+            "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA23>"
+          },
+          "merged": false,
+          "protected": false,
+          "developers_can_push": false,
+          "developers_can_merge": false,
+          "can_push": true,
+          "default": false,
+          "web_url": "<BASE>/rr-<RUN>/app/-/tree/b1"
+        },
+        {
+          "name": "b2",
+          "commit": {
+            "id": "<SHA19>",
+            "short_id": "<SHA19:short>",
+            "created_at": "<TIME>",
+            "parent_ids": [
+              "<SHA13>"
+            ],
+            "title": "Update src 19",
+            "message": "Update src 19",
+            "author_name": "Claude",
+            "author_email": "claude@gitlab.unhood.org",
+            "authored_date": "<TIME>",
+            "committer_name": "Claude",
+            "committer_email": "claude@gitlab.unhood.org",
+            "committed_date": "<TIME>",
+            "trailers": {},
+            "extended_trailers": {},
+            "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA19>"
+          },
+          "merged": false,
+          "protected": false,
+          "developers_can_push": false,
+          "developers_can_merge": false,
+          "can_push": true,
+          "default": false,
+          "web_url": "<BASE>/rr-<RUN>/app/-/tree/b2"
+        },
+        {
+          "name": "main",
+          "commit": {
+            "id": "<SHA20>",
+            "short_id": "<SHA20:short>",
+            "created_at": "<TIME>",
+            "parent_ids": [
+              "<SHA15>"
+            ],
+            "title": "Update bin/run.sh 23",
+            "message": "Update bin/run.sh 23",
+            "author_name": "Claude",
+            "author_email": "claude@gitlab.unhood.org",
+            "authored_date": "<TIME>",
+            "committer_name": "Claude",
+            "committer_email": "claude@gitlab.unhood.org",
+            "committed_date": "<TIME>",
+            "trailers": {},
+            "extended_trailers": {},
+            "web_url": "<BASE>/rr-<RUN>/app/-/commit/<SHA20>"
+          },
+          "merged": false,
+          "protected": true,
+          "developers_can_push": false,
+          "developers_can_merge": false,
+          "can_push": true,
+          "default": true,
+          "web_url": "<BASE>/rr-<RUN>/app/-/tree/main"
+        }
+      ]
+    }
+  ],
+  "times": [
+    0,
+    238,
+    856,
+    1548,
+    1635,
+    9017,
+    9240,
+    9397,
+    9488,
+    9615,
+    9670,
+    9772,
+    10076,
+    10188,
+    18762,
+    18860,
+    18949,
+    19005,
+    19089,
+    19231,
+    19405,
+    19710,
+    19786,
+    19972,
+    20115,
+    20371,
+    20454,
+    28954,
+    29035,
+    29126,
+    29219,
+    29294,
+    29432,
+    29556,
+    29869,
+    30206,
+    30513,
+    30616,
+    30741,
+    31006,
+    38775,
+    38888,
+    38982,
+    39059,
+    39138,
+    39275,
+    39357,
+    39422,
+    39491,
+    39633,
+    39739,
+    39806,
+    40109,
+    51348,
+    51434,
+    51523,
+    51585,
+    51660,
+    51788,
+    51855,
+    51921,
+    52036,
+    52106,
+    52177,
+    52315,
+    52450,
+    58882,
+    58971,
+    59046,
+    59117,
+    59192
+  ],
+  "done_times": [
+    237,
+    854,
+    1547,
+    1633,
+    1749,
+    9238,
+    9397,
+    9488,
+    9615,
+    9670,
+    9772,
+    10075,
+    10188,
+    10527,
+    18860,
+    18949,
+    19005,
+    19089,
+    19231,
+    19405,
+    19709,
+    19786,
+    19972,
+    20115,
+    20371,
+    20454,
+    20577,
+    29035,
+    29125,
+    29219,
+    29294,
+    29432,
+    29556,
+    29867,
+    30204,
+    30512,
+    30616,
+    30741,
+    31006,
+    31336,
+    38888,
+    38982,
+    39059,
+    39138,
+    39275,
+    39357,
+    39422,
+    39491,
+    39633,
+    39739,
+    39806,
+    40107,
+    40263,
+    51434,
+    51523,
+    51585,
+    51660,
+    51788,
+    51855,
+    51920,
+    52036,
+    52106,
+    52177,
+    52315,
+    52450,
+    52564,
+    58971,
+    59046,
+    59117,
+    59192,
+    59331
+  ],
+  "ci_times": [],
+  "ci_picks": [],
+  "ci_created": [],
+  "started_at": 1796041517932
+}

@@ -288,6 +288,21 @@ impl<'a> Repo<'a> {
         Ok(None)
     }
 
+    /// The object an abbreviated id (lowercase hex) names, when exactly one does.
+    pub fn find_abbrev(&self, prefix: &str) -> Result<Option<Oid>> {
+        let mut st = self.c.prepare("SELECT oid FROM git_objects WHERE hex(oid) LIKE ?1 LIMIT 2")?;
+        let rows: Vec<Vec<u8>> = st
+            .query_map([format!("{}%", prefix.to_uppercase())], |r| r.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
+        if rows.len() == 1 { Ok(Some(Oid::from_bytes(&rows[0])?)) } else { Ok(None) }
+    }
+
+    /// An abbreviated id as git prints it in a small repository (`core.abbrev` auto: seven
+    /// digits; objects are shared between projects here, so no lengthening for uniqueness).
+    pub fn abbrev(&self, oid: &Oid, len: usize) -> Result<String> {
+        Ok(oid.hex()[..len].to_string())
+    }
+
     /// Looks up the entry at `path` (slash-separated) under `tree`.
     pub fn entry_at(&self, tree: &Oid, path: &str) -> Result<Option<TreeEntry>> {
         let path = path.trim_matches('/');
@@ -308,7 +323,8 @@ impl<'a> Repo<'a> {
             if i == parts.len() - 1 {
                 return Ok(Some(e));
             }
-            if !e.is_tree() {
+            // A tree entry pointing at something else (a corrupt tree) has nothing inside.
+            if !e.is_tree() || self.kind(&e.oid)? != Some(Kind::Tree) {
                 return Ok(None);
             }
             cur = e.oid;

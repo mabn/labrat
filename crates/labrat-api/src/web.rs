@@ -318,6 +318,9 @@ fn asset(rel: &str) -> Option<(&'static [u8], &'static str)> {
 /// `/<project path>/uploads/...` or `/uploads/...`. Those answer 404, or send an anonymous user
 /// to sign in where GitLab does.
 fn upload_file(app: &Arc<App>, user: Option<&User>, method: &Method, path: &str) -> Option<Response> {
+    if let Some(rest) = path.strip_prefix("/uploads/-/system/project/avatar/") {
+        return Some(project_avatar(app, user, method, rest));
+    }
     if let Some(rest) = path.strip_prefix("/-/project/")
         && rest.contains("/uploads/")
     {
@@ -448,6 +451,45 @@ fn upload_not_found(name: &str) -> Response {
 }
 
 /// GitLab's HTML 404 page, reduced.
+/// A project's avatar at `/uploads/-/system/project/avatar/<id>/<name>` (`UploadsController`).
+fn project_avatar(app: &Arc<App>, user: Option<&User>, method: &Method, rest: &str) -> Response {
+    let Some((id, name)) = rest.split_once('/') else { return html_not_found("no-cache, no-store, max-age=0, must-revalidate") };
+    let name = percent_encoding::percent_decode_str(name).decode_utf8_lossy().into_owned();
+    let id: i64 = id.parse().unwrap_or(-1);
+    let found = app.db.read(|c| {
+        let Some(p) = Project::find(c, id)? else { return Ok::<_, labrat_core::Error>(Err(false)) };
+        if !labrat_core::perms::ProjectPerms::load(c, user, &p)?.read_project() {
+            return Ok(Err(user.is_none()));
+        }
+        Ok(match labrat_core::services::project_social::avatar(c, p.id)? {
+            Some((n, data)) if n == name => Ok(data),
+            _ => Err(false),
+        })
+    });
+    match found {
+        Ok(Ok(data)) => {
+            let ctype = crate::files::rails_content_type(&name);
+            let body = if *method == Method::HEAD { vec![] } else { data };
+            Response::builder()
+                .status(200)
+                .header(header::CONTENT_TYPE, ctype)
+                .header(header::CONTENT_DISPOSITION, crate::files::content_disposition("inline", &name))
+                .header(header::CACHE_CONTROL, "max-age=300, private, must-revalidate")
+                .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
+                .body(axum::body::Body::from(body))
+                .unwrap()
+        }
+        // An anonymous visitor of a project they can't see is asked to sign in.
+        Ok(Err(true)) => (
+            StatusCode::UNAUTHORIZED,
+            [(header::CONTENT_TYPE, format!("{}; charset=utf-8", crate::files::rails_content_type(&name))), (header::CACHE_CONTROL, "no-cache".to_string())],
+            "Sign in or sign up before continuing. Don't have an account yet? Register now to get started.",
+        )
+            .into_response(),
+        _ => html_not_found("no-cache, no-store, max-age=0, must-revalidate"),
+    }
+}
+
 fn html_not_found(cache_control: &'static str) -> Response {
     (
         StatusCode::NOT_FOUND,

@@ -34,7 +34,11 @@ pub fn label_basic(l: &Label) -> Value {
         "name": l.title,
         "description": l.description,
         "text_color": l.text_color(),
-        "description_html": crate::markdown::render(l.description.as_deref().unwrap_or("")),
+        // Single-line Markdown, as the labels API renders it.
+        "description_html": match l.description.as_deref() {
+            Some(d) if !d.is_empty() => crate::markdown::render_inline(d),
+            _ => String::new(),
+        },
         "color": l.color,
         "archived": l.archived,
     })

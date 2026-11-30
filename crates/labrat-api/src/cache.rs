@@ -7,7 +7,7 @@ use parking_lot::Mutex;
 use serde_json::Value;
 use std::collections::HashMap;
 use std::sync::LazyLock;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 #[derive(Clone)]
 pub struct Cached {
@@ -26,12 +26,13 @@ impl Cached {
     }
 }
 
-static CACHE: LazyLock<Mutex<HashMap<String, (Instant, Cached)>>> = LazyLock::new(Default::default);
+/// Entries expire on labrat's clock (milliseconds), which tests move forward.
+static CACHE: LazyLock<Mutex<HashMap<String, (i64, Cached)>>> = LazyLock::new(Default::default);
 
-pub fn get(key: &str) -> Option<Cached> {
+pub fn get(key: &str, now_ms: i64) -> Option<Cached> {
     let mut c = CACHE.lock();
     match c.get(key) {
-        Some((until, v)) if *until > Instant::now() => Some(v.clone()),
+        Some((until, v)) if *until > now_ms => Some(v.clone()),
         Some(_) => {
             c.remove(key);
             None
@@ -40,7 +41,7 @@ pub fn get(key: &str) -> Option<Cached> {
     }
 }
 
-pub fn put(key: &str, resp: &Resp, ttl: Duration) {
+pub fn put(key: &str, resp: &Resp, ttl: Duration, now_ms: i64) {
     let v = Cached {
         status: resp.status.as_u16(),
         body: resp.body.clone(),
@@ -48,7 +49,7 @@ pub fn put(key: &str, resp: &Resp, ttl: Duration) {
     };
     CACHE
         .lock()
-        .insert(key.to_string(), (Instant::now() + ttl, v));
+        .insert(key.to_string(), (now_ms + ttl.as_millis() as i64, v));
 }
 
 /// Drops everything (used by the labrat reset endpoint).
