@@ -8,7 +8,7 @@
 [![GitLab 18.11](https://img.shields.io/badge/GitLab-18.11%20CE%20%26%20EE-FC6D26?style=flat-square&logo=gitlab&logoColor=white)](#-how-faithful-is-it)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 
-*REST API • GraphQL • Webhooks • Git hosting • Web UI — in a single 26 MB binary.*
+*REST API • GraphQL • Webhooks • Git hosting • Web UI — in a single 28 MB binary.*
 
 [Quick Start](#-quick-start) •
 [Benchmarks](#-labrat-vs-gitlab) •
@@ -35,8 +35,8 @@
 ## ✨ Highlights
 
 - **100× faster:** Runs a 20-MR workload in **0.68 s** instead of 189 s. Starts in ~11 ms and resets to a clean state in 6 ms.
-- **Zero dependencies:** One 26 MB binary and one SQLite file (or `:memory:`). No Docker, PostgreSQL, Redis, or Sidekiq—just **15 MB** of idle RAM instead of 3 GB.
-- **Verified against real GitLab:** Tested against **21,419 API responses** and **3,650 webhook deliveries** recorded from real GitLab CE & EE 18.11 instances—comparing status codes, headers, bodies, and JSON key order.
+- **Zero dependencies:** One 28 MB binary and one SQLite file (or `:memory:`). No Docker, PostgreSQL, Redis, or Sidekiq—just **15 MB** of idle RAM instead of 3 GB.
+- **Verified against real GitLab:** Tested against **29,441 API responses** and **3,650 webhook deliveries** recorded from real GitLab CE & EE 18.11 instances—comparing status codes, headers, bodies, and JSON key order.
 - **Built for test suites:** Dedicated test endpoints to reset, snapshot/restore, wait for background jobs (`/-/labrat/idle`), shift the clock, and inspect a live request log.
 - **Drop-in compatibility:** Tested with the Rust `gitlab` crate, `curl`, and standard `git clone`/`git push`.
 - **Built-in Web UI:** A GitLab-style interface to browse projects, review merge requests, and inspect requests while developing or debugging.
@@ -116,7 +116,7 @@ curl localhost:8080/-/labrat/idle            # Blocks until background jobs & we
 | Metric | GitLab CE 18.11 (Docker) | **labrat** |
 | :--- | :--- | :--- |
 | **Download size** | 1.83 GB image | **~7 MB** (release archive) |
-| **Size on disk** | 6.25 GB | **26.1 MB** |
+| **Size on disk** | 6.25 GB | **27.9 MB** |
 | **First-time setup** | ~4 minutes | **`brew install` (instant)** |
 | **Startup time** | 84 s | **11 ms** |
 | **Reset to empty state** | ~5 minutes (recreate container) | **6 ms** |
@@ -136,9 +136,10 @@ labrat implements GitLab's **Enterprise Edition 18.11** behavior by default (pas
 <details>
 <summary><b>Click to expand full API & feature coverage</b></summary>
 
-- **Users, groups, projects, members, and tokens** with GitLab's permission model.
+- **Users, groups, projects, members, and tokens** with GitLab's permission model, including project lists and details with every filter, starring, sharing with groups, languages, and statistics.
+- **OAuth 2 / OpenID Connect provider:** applications, authorization code (with PKCE), refresh, password and device flows, token revocation and introspection, ID tokens, and dynamic client registration.
 - **Git over smart HTTP:** clone, fetch, push, protected branches, push options (`git push -o merge_request.create …`), and GitLab's push messages.
-- **Repository APIs:** branches, tags, commits (create from actions, cherry-pick, revert), files, trees, compare, commit comments/discussions, commit statuses, and the external pipelines they create.
+- **Repository APIs:** branches, tags, commits (create from actions, cherry-pick, revert), files (including blame and raw downloads), trees, archives, compare, merge base, contributors, changelogs, submodules, commit comments/discussions, commit statuses, and the external pipelines they create.
 - **Merge requests:**
   - Full lifecycle, async preparation and mergeability, and detailed merge status.
   - All merge methods with squash/templates, rebase, auto-merge (waiting for green pipelines), and scheduled merges (`merge_after`).
@@ -150,7 +151,7 @@ labrat implements GitLab's **Enterprise Edition 18.11** behavior by default (pas
 - **Webhooks:** push, tag push, merge request, comment (MR & commit), emoji, pipeline, and job events—with GitLab's payloads/headers, branch filters, delivery logs, test deliveries, and system hooks (`repository_update`).
 - **GraphQL:** GitLab 18.11 schema for introspection and validation, with queries and mutations for merge requests (including `mergeRequests` filters and `mergeabilityChecks`), pipelines and jobs, notes, discussions, labels, emoji, and to-dos.
 - **Search:** `/search`, `/groups/:id/search`, and `/projects/:id/search` for MRs, milestones, notes, commits, users, and projects.
-- **Web UI:** Single-page app backed exclusively by labrat's REST and GraphQL APIs—projects, groups, file editing/committing, branches, commits, MRs (diffs, inline threads, suggestions, file attachments, approvals, merge/rebase), pipelines, jobs and their logs and artifacts, settings, webhooks, tokens, and request log.
+- **Web UI:** Single-page app backed exclusively by labrat's REST and GraphQL APIs—projects, groups, file editing/committing, branches, commits, MRs (diffs, inline threads, suggestions, file attachments, approvals, merge/rebase), pipelines, jobs and their logs and artifacts, settings, webhooks, tokens, OAuth applications, and request log.
 
 **Enterprise Edition (EE) additions** (disabled with `--noee`):
 - **Approval rules:** Project and MR approval rules, settings, and state over REST & GraphQL (including EE defaults like resetting approvals on push and disallowing self-approval).
@@ -170,7 +171,7 @@ See [docs/PLAN.md](docs/PLAN.md) for the complete architectural scope.
 
 labrat is verified against **real GitLab instances**, not just documentation.
 
-- **Conformance suite:** `tests/conformance` contains **180 CE scenarios** and **200 EE scenarios** recorded against GitLab 18.11. `cargo test` replays every API call, GraphQL query, git push, and webhook against labrat and diffs status codes, headers, bodies, and JSON key order.
+- **Conformance suite:** `tests/conformance` contains **221 CE scenarios** and **241 EE scenarios** recorded against GitLab 18.11. `cargo test` replays every API call, GraphQL query, git push, and webhook against labrat and diffs status codes, headers, bodies, and JSON key order.
 - **Deterministic time:** Recordings capture timestamps and shift labrat's clock to match, accurately reproducing time-gated behaviors (such as GitLab touching an MR at most once per minute).
 - **Random walks:** Fixed-seed `random_walk*` scenarios run long random sequences of operations and compare every response along the way, catching interactions that hand-written scenarios miss.
 - **Behavior over docs:** Where GitLab's documentation and actual behavior disagree, labrat matches the behavior ([see docs/discrepancies.md](docs/discrepancies.md)).
