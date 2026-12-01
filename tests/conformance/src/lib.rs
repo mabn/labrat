@@ -9,6 +9,7 @@
 //! with existing data on the reference instance. Normalization replaces the run token, base URL,
 //! timestamps, tokens, SHAs and database ids with stable placeholders.
 
+pub mod archive;
 pub mod normalize;
 pub mod oauth;
 mod pipelines;
@@ -974,6 +975,16 @@ impl Scenario {
         }
     }
 
+    /// Sends a request with a raw body of the given content type (not recorded).
+    pub async fn send_raw(&mut self, method: Method, path: &str, token: Option<&str>, content_type: &str, body: &[u8]) -> Res {
+        self.sync_clock().await;
+        let mut rb = self.http.request(method, format!("{}/api/v4{}", self.target.base, path)).header("Content-Type", content_type).body(body.to_vec());
+        if let Some(t) = token {
+            rb = rb.header("PRIVATE-TOKEN", t);
+        }
+        Self::finish_response(rb.send().await.expect("request failed")).await
+    }
+
     /// Sends a request and records the step for comparison. `kind` names the type of the
     /// top-level object(s), used to map ids ("user", "project", "namespace", ...).
     pub async fn step(
@@ -1088,16 +1099,22 @@ impl Scenario {
     /// A multipart upload (`file` plus text fields) to an API path, recorded as a step.
     #[allow(clippy::too_many_arguments)]
     pub async fn step_upload(&mut self, label: &str, path: &str, token: Option<&str>, field: &str, filename: &str, content_type: &str, data: &[u8], kind: &str) -> Res {
+        self.step_upload_with(Method::POST, label, path, token, field, filename, content_type, data, kind).await
+    }
+
+    /// `step_upload` with another method (`PUT` for an avatar, say).
+    #[allow(clippy::too_many_arguments)]
+    pub async fn step_upload_with(&mut self, method: Method, label: &str, path: &str, token: Option<&str>, field: &str, filename: &str, content_type: &str, data: &[u8], kind: &str) -> Res {
         self.sync_clock().await;
         let url = format!("{}/api/v4{}", self.target.base, path);
         let part = reqwest::multipart::Part::bytes(data.to_vec()).file_name(filename.to_string()).mime_str(content_type).unwrap();
         let form = reqwest::multipart::Form::new().part(field.to_string(), part);
-        let mut rb = self.http.post(&url).multipart(form);
+        let mut rb = self.http.request(method.clone(), &url).multipart(form);
         if let Some(t) = token {
             rb = rb.header("PRIVATE-TOKEN", t);
         }
         let res = Self::finish_response(rb.send().await.expect("request failed")).await;
-        self.record(label, &Method::POST, path, &res, kind);
+        self.record(label, &method, path, &res, kind);
         res
     }
 
@@ -1194,6 +1211,49 @@ impl Scenario {
         res
     }
 
+    /// A repository archive download (`GET`, or `HEAD` with `head`) of an API path with its
+    /// query, with extra request headers. Records the status, `Content-Type`,
+    /// `Content-Disposition` and the body: an archive as what it unpacks to
+    /// (`archive::describe`), anything else as JSON or text.
+    pub async fn step_archive(&mut self, label: &str, path: &str, token: Option<&str>, headers: &[(&str, &str)], head: bool) -> Res {
+        self.sync_clock().await;
+        let method = if head { Method::HEAD } else { Method::GET };
+        let mut rb = self.http.request(method.clone(), format!("{}/api/v4{}", self.target.base, path));
+        if let Some(t) = token {
+            rb = rb.header("PRIVATE-TOKEN", t);
+        }
+        for (k, v) in headers {
+            rb = rb.header(*k, *v);
+        }
+        let resp = rb.send().await.expect("request failed");
+        let status = resp.status().as_u16();
+        let headers = resp.headers().clone();
+        let bytes = resp.bytes().await.unwrap();
+        let content = if bytes.is_empty() {
+            Value::Null
+        } else if let Some(a) = archive::describe(&bytes) {
+            a
+        } else {
+            serde_json::from_slice(&bytes).unwrap_or_else(|_| Value::String(String::from_utf8_lossy(&bytes).into()))
+        };
+        // Workhorse sends non-ASCII names as raw UTF-8.
+        let disposition = headers.get("content-disposition").map(|v| Value::String(String::from_utf8_lossy(v.as_bytes()).into_owned())).unwrap_or(Value::Null);
+        let mut body = json!({"content-disposition": disposition, "body": content});
+        // Cloudflare answers a `HEAD` for a file it would cache (`.zip`, `.gz`, `.bz2`, `.tar`)
+        // with the headers of a `GET`, so recordings made through the proxy leave the
+        // disposition out, and replays follow the recording.
+        let file = path.split('?').next().unwrap_or(path);
+        let cacheable = [".zip", ".gz", ".bz2", ".tar"].iter().any(|e| file.ends_with(e));
+        let proxied = self.target.recording && !self.extra_headers.is_empty() && head && cacheable;
+        let unrecorded = self.expected.as_ref().and_then(|e| e.get(self.steps.len())).is_some_and(|e| e["body"].get("content-disposition").is_none());
+        if proxied || unrecorded {
+            body.as_object_mut().unwrap().remove("content-disposition");
+        }
+        let res = Res { status, headers, body };
+        self.record(label, &method, path, &res, "archive");
+        res
+    }
+
     async fn finish_response(resp: reqwest::Response) -> Res {
         let status = resp.status().as_u16();
         let headers = resp.headers().clone();
@@ -1235,6 +1295,10 @@ impl Scenario {
         let path = self.norm.string(path, "");
         let mut body = res.body.clone();
         sort_rule_users(&mut body);
+        if kind == "health" {
+            forget_disk_sizes(&mut body);
+        }
+        forget_statistics_sizes(&mut body);
         let mut step = json!({
             "label": label,
             "request": format!("{method} {path}"),
@@ -1805,4 +1869,44 @@ fn days_to_date(z: i64) -> String {
     let d = doy - (153 * mp + 2) / 5 + 1;
     let m = if mp < 10 { mp + 3 } else { mp - 9 };
     format!("{:04}-{:02}-{:02}", if m <= 2 { y + 1 } else { y }, m, d)
+}
+
+/// Repository health reports Gitaly's on-disk sizes (zlib-compressed objects, ref files),
+/// which labrat, storing objects in SQLite, only approximates: byte counts and the repack time
+/// are recorded as placeholders; counts and the report's shape are compared.
+fn forget_disk_sizes(v: &mut Value) {
+    match v {
+        Value::Object(m) => {
+            for (k, x) in m.iter_mut() {
+                if (k == "size" || k.ends_with("_size") || k == "seconds") && x.is_number() {
+                    *x = json!("<BYTES>");
+                } else {
+                    forget_disk_sizes(x);
+                }
+            }
+        }
+        Value::Array(a) => a.iter_mut().for_each(forget_disk_sizes),
+        _ => {}
+    }
+}
+
+/// Project `statistics` report disk sizes too (the repository's, and their sum): recorded as
+/// placeholders, as for repository health.
+fn forget_statistics_sizes(v: &mut Value) {
+    match v {
+        Value::Object(m) => {
+            if let Some(st) = m.get_mut("statistics")
+                && let Value::Object(sm) = st
+            {
+                for k in ["storage_size", "repository_size"] {
+                    if sm.get(k).is_some_and(|x| x.as_i64().is_some_and(|n| n > 0)) {
+                        sm.insert(k.into(), json!("<BYTES>"));
+                    }
+                }
+            }
+            m.values_mut().for_each(forget_statistics_sizes);
+        }
+        Value::Array(a) => a.iter_mut().for_each(forget_statistics_sizes),
+        _ => {}
+    }
 }

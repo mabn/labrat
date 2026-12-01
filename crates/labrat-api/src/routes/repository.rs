@@ -10,7 +10,7 @@ use base64::Engine;
 use labrat_core::model::Project;
 use labrat_core::perms::ProjectPerms;
 use labrat_core::repo::{self, FileAction, NewCommit};
-use labrat_core::{App, Error, time};
+use labrat_core::{App, Error};
 use labrat_git::diff;
 use labrat_git::{Kind, Oid, Repo, Signature, Tag, walk};
 use rusqlite::Connection;
@@ -88,6 +88,7 @@ pub fn routes() -> Router<Arc<App>> {
         .route("/projects/{id}/repository/blobs/{sha}", get(blob))
         .route("/projects/{id}/repository/blobs/{sha}/raw", get(blob_raw))
         .route("/projects/{id}/repository/compare", get(compare))
+        .route("/projects/{id}/repository/submodules/{submodule}", put(update_submodule))
         .route("/projects/{id}/repository/merge_base", get(merge_base))
         .route(
             "/projects/{id}/protected_branches",
@@ -104,9 +105,6 @@ pub fn routes() -> Router<Arc<App>> {
 /// A project whose code the user can read (`authorize_read_code!` gives 403).
 pub(crate) fn code_project(c: &Connection, req: &Req) -> Result<(Project, ProjectPerms), ApiError> {
     let (p, perms) = find::project(c, req, req.path_param("id"))?;
-    if p.feature_level("repository") == labrat_core::model::feature::DISABLED {
-        return Err(Error::not_found("Repository").into());
-    }
     if !perms.read_code(&p) {
         return Err(Error::forbidden().into());
     }
@@ -207,11 +205,12 @@ async fn list_branches(req: Req) -> ApiResult {
         req.user.as_ref().map(|u| u.id).unwrap_or(0),
         req.query
     );
-    if let Some(hit) = crate::cache::get(&key) {
+    let now = req.app.db.now();
+    if let Some(hit) = crate::cache::get(&key, now) {
         return Ok(hit.into_resp());
     }
     let resp = list_branches_uncached(&req)?;
-    crate::cache::put(&key, &resp, std::time::Duration::from_secs(30));
+    crate::cache::put(&key, &resp, std::time::Duration::from_secs(30), now);
     Ok(resp)
 }
 
@@ -723,6 +722,17 @@ fn render_commits(req: &Req, r: &Repo, p: &Project, list: Vec<Oid>, with_stats: 
         if with_stats {
             m.insert("stats".into(), ent::stats(r, &c)?);
         }
+        // `trailers=true` asks Gitaly for them: the last value of each key, and all values.
+        if req.params.bool_or("trailers", false)? {
+            let mut last = serde_json::Map::new();
+            let mut all = serde_json::Map::new();
+            for (k, v) in labrat_core::changelog::trailers(&c.message) {
+                last.insert(k.clone(), json!(v));
+                all.entry(k).or_insert_with(|| json!([])).as_array_mut().unwrap().push(json!(v));
+            }
+            m.insert("trailers".into(), Value::Object(last));
+            m.insert("extended_trailers".into(), Value::Object(all));
+        }
         rows.push(Value::Object(m));
     }
     paginate_no_count(
@@ -1189,7 +1199,8 @@ async fn pick(req: Req, revert: bool) -> ApiResult {
 
 fn file_path_param(req: &Req) -> Result<String, ApiError> {
     let path = req.path_param("file_path").to_string();
-    if path.is_empty() || path.split('/').any(|s| s == "..") {
+    // `FilePath`: no traversal and no absolute path.
+    if path.is_empty() || path.starts_with('/') || path.split('/').any(|s| s == "..") {
         return Err(Error::Param("file_path should be a valid file path".into()).into());
     }
     Ok(path)
@@ -1202,16 +1213,23 @@ struct FileInfo {
 }
 
 fn load_file(c: &Connection, req: &Req, ref_required: bool) -> Result<FileInfo, ApiError> {
-    let (p, _) = code_project(c, req)?;
+    // Grape validates the parameters before `assign_file_vars!` looks at the project.
     let path = file_path_param(req)?;
-    let rf = match req.params.str("ref") {
-        Some(r) if r.is_empty() => return Err(Error::Param("ref is empty".into()).into()),
-        Some(r) => r,
-        None if ref_required => return Err(Error::Param("ref is missing".into()).into()),
-        None => repo::default_branch(&p),
+    let given = match req.params.str("ref") {
+        Some(r) if r.is_empty() && ref_required => return Err(Error::Param("ref is empty".into()).into()),
+        Some(r) => Some(r),
+        None if ref_required => return Err(Error::Param("ref is missing, ref is empty".into()).into()),
+        None => None,
     };
+    if !ref_required {
+        req.params.bool_or("lfs", false)?;
+    }
+    let (p, _) = code_project(c, req)?;
+    let rf = given.unwrap_or_else(|| repo::default_branch(&p));
     let r = repo::repo(c, &p);
-    let oid = r.resolve(&rf)?.ok_or(Error::not_found("Commit"))?;
+    // `Project#commit(ref)`: any revision; an empty one is the default branch.
+    let rev = if rf.is_empty() { repo::default_branch(&p) } else { rf.clone() };
+    let oid = crate::routes::archive::find_commit(&r, &rev, p.default_branch.as_deref())?.ok_or(Error::not_found("Commit"))?;
     let commit = r.commit(&oid)?;
     let entry = r
         .entry_at(&commit.tree, &path)?
@@ -1265,15 +1283,15 @@ async fn get_file(req: Req) -> ApiResult {
 async fn head_file(req: Req) -> ApiResult {
     let app = req.app.clone();
     match app.db.read(|c| load_file(c, &req, true)) {
-        Ok(f) => Ok(Resp {
-            status: axum::http::StatusCode::OK,
-            body: None,
-            headers: f.headers,
-        }),
+        // `after_validation { content_type "application/json" }`, also for `HEAD`.
+        Ok(mut f) => {
+            f.headers.push(("Content-Type".into(), "application/json".into()));
+            Ok(Resp { status: axum::http::StatusCode::OK, body: None, headers: f.headers })
+        }
         Err(e) => Ok(Resp {
             status: axum::http::StatusCode::from_u16(e.status).unwrap(),
             body: None,
-            headers: vec![],
+            headers: vec![("Content-Type".into(), "application/json".into())],
         }),
     }
 }
@@ -1281,8 +1299,22 @@ async fn head_file(req: Req) -> ApiResult {
 async fn raw_file(req: Req) -> axum::response::Response {
     let app = req.app.clone();
     match app.db.read(|c| load_file(c, &req, false)) {
-        Ok(f) => raw_response(f.data, f.headers),
-        Err(e) => axum::response::IntoResponse::into_response(e),
+        Ok(mut f) => {
+            // `send_git_blob`: an `.xhtml` name loses its extensions.
+            let name = f.headers.iter().find(|(k, _)| k == "X-Gitlab-File-Name").map(|(_, v)| v.clone()).unwrap_or_default();
+            let shown = if name.ends_with(".xhtml") { name.split('.').next().unwrap_or("").to_string() } else { name };
+            let (ctype, disposition) = crate::files::api_raw_served_as(&shown, &f.data);
+            f.headers.push(("Content-Disposition".into(), disposition));
+            let mut r = raw_response(f.data, f.headers);
+            r.headers_mut().insert("Content-Type", axum::http::HeaderValue::from_static(ctype));
+            r
+        }
+        Err(e) => {
+            let mut r = axum::response::IntoResponse::into_response(e);
+            r.headers_mut().insert("Cache-Control", axum::http::HeaderValue::from_static("no-cache"));
+            r.headers_mut().insert("X-Content-Type-Options", axum::http::HeaderValue::from_static("nosniff"));
+            r
+        }
     }
 }
 
@@ -1292,109 +1324,194 @@ fn raw_response(data: Vec<u8>, headers: Vec<(String, String)>) -> axum::response
     } else {
         "text/plain; charset=utf-8"
     };
+    // `no_cache_headers`.
     let mut b = axum::response::Response::builder()
         .status(200)
-        .header("Content-Type", ctype);
+        .header("Content-Type", ctype)
+        .header("Cache-Control", "max-age=0, private, must-revalidate, no-store, no-cache")
+        .header("Pragma", "no-cache")
+        .header("Expires", "Fri, 01 Jan 1990 00:00:00 GMT")
+        .header("X-Content-Type-Options", "nosniff");
     for (k, v) in headers {
         b = b.header(k, v);
     }
     b.body(axum::body::Body::from(data)).unwrap()
 }
 
-fn file_write(
-    req: &Req,
-    kind: &str,
-) -> Result<(String, String, Option<String>, Vec<u8>, Option<bool>), ApiError> {
-    let p = &req.params;
-    let bad = |m: &str| -> ApiError { Error::BadRequest(Some(m.to_string())).into() };
-    let branch = p.str("branch").ok_or_else(|| bad("branch is required"))?;
-    let message = p
-        .str("commit_message")
-        .ok_or_else(|| bad("commit_message is required"))?;
-    let content = if kind == "delete" {
-        vec![]
-    } else {
-        if !p.has("content") {
-            return Err(bad("content is required"));
+/// `file_params_from_body_upload`: the parameters of a file write come from the body alone,
+/// read by its media type.
+fn body_params(req: &Req) -> Result<serde_json::Map<String, Value>, ApiError> {
+    let ctype = req.headers.get(axum::http::header::CONTENT_TYPE).and_then(|v| v.to_str().ok()).unwrap_or("");
+    let media = ctype.split(';').next().unwrap_or("").trim().to_ascii_lowercase();
+    let mut map = serde_json::Map::new();
+    match media.as_str() {
+        "" | "application/json" => match serde_json::from_slice::<Value>(&req.body) {
+            Ok(Value::Object(m)) => map = m,
+            // `params.slice!` on an array or a scalar.
+            Ok(_) => return Err(Error::Api(500, json!("500 Internal Server Error")).into()),
+            Err(_) => {
+                return Err(ApiError { status: 400, body: json!({"message": "Invalid json", "error": "Invalid json"}), headers: vec![] });
+            }
+        },
+        "application/x-www-form-urlencoded" => crate::params::parse_query(&String::from_utf8_lossy(&req.body), &mut map),
+        "multipart/form-data" => {
+            crate::params::parse_multipart(ctype, &req.body, &mut map);
         }
-        decode_content(p.raw("content"), p.str("encoding").as_deref(), None)?
-    };
-    Ok((
-        branch,
-        message,
-        p.str("start_branch"),
-        content,
-        p.bool("execute_filemode")?,
-    ))
+        other => return Err(Error::BadRequest(Some(format!("Unsupported Content-Type: {other}"))).into()),
+    }
+    Ok(map)
 }
 
+/// The parameters of a file create or update, checked as `validate_file_params!` does.
+struct FileWrite {
+    branch: String,
+    message: String,
+    start_branch: Option<String>,
+    author_name: Option<String>,
+    author_email: Option<String>,
+    last_commit_id: Option<String>,
+    content: Vec<u8>,
+    exec: Option<bool>,
+}
+
+fn file_write_params(m: &serde_json::Map<String, Value>) -> Result<FileWrite, ApiError> {
+    let bad = |msg: String| -> ApiError { Error::BadRequest(Some(msg)).into() };
+    for k in ["branch", "commit_message", "start_branch", "author_email", "author_name", "last_commit_id"] {
+        if let Some(v) = m.get(k)
+            && !v.is_null()
+            && !v.is_string()
+        {
+            return Err(bad(format!("{k} must be a string")));
+        }
+    }
+    let s = |k: &str| m.get(k).and_then(Value::as_str).map(str::to_string);
+    let blank = |v: &Option<String>| v.as_deref().is_none_or(|x| x.trim().is_empty());
+    let branch = s("branch");
+    if blank(&branch) {
+        return Err(bad("branch is required".into()));
+    }
+    let message = s("commit_message");
+    if blank(&message) {
+        return Err(bad("commit_message is required".into()));
+    }
+    if !m.contains_key("content") {
+        return Err(bad("content is required".into()));
+    }
+    let encoding = match m.get("encoding") {
+        None => "text".to_string(),
+        Some(Value::String(e)) if e == "text" || e == "base64" => e.clone(),
+        Some(_) => return Err(bad("encoding must be text or base64".into())),
+    };
+    let exec = match m.get("execute_filemode") {
+        None => None,
+        Some(Value::Bool(b)) => Some(*b),
+        Some(Value::String(v)) if v == "true" => Some(true),
+        Some(Value::String(v)) if v == "false" => Some(false),
+        Some(_) => return Err(bad("execute_filemode must be a boolean".into())),
+    };
+    let text = match m.get("content") {
+        Some(Value::String(t)) => t.clone(),
+        Some(Value::Null) | None => String::new(),
+        Some(other) => other.to_string(),
+    };
+    let content = if encoding == "base64" { ruby_decode64(&text) } else { text.into_bytes() };
+    Ok(FileWrite { branch: branch.unwrap(), message: message.unwrap(), start_branch: s("start_branch"), author_name: s("author_name"), author_email: s("author_email"), last_commit_id: s("last_commit_id"), content, exec })
+}
+
+/// Ruby's `Base64.decode64`: anything outside the alphabet is skipped, an incomplete group
+/// gives what bytes it can.
+pub(crate) fn ruby_decode64(s: &str) -> Vec<u8> {
+    let val = |c: u8| -> Option<u32> {
+        match c {
+            b'A'..=b'Z' => Some(u32::from(c - b'A')),
+            b'a'..=b'z' => Some(u32::from(c - b'a') + 26),
+            b'0'..=b'9' => Some(u32::from(c - b'0') + 52),
+            b'+' => Some(62),
+            b'/' => Some(63),
+            _ => None,
+        }
+    };
+    let mut out = vec![];
+    let mut acc = 0u32;
+    let mut n = 0;
+    for &c in s.as_bytes() {
+        if c == b'=' {
+            break;
+        }
+        let Some(v) = val(c) else { continue };
+        acc = (acc << 6) | v;
+        n += 1;
+        if n == 4 {
+            out.extend_from_slice(&[(acc >> 16) as u8, (acc >> 8) as u8, acc as u8]);
+            acc = 0;
+            n = 0;
+        }
+    }
+    match n {
+        2 => out.push((acc >> 4) as u8),
+        3 => out.extend_from_slice(&[(acc >> 10) as u8, (acc >> 2) as u8]),
+        _ => {}
+    }
+    out
+}
+
+/// `Files::BaseService#file_has_changed?`: the path's last commit on the branch differs from
+/// its last commit as of `last_commit_id` (no history there means no change).
+fn file_has_changed(r: &Repo, head: Option<Oid>, given: &str, path: &str, default_branch: Option<&str>) -> Result<bool, Error> {
+    let Some(head) = head else { return Ok(false) };
+    let Some(from_branch) = repo::last_commit_for_path(r, &head, path)? else { return Ok(false) };
+    let Some(at) = crate::routes::archive::find_commit(r, given, default_branch)? else { return Ok(false) };
+    let Some(from_given) = repo::last_commit_for_path(r, &at, path)? else { return Ok(false) };
+    Ok(from_branch != from_given)
+}
+
+/// `POST` and `PUT /projects/:id/repository/files/:file_path`.
 async fn write_file(req: Req, kind: &'static str) -> ApiResult {
-    req.user()?;
     let path = file_path_param(&req)?;
-    let (branch, message, start_branch, content, exec) = file_write(&req, kind)?;
-    let last_commit_id = req.params.str("last_commit_id");
+    req.user()?;
     let app = req.app.clone();
     app.db.tx(|c| {
-        let (p, perms) = code_project(c, &req)?;
-        if kind == "delete" {
-            if !perms.developer() {
-                return Err(Error::forbidden().into());
-            }
-            if req.app.config.is_ee() && labrat_core::services::policies::push_blocked(c, &p, &branch)? {
-                return Err(Error::message(400, labrat_core::services::policies::PUSH_BLOCKED).into());
-            }
-            if !repo::can_push_to_branch(c, req.user.as_ref().unwrap(), &p, &branch)? {
-                return Err(Error::message(400, "You are not allowed to push into this branch").into());
-            }
-        } else {
-            ensure_push_to_branch(c, &req, &p, &branch)?;
-        }
+        let params = body_params(&req)?;
+        let w = file_write_params(&params)?;
+        let (p, _) = find::project(c, &req, req.path_param("id"))?;
+        ensure_push_to_branch(c, &req, &p, &w.branch)?;
         let r = repo::repo(c, &p);
-        if let Some(last) = &last_commit_id {
-            let from = start_branch.as_deref().unwrap_or(&branch);
-            if let Some(head) = r.branch(from)? {
-                let current = repo::last_commit_for_path(&r, &head, &path)?;
-                if current.is_some_and(|cur| cur.hex() != *last) {
-                    let msg = if kind == "delete" {
-                        "You are attempting to delete a file that has been previously updated."
-                    } else {
-                        "You are attempting to update a file that has changed since you started editing it."
-                    };
-                    return Err(Error::message(400, msg).into());
-                }
-            }
+        let start = w.start_branch.clone().unwrap_or_else(|| w.branch.clone());
+        if kind == "update"
+            && let Some(last) = &w.last_commit_id
+            && file_has_changed(&r, r.branch(&start)?, last, &path, p.default_branch.as_deref())?
+        {
+            return Err(Error::message(400, "You are attempting to update a file that has changed since you started editing it.").into());
         }
-        let action = match kind {
-            "create" => FileAction::Create { path: path.clone(), content: content.clone(), exec },
-            "update" => FileAction::Update { path: path.clone(), content: content.clone(), exec },
-            _ => FileAction::Delete { path: path.clone() },
+        let action = if kind == "create" {
+            FileAction::Create { path: path.clone(), content: w.content.clone(), exec: w.exec }
+        } else {
+            FileAction::Update { path: path.clone(), content: w.content.clone(), exec: w.exec }
         };
-        let user = req.user.clone().unwrap();
-        let old = r.branch(&branch)?.unwrap_or(Oid::ZERO);
-        let oid = repo::create_commit(
-            c,
-            &p,
-            &user,
-            NewCommit {
-                branch: &branch,
-                start_branch: start_branch.as_deref(),
-                start_sha: None,
-                message: &message,
-                actions: &[action],
-                author_name: req.params.str("author_name").as_deref(),
-                author_email: req.params.str("author_email").as_deref(),
-                force: false,
-            },
-        )?;
-        let update = labrat_git::protocol::RefUpdate { old, new: oid, name: format!("refs/heads/{branch}") };
-        labrat_core::services::push::post_receive(c, &req.app.config, &p, &user, &[update])?;
+        commit_file_action(c, &req, &p, &w.branch, w.start_branch.as_deref(), &w.message, action, w.author_name.as_deref(), w.author_email.as_deref())?;
         Ok::<_, ApiError>(())
     })?;
-    match kind {
-        "create" => Ok(Resp::created(json!({"file_path": path, "branch": branch}))),
-        "update" => Ok(Resp::ok(json!({"file_path": path, "branch": branch}))),
-        _ => Ok(Resp::no_content()),
-    }
+    Ok(if kind == "create" { Resp::created(json!({"file_path": path, "branch": req_branch(&req)})) } else { Resp::ok(json!({"file_path": path, "branch": req_branch(&req)})) })
+}
+
+fn req_branch(req: &Req) -> Value {
+    body_params(req).ok().and_then(|m| m.get("branch").cloned()).unwrap_or(Value::Null)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn commit_file_action(c: &Connection, req: &Req, p: &Project, branch: &str, start_branch: Option<&str>, message: &str, action: FileAction, author_name: Option<&str>, author_email: Option<&str>) -> Result<(), ApiError> {
+    let r = repo::repo(c, p);
+    let user = req.user.clone().unwrap();
+    let old = r.branch(branch)?.unwrap_or(Oid::ZERO);
+    let oid = repo::create_commit(
+        c,
+        p,
+        &user,
+        NewCommit { branch, start_branch, start_sha: None, message, actions: &[action], author_name, author_email, force: false },
+    )?;
+    let update = labrat_git::protocol::RefUpdate { old, new: oid, name: format!("refs/heads/{branch}") };
+    labrat_core::services::push::post_receive(c, &req.app.config, p, &user, &[update])?;
+    Ok(())
 }
 
 async fn create_file(req: Req) -> ApiResult {
@@ -1405,110 +1522,190 @@ async fn update_file(req: Req) -> ApiResult {
     write_file(req, "update").await
 }
 
+/// `DELETE /projects/:id/repository/files/:file_path`: Grape's parameter checks, then
+/// `push_code`, then `Files::DeleteService`.
 async fn delete_file(req: Req) -> ApiResult {
-    write_file(req, "delete").await
+    let path = file_path_param(&req)?;
+    let p_ = &req.params;
+    let mut errors = vec![];
+    for k in ["branch", "commit_message"] {
+        match p_.str(k) {
+            None => errors.push(format!("{k} is missing, {k} is empty")),
+            Some(v) if k == "branch" && v.trim().is_empty() => errors.push(format!("{k} is empty")),
+            _ => {}
+        }
+    }
+    if !errors.is_empty() {
+        return Err(Error::Param(errors.join(", ")).into());
+    }
+    let branch = p_.str("branch").unwrap();
+    let message = p_.str("commit_message").unwrap();
+    let start_branch = p_.str("start_branch");
+    let app = req.app.clone();
+    app.db.tx(|c| {
+        let (p, perms) = find::project(c, &req, req.path_param("id"))?;
+        req.user()?;
+        if !perms.developer() {
+            return Err(Error::forbidden().into());
+        }
+        if req.app.config.is_ee() && labrat_core::services::policies::push_blocked(c, &p, &branch)? {
+            return Err(Error::message(400, labrat_core::services::policies::PUSH_BLOCKED).into());
+        }
+        if !repo::can_push_to_branch(c, req.user.as_ref().unwrap(), &p, &branch)? {
+            return Err(Error::message(400, "You are not allowed to push into this branch").into());
+        }
+        let r = repo::repo(c, &p);
+        let start = start_branch.clone().unwrap_or_else(|| branch.clone());
+        if let Some(last) = req.params.str("last_commit_id")
+            && file_has_changed(&r, r.branch(&start)?, &last, &path, p.default_branch.as_deref())?
+        {
+            return Err(Error::message(400, "You are attempting to delete a file that has been previously updated.").into());
+        }
+        commit_file_action(c, &req, &p, &branch, start_branch.as_deref(), &message, FileAction::Delete { path: path.clone() }, req.params.str("author_name").as_deref(), req.params.str("author_email").as_deref())?;
+        Ok::<_, ApiError>(())
+    })?;
+    // `after_validation { content_type "application/json" }` stays on the empty answer.
+    Ok(Resp::no_content().header("Content-Type", "application/json"))
 }
 
 // ---------------------------------------------------------------------------------------------
 // Tree, blobs, compare
 
 async fn tree(req: Req) -> ApiResult {
-    let recursive = req.params.bool_or("recursive", false)?;
     let app = req.app.clone();
     app.db.read(|c| {
-        let (p, _) = code_project(c, &req)?;
-        let r = repo::repo(c, &p);
-        let rf = req
-            .params
-            .str("ref")
-            .unwrap_or_else(|| repo::default_branch(&p));
-        let oid = r.resolve(&rf)?.ok_or(Error::not_found("Tree"))?;
-        let root = r.commit(&oid)?.tree;
-        let base = req
-            .params
-            .str("path")
-            .unwrap_or_default()
-            .trim_matches('/')
-            .to_string();
-        let start = if base.is_empty() {
-            Some(root)
-        } else {
-            r.entry_at(&root, &base)?
-                .filter(|e| e.is_tree())
-                .map(|e| e.oid)
-        };
-        let mut rows: Vec<Value> = vec![];
-        if let Some(t) = start {
-            collect_tree(&r, &t, &base, recursive, &mut rows)?;
+        let (p, _) = read_code_project(c, &req)?;
+        let recursive = req.params.bool_or("recursive", false)?;
+        let first = Page::from_req(&req)?;
+        let pagination = req.params.one_of("pagination", &["legacy", "keyset", "none"])?.unwrap_or_else(|| "legacy".into());
+        if pagination == "none" && !recursive {
+            return Err(Error::Param("pagination cannot be \"none\" unless \"recursive\" is true".into()).into());
         }
+        let r = repo::repo(c, &p);
+        let rf = req.params.str("ref").or_else(|| p.default_branch.clone()).unwrap_or_default();
+        let oid = crate::routes::archive::find_commit(&r, &rf, p.default_branch.as_deref())?.ok_or(Error::not_found("Tree"))?;
+        let root = r.commit(&oid)?.tree;
+        let base = req.params.str("path").unwrap_or_default().trim_matches('/').to_string();
+        let start = if base.is_empty() {
+            root
+        } else {
+            match r.entry_at(&root, &base)? {
+                Some(e) if e.is_tree() => e.oid,
+                Some(_) => return Err(Error::not_found("path not treeish").into()),
+                None => return Err(Error::not_found("invalid revision or path").into()),
+            }
+        };
+        // Gitaly lists depth first in tree order; `sorted_entries` then puts trees first,
+        // blobs next and submodules last.
+        let mut rows: Vec<(Value, Oid)> = vec![];
+        tree_entries(&r, &start, &base, recursive, &mut rows)?;
         let rank = |v: &Value| match v["type"].as_str() {
             Some("tree") => 0,
             Some("blob") => 1,
             _ => 2,
         };
-        rows.sort_by(|a, b| {
-            rank(a).cmp(&rank(b)).then(
-                a["path"]
-                    .as_str()
-                    .unwrap_or("")
-                    .as_bytes()
-                    .cmp(b["path"].as_str().unwrap_or("").as_bytes()),
-            )
-        });
-        paginate(&req, rows, &[("pagination", "legacy")], |v| Ok(v.clone()))
+        rows.sort_by_key(|(v, _)| rank(v));
+        let defaults = [("pagination", "legacy"), ("recursive", "false")];
+        match pagination.as_str() {
+            "none" => Ok(Resp::ok(Value::Array(rows.into_iter().map(|(v, _)| v).collect()))),
+            "keyset" => {
+                // `GitalyKeysetPager#paginate_via_gitaly`: a page after the cursor (a base64
+                // JSON `{file_name, tree_oid}`, or an entry's id); a `next` link when the page is
+                // full and more follow.
+                let per_page = req.params.int("per_page")?.filter(|n| *n > 0).unwrap_or(crate::pagination::DEFAULT_PER_PAGE);
+                let from = match req.params.str("page_token").filter(|t| !t.is_empty()) {
+                    None => 0,
+                    Some(t) => {
+                        use base64::Engine;
+                        let cursor = base64::engine::general_purpose::STANDARD.decode(&t).ok().and_then(|b| serde_json::from_slice::<Value>(&b).ok());
+                        let at = match cursor {
+                            Some(cv) => rows.iter().position(|(v, _)| v["path"] == cv["file_name"]),
+                            None => rows.iter().position(|(_, o)| o.hex() == t),
+                        };
+                        match at {
+                            Some(i) => i + 1,
+                            None => return Err(Error::Api(500, json!("500 Internal Server Error")).into()),
+                        }
+                    }
+                };
+                let page: Vec<(Value, Oid)> = rows.iter().skip(from).take(per_page as usize).cloned().collect();
+                let more = rows.len() > from + page.len();
+                let mut resp = Resp::ok(Value::Array(page.iter().map(|(v, _)| v.clone()).collect()));
+                if more && page.len() as i64 == per_page
+                    && let Some((last, _)) = page.last()
+                {
+                    use base64::Engine;
+                    // The cursor names the last entry and the tree being listed.
+                    let cursor = json!({"file_name": last["path"], "tree_oid": start.hex()}).to_string();
+                    let token = base64::engine::general_purpose::STANDARD.encode(cursor);
+                    resp = resp.header("Link", crate::pagination::keyset_next_link(&req, per_page, &defaults, &token));
+                }
+                Ok(resp)
+            }
+            _ if first.page == 1 => {
+                // `paginate_first_page_via_gitaly`: `per_page` as given, not clamped.
+                let per_page = req.params.int("per_page")?.filter(|n| *n > 0).unwrap_or(crate::pagination::DEFAULT_PER_PAGE);
+                let page = Page { page: 1, per_page };
+                let total = rows.len();
+                let shown: Vec<Value> = rows.into_iter().take(per_page as usize).map(|(v, _)| v).collect();
+                Ok(Resp::ok(Value::Array(shown)).paginated_opts(&req, &page, total, &defaults, true))
+            }
+            _ => paginate(&req, rows, &defaults, |(v, _)| Ok(v.clone())),
+        }
     })
 }
 
-fn collect_tree(
-    r: &Repo,
-    tree: &Oid,
-    prefix: &str,
-    recursive: bool,
-    out: &mut Vec<Value>,
-) -> Result<(), Error> {
-    let entries = r.tree(tree)?;
-    let kind_of = |e: &labrat_git::TreeEntry| {
-        if e.is_tree() {
-            0
+/// `authorize_read_code!`: what `lib/api/repositories.rb` checks first (403, also for a
+/// disabled repository).
+pub(crate) fn read_code_project(c: &Connection, req: &Req) -> Result<(Project, ProjectPerms), ApiError> {
+    let (p, perms) = find::project(c, req, req.path_param("id"))?;
+    if !perms.read_code(&p) {
+        return Err(Error::forbidden().into());
+    }
+    Ok((p, perms))
+}
+
+/// A tree's entries in git's order (recursing depth first), with their ids.
+fn tree_entries(r: &Repo, tree: &Oid, prefix: &str, recursive: bool, out: &mut Vec<(Value, Oid)>) -> Result<(), Error> {
+    for e in r.tree(tree)? {
+        let path = if prefix.is_empty() { e.name.clone() } else { format!("{prefix}/{}", e.name) };
+        let ty = if e.is_tree() {
+            "tree"
         } else if e.mode == labrat_git::object::MODE_COMMIT {
-            2
+            "commit"
         } else {
-            1
-        }
-    };
-    let mut sorted = entries.clone();
-    sorted.sort_by(|a, b| {
-        kind_of(a)
-            .cmp(&kind_of(b))
-            .then(a.name.as_bytes().cmp(b.name.as_bytes()))
-    });
-    for e in sorted {
-        let path = if prefix.is_empty() {
-            e.name.clone()
-        } else {
-            format!("{prefix}/{}", e.name)
+            "blob"
         };
-        let ty = match kind_of(&e) {
-            0 => "tree",
-            2 => "commit",
-            _ => "blob",
-        };
-        out.push(json!({"id": e.oid.hex(), "name": e.name, "type": ty, "path": path, "mode": format!("{:06o}", e.mode)}));
+        out.push((json!({"id": e.oid.hex(), "name": e.name, "type": ty, "path": path, "mode": format!("{:06o}", e.mode)}), e.oid));
         if recursive && e.is_tree() {
-            collect_tree(r, &e.oid, &path, true, out)?;
+            tree_entries(r, &e.oid, &path, true, out)?;
         }
     }
     Ok(())
+}
+
+/// `Gitlab::Git::Blob.raw`: a blob by its (abbreviated) id; trees, commits and revisions
+/// aren't blobs.
+fn find_blob(r: &Repo, sha: &str) -> Result<Option<Oid>, Error> {
+    if !(4..=40).contains(&sha.len()) || !sha.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Ok(None);
+    }
+    let sha = sha.to_ascii_lowercase();
+    let oid = if sha.len() == 40 { Oid::from_hex(&sha).ok() } else { r.find_abbrev(&sha)? };
+    Ok(match oid {
+        Some(o) if r.kind(&o)? == Some(Kind::Blob) => Some(o),
+        _ => None,
+    })
 }
 
 async fn blob(req: Req) -> ApiResult {
     let sha = req.path_param("sha").to_string();
     let app = req.app.clone();
     let body = app.db.read(|c| {
-        let (p, _) = code_project(c, &req)?;
+        let (p, _) = read_code_project(c, &req)?;
         let r = repo::repo(c, &p);
-        let oid = r.resolve(&sha)?.ok_or(Error::not_found("Blob"))?;
-        let data = r.blob(&oid).map_err(|_| Error::not_found("Blob"))?;
+        let oid = find_blob(&r, &sha)?.ok_or(Error::not_found("Blob"))?;
+        let data = r.blob(&oid)?;
         Ok::<_, ApiError>(json!({
             "size": data.len(),
             "encoding": "base64",
@@ -1519,29 +1716,57 @@ async fn blob(req: Req) -> ApiResult {
     Ok(Resp::ok(body))
 }
 
+/// `GET /repository/blobs/:sha/raw`: `send_git_blob` says `inline` and Workhorse settles the
+/// type and disposition from the content; `no_cache_headers`.
 async fn blob_raw(req: Req) -> axum::response::Response {
     let sha = req.path_param("sha").to_string();
     let app = req.app.clone();
     let result = app.db.read(|c| {
-        let (p, _) = code_project(c, &req)?;
+        let (p, _) = read_code_project(c, &req)?;
         let r = repo::repo(c, &p);
-        let oid = r.resolve(&sha)?.ok_or(Error::not_found("Blob"))?;
-        Ok::<_, ApiError>(r.blob(&oid).map_err(|_| Error::not_found("Blob"))?)
+        let oid = find_blob(&r, &sha)?.ok_or(Error::not_found("Blob"))?;
+        Ok::<_, ApiError>(r.blob(&oid)?)
     });
     match result {
-        Ok(data) => raw_response(data, vec![]),
-        Err(e) => axum::response::IntoResponse::into_response(e),
+        Ok(data) => {
+            let (ctype, disposition) = crate::files::raw_served_as("", &data, true);
+            axum::response::Response::builder()
+                .status(200)
+                .header("Content-Type", ctype)
+                .header("Content-Disposition", disposition)
+                .header("Cache-Control", "max-age=0, private, must-revalidate, no-store, no-cache")
+                .header("Pragma", "no-cache")
+                .header("Expires", "Fri, 01 Jan 1990 00:00:00 GMT")
+                .header("X-Content-Type-Options", "nosniff")
+                .body(axum::body::Body::from(data))
+                .unwrap()
+        }
+        Err(e) => {
+            let mut r = axum::response::IntoResponse::into_response(e);
+            r.headers_mut().insert("Cache-Control", axum::http::HeaderValue::from_static("no-cache"));
+            r.headers_mut().insert("X-Content-Type-Options", axum::http::HeaderValue::from_static("nosniff"));
+            r
+        }
     }
 }
 
 async fn compare(req: Req) -> ApiResult {
-    req.params.require(&["from", "to"])?;
-    let from = req.params.str("from").unwrap();
-    let to = req.params.str("to").unwrap();
-    let straight = req.params.bool_or("straight", false)?;
     let app = req.app.clone();
     let body = app.db.read(|c| {
-        let (p, _) = code_project(c, &req)?;
+        let (p, _) = read_code_project(c, &req)?;
+        req.params.require(&["from", "to"])?;
+        let from = req.params.str("from").unwrap();
+        let to = req.params.str("to").unwrap();
+        req.params.int("from_project_id")?;
+        let straight = req.params.bool_or("straight", false)?;
+        let unidiff = req.params.bool_or("unidiff", false)?;
+        // `MergeRequestTargetProjectFinder` finds the project's fork network, and labrat has
+        // no forks: only the project itself.
+        if let Some(other) = req.params.str("from_project_id").filter(|v| !v.is_empty())
+            && other != p.id.to_string()
+        {
+            return Err(Error::message(400, format!("Target project id:{other} is not a fork of project id:{}", p.id)).into());
+        }
         let r = repo::repo(c, &p);
         let (Some(a), Some(b)) = (r.resolve(&from)?, r.resolve(&to)?) else {
             return Err::<Value, ApiError>(Error::not_found("Ref").into());
@@ -1566,7 +1791,14 @@ async fn compare(req: Req) -> ApiResult {
                 None => None,
             };
             let head_tree = r.commit(&b)?.tree;
-            ent::compare_diff_list(&r, &diff::diff_trees(&r, base_tree.as_ref(), Some(&head_tree))?)?
+            let changes = diff::diff_trees(&r, base_tree.as_ref(), Some(&head_tree))?;
+            let mut list = ent::compare_diff_list(&r, &changes)?;
+            if unidiff {
+                for (v, ch) in list.iter_mut().zip(&changes) {
+                    ent::unidiff(v, ch);
+                }
+            }
+            list
         };
         let from_sha = base.unwrap_or(a).hex();
         let sep = if straight { ".." } else { "..." };
@@ -1583,38 +1815,51 @@ async fn compare(req: Req) -> ApiResult {
 }
 
 async fn merge_base(req: Req) -> ApiResult {
-    let refs = req.params.list("refs").unwrap_or_default();
-    if refs.len() < 2 {
-        return Err(Error::BadRequest(Some("Provide at least 2 refs".into())).into());
-    }
     let app = req.app.clone();
     let body = app.db.read(|c| {
-        let (p, _) = code_project(c, &req)?;
+        let (p, _) = read_code_project(c, &req)?;
+        let refs = req.params.list("refs").ok_or_else(|| Error::Param("refs is missing".into()))?;
+        if refs.len() < 2 {
+            return Err(Error::message(400, "Provide at least 2 refs").into());
+        }
         let r = repo::repo(c, &p);
+        let head = p.default_branch.clone();
         let mut oids = vec![];
+        let mut unknown = vec![];
         for rf in &refs {
-            oids.push(
-                r.resolve(rf)?
-                    .ok_or_else(|| Error::message(404, format!("Could not find ref: {rf}")))?,
-            );
+            match crate::routes::archive::find_commit(&r, rf, head.as_deref())? {
+                Some(o) => oids.push(o),
+                None if !unknown.contains(rf) => unknown.push(rf.clone()),
+                None => {}
+            }
         }
-        let mut base = Some(oids[0]);
-        for o in &oids[1..] {
-            base = match base {
-                Some(b) => walk::merge_base(&r, &b, o)?,
-                None => None,
-            };
+        if !unknown.is_empty() {
+            let noun = if unknown.len() == 1 { "ref" } else { "refs" };
+            return Err(Error::message(400, format!("Could not find {noun}: {}", unknown.join(", "))).into());
         }
-        let base = base.ok_or(Error::not_found("Merge Base"))?;
+        let base = merge_base_many(&r, &oids[0], &oids[1..])?.ok_or(Error::not_found("Merge Base"))?;
         let commit = r.commit(&base)?;
-        Ok::<_, ApiError>(Value::Object(ent::commit(
-            &req.app.config,
-            &p,
-            &base,
-            &commit,
-        )))
+        Ok::<_, ApiError>(Value::Object(ent::commit(&req.app.config, &p, &base, &commit)))
     })?;
     Ok(Resp::ok(body))
+}
+
+/// `git merge-base A B C...`: the best common ancestor of `A` and any of the others (as if they
+/// were merged), the newest first when several are best.
+fn merge_base_many(r: &Repo, one: &Oid, others: &[Oid]) -> Result<Option<Oid>, Error> {
+    use std::collections::HashSet;
+    let mine: HashSet<Oid> = walk::rev_list(r, &[*one], &[])?.into_iter().collect();
+    let theirs: HashSet<Oid> = walk::rev_list(r, others, &[])?.into_iter().collect();
+    let common: HashSet<Oid> = mine.intersection(&theirs).copied().collect();
+    // The best ones are those no other common commit reaches.
+    let mut parents = vec![];
+    for c in &common {
+        parents.extend(r.commit(c)?.parents);
+    }
+    let reached: HashSet<Oid> = if parents.is_empty() { HashSet::new() } else { walk::rev_list(r, &parents, &[])?.into_iter().collect() };
+    let mut best: Vec<Oid> = common.difference(&reached).copied().collect();
+    best.sort_by_key(|o| std::cmp::Reverse(r.commit(o).map(|c| c.committer.time).unwrap_or(0)));
+    Ok(best.into_iter().next())
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1712,11 +1957,11 @@ async fn update_protected(req: Req) -> ApiResult {
             return Err(Error::forbidden().into());
         }
         if let Some(f) = force {
-            c.execute("UPDATE protected_branches SET allow_force_push = ?1, updated_at = ?2 WHERE id = ?3", rusqlite::params![f, time::now(), pb.id])?;
+            c.execute("UPDATE protected_branches SET allow_force_push = ?1, updated_at = ?2 WHERE id = ?3", rusqlite::params![f, req.app.db.now(), pb.id])?;
         }
         if req.app.config.is_ee()
             && let Some(v) = req.params.bool("code_owner_approval_required")? {
-                c.execute("UPDATE protected_branches SET code_owner_approval_required = ?1, updated_at = ?2 WHERE id = ?3", rusqlite::params![v, time::now(), pb.id])?;
+                c.execute("UPDATE protected_branches SET code_owner_approval_required = ?1, updated_at = ?2 WHERE id = ?3", rusqlite::params![v, req.app.db.now(), pb.id])?;
             }
         Ok::<_, ApiError>(ent::protected_branch(&find_protected(c, &p, &name)?, req.app.config.is_ee()))
     })?;
@@ -1778,4 +2023,64 @@ async fn commit_signature(req: Req) -> ApiResult {
         resolve_commit(&r, &sha)?;
         Err::<Resp, ApiError>(Error::not_found("Signature").into())
     })
+}
+
+// ---------------------------------------------------------------------------------------------
+// Submodules
+
+/// `PUT /projects/:id/repository/submodules/:submodule` (`lib/api/submodules.rb`,
+/// `Submodules::UpdateService`).
+async fn update_submodule(req: Req) -> ApiResult {
+    req.user()?;
+    let mut missing = vec![];
+    for k in ["commit_sha", "branch"] {
+        if req.params.str(k).is_none() {
+            missing.push(format!("{k} is missing"));
+        }
+    }
+    if !missing.is_empty() {
+        return Err(Error::Param(missing.join(", ")).into());
+    }
+    let submodule = req.path_param("submodule").to_string();
+    let branch = req.params.str("branch").unwrap();
+    let sha = req.params.str("commit_sha").unwrap();
+    let message = req.params.str("commit_message").filter(|m| !m.is_empty()).unwrap_or_else(|| format!("Update submodule {submodule} with oid {sha}"));
+    let app = req.app.clone();
+    let body = app.db.tx(|c| {
+        let (p, perms) = find::project(c, &req, req.path_param("id"))?;
+        if !perms.developer() {
+            return Err(Error::forbidden().into());
+        }
+        let user = req.user.clone().unwrap();
+        // `Commits::CreateService#validate!`, then the empty repository.
+        if !repo::can_push_to_branch(c, &user, &p, &branch)? {
+            return Err(Error::message(400, "You are not allowed to push into this branch").into());
+        }
+        let r = repo::repo(c, &p);
+        let empty = r.is_empty()?;
+        if !empty && r.branch(&branch)?.is_none() {
+            return Err(Error::message(400, "You can only create or edit files when you are on a branch").into());
+        }
+        if empty {
+            return Err(Error::message(400, "The repository is empty").into());
+        }
+        // Gitaly takes only a full lowercase object id.
+        let oid = match (sha.len() == 40 && sha.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))).then(|| Oid::from_hex(&sha).ok()).flatten() {
+            Some(o) => o,
+            None => return Err(Error::message(400, "Invalid parameters").into()),
+        };
+        let old = r.branch(&branch)?.unwrap_or(Oid::ZERO);
+        let new = repo::create_commit(
+            c,
+            &p,
+            &user,
+            NewCommit { branch: &branch, start_branch: None, start_sha: None, message: &message, actions: &[FileAction::Gitlink { path: submodule.clone(), oid }], author_name: None, author_email: None, force: false },
+        )?;
+        let update = labrat_git::protocol::RefUpdate { old, new, name: format!("refs/heads/{branch}") };
+        labrat_core::services::push::post_receive(c, &req.app.config, &p, &user, &[update])?;
+        let commit = r.commit(&new)?;
+        let v = ent::commit_detail(&req.app.config, &r, &p, &new, &commit, false)?;
+        with_last_pipeline(c, &req.app.config, &p, &new, v)
+    })?;
+    Ok(Resp::ok(body))
 }

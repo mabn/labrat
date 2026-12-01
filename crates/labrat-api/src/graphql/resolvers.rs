@@ -2882,7 +2882,7 @@ impl Mutation {
             let path = input.str("projectPath").unwrap_or_default();
             let p = Project::find_by_full_path(c, &path)?.ok_or_else(unavailable)?;
             let (p, perms) = readable_project(cx, p)?.ok_or_else(unavailable)?;
-            if !perms.create_merge_request_in(&p) {
+            if !perms.create_merge_request_from(&p) {
                 return Err(unavailable());
             }
             let prm = mrs::MrParams {

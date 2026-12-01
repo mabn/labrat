@@ -37,7 +37,7 @@ async fn markdown(req: Req) -> ApiResult {
         Ok::<_, crate::ctx::ApiError>(match (gfm, proj) {
             (false, _) => crate::markdown::render_plain(&text),
             // `only_path: false`: reference links are absolute.
-            (true, Some(pr)) => crate::markdown::render_gfm(c, &pr, &text, labrat_core::time::now()).replace(" href=\"/", &format!(" href=\"{}/", req.app.config.url("").trim_end_matches('/'))),
+            (true, Some(pr)) => crate::markdown::render_gfm(c, &pr, &text, req.app.db.now()).replace(" href=\"/", &format!(" href=\"{}/", req.app.config.url("").trim_end_matches('/'))),
             (true, None) => crate::markdown::render(&text),
         })
     })?;

@@ -56,7 +56,7 @@ fn rotate(c: &rusqlite::Connection, req: &Req, t: &Token) -> Result<Value, crate
     }
     let expires = match req.params.date("expires_at")? {
         Some(e) => e,
-        None => time::date(time::now() + 7 * 86_400_000),
+        None => time::date(req.app.db.now() + 7 * 86_400_000),
     };
     let owner = User::get(c, t.user_id)?;
     tokens::revoke(c, t)?;
@@ -176,7 +176,7 @@ async fn set_status(req: Req, include_missing: bool) -> ApiResult {
                     "7_days" => 7 * 1440,
                     _ => 30 * 1440,
                 };
-                Some(time::now() + mins * 60_000)
+                Some(req.app.db.now() + mins * 60_000)
             }
             None if include_missing => None,
             None => current.as_ref().and_then(|c| c.3),
@@ -222,7 +222,7 @@ pub fn admin_view(c: &rusqlite::Connection, req: &Req, u: &User) -> labrat_core:
         // A license seat: an active human who is an admin or has a role above Guest somewhere.
         // The highest role is recalculated ten minutes after a membership changes
         // (`UpdateHighestRole::HIGHEST_ROLE_JOB_DELAY`).
-        let settled = labrat_core::time::now() - 600_000;
+        let settled = req.app.db.now() - 600_000;
         let member: i64 = c.query_row("SELECT count(*) FROM members WHERE user_id = ?1 AND access_level > 10 AND updated_at <= ?2", rusqlite::params![u.id, settled], |r| r.get(0))?;
         m.insert("using_license_seat".into(), Value::from(u.user_type == 0 && u.active() && ((u.admin && u.created_at <= settled) || member > 0)));
     }
@@ -526,9 +526,9 @@ fn token_params(
         return Err(Error::message(422, "Scopes can't be blank").into());
     }
     if let Some(e) = &expires_at
-        && e.as_str() > max_expiry().as_str()
+        && e.as_str() > max_expiry(req.app.db.now()).as_str()
     {
-        return Err(Error::message(422, format!("Expiration date must be before {}", max_expiry())).into());
+        return Err(Error::message(422, format!("Expiration date must be before {}", max_expiry(req.app.db.now()))).into());
     }
     Ok((
         p.str("name").unwrap(),
@@ -539,8 +539,8 @@ fn token_params(
 }
 
 /// `PersonalAccessToken::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS` from today.
-fn max_expiry() -> String {
-    time::date(time::now() + 365 * 86_400_000)
+fn max_expiry(now: i64) -> String {
+    time::date(now + 365 * 86_400_000)
 }
 
 async fn create_token_for(req: Req, impersonation: bool) -> ApiResult {
@@ -553,7 +553,7 @@ async fn create_token_for(req: Req, impersonation: bool) -> ApiResult {
     };
     let body = req.app.db.tx(|c| {
         let u = find::user_by_id(c, &id)?;
-        let expires = expires_at.clone().or_else(|| Some(default_expiry()));
+        let expires = expires_at.clone().or_else(|| Some(default_expiry(req.app.db.now())));
         let (t, value) = tokens::create(
             c,
             &u,
@@ -591,7 +591,7 @@ fn impersonation_params(
     }
     match &expires_at {
         None => errs.push(("expires_at".to_string(), "can't be blank".to_string())),
-        Some(e) if e.as_str() > max_expiry().as_str() => errs.push(("expires_at".to_string(), format!("must be before {}", max_expiry()))),
+        Some(e) if e.as_str() > max_expiry(req.app.db.now()).as_str() => errs.push(("expires_at".to_string(), format!("must be before {}", max_expiry(req.app.db.now())))),
         _ => {}
     }
     if !errs.is_empty() {
@@ -600,8 +600,8 @@ fn impersonation_params(
     Ok((p.str("name").unwrap(), p.str("description"), scopes, expires_at))
 }
 /// GitLab's default token lifetime when `expires_at` is omitted: 365 days.
-fn default_expiry() -> String {
-    time::date(time::now() + 365 * 86_400_000)
+fn default_expiry(now: i64) -> String {
+    time::date(now + 365 * 86_400_000)
 }
 
 async fn create_pat(req: Req) -> ApiResult {
@@ -622,7 +622,7 @@ async fn create_own_pat(req: Req) -> ApiResult {
         return Err(Error::Param("scopes does not have a valid value".into()).into());
     }
     let body = req.app.db.tx(|c| {
-        let expires = expires_at.clone().or_else(|| Some(default_expiry()));
+        let expires = expires_at.clone().or_else(|| Some(default_expiry(req.app.db.now())));
         let (t, value) = tokens::create(
             c,
             &me,

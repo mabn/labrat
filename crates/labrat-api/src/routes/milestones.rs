@@ -134,7 +134,7 @@ async fn create(req: Req) -> ApiResult {
             return Err(Error::message(400, format!("Failed to create milestone {}", messages_inspect(&errs))).into());
         }
         let iid = labrat_core::services::merge_requests::next_iid(c, "milestones", p.id)?;
-        let now = time::now();
+        let now = req.app.db.now();
         c.execute(
             "INSERT INTO milestones (iid, title, description, project_id, state, due_date, start_date, created_at, updated_at)
              VALUES (?1, ?2, ?3, ?4, 'active', ?5, ?6, ?7, ?7)",
@@ -171,7 +171,7 @@ async fn update(req: Req) -> ApiResult {
         if !admin {
             return Err(Error::forbidden().into());
         }
-        let now = time::now();
+        let now = req.app.db.now();
         let (cur_start, cur_due): (Option<String>, Option<String>) =
             c.query_row("SELECT start_date, due_date FROM milestones WHERE id = ?1", [id], |r| Ok((r.get(0)?, r.get(1)?)))?;
         let date = |k: &str, cur: Option<String>| if req.params.has(k) { req.params.str(k).filter(|s| !s.is_empty()) } else { cur };
@@ -243,13 +243,16 @@ async fn merge_requests(req: Req) -> ApiResult {
 // ---------------------------------------------------------------------------------------------
 // Resource events
 
+/// `authenticate!`, then `find_noteable`: an MR the user can't read is "404 Not found".
 fn eventable(c: &Connection, req: &Req) -> Result<(Project, MergeRequest), ApiError> {
+    req.user()?;
     let (p, perms) = project(c, req)?;
+    let not_found = || ApiError::from(Error::Api(404, json!("404 Not found")));
     if !perms.read_merge_request(&p) {
-        return Err(Error::forbidden().into());
+        return Err(not_found());
     }
-    let iid: i64 = req.path_param("eventable_id").parse().map_err(|_| Error::Param("eventable_id is invalid".into()))?;
-    let mr = MergeRequest::find_by_iid(c, p.id, iid)?.ok_or(Error::not_found("Merge Request"))?;
+    let iid: i64 = req.path_param("eventable_id").parse().map_err(|_| not_found())?;
+    let mr = MergeRequest::find_by_iid(c, p.id, iid)?.ok_or_else(not_found)?;
     Ok((p, mr))
 }
 
@@ -327,7 +330,7 @@ async fn list_events(req: Req, table: &'static str) -> ApiResult {
 }
 
 async fn show_event(req: Req, table: &'static str) -> ApiResult {
-    let eid: i64 = req.path_param("event_id").parse().map_err(|_| Error::Param("event_id is invalid".into()))?;
+    let eid: i64 = req.path_param("event_id").parse().map_err(|_| ApiError::from(Error::Api(404, json!("404 Not found"))))?;
     let app = req.app.clone();
     let body = app.db.read(|c| {
         let (_, mr) = eventable(c, &req)?;
@@ -392,7 +395,7 @@ async fn group_create(req: Req) -> ApiResult {
         }
         // Group milestone iids are counted per group (negative key keeps them apart from projects).
         let iid = labrat_core::services::merge_requests::next_iid(c, "group_milestones", -g.id)?;
-        let now = time::now();
+        let now = req.app.db.now();
         c.execute(
             "INSERT INTO milestones (iid, title, description, group_id, state, due_date, start_date, created_at, updated_at)
              VALUES (?1, ?2, ?3, ?4, 'active', ?5, ?6, ?7, ?7)",
@@ -458,7 +461,7 @@ async fn promote(req: Req) -> ApiResult {
         }
         // `Milestones::PromoteService`: a new group milestone takes over, the old one goes away.
         let iid = labrat_core::services::merge_requests::next_iid(c, "group_milestones", -ns.id)?;
-        let now = time::now();
+        let now = req.app.db.now();
         c.execute(
             "INSERT INTO milestones (iid, title, description, group_id, state, due_date, start_date, created_at, updated_at)
              SELECT ?1, title, description, ?2, state, due_date, start_date, ?3, ?3 FROM milestones WHERE id = ?4",

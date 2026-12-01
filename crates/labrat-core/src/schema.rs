@@ -790,6 +790,61 @@ CREATE TABLE timelogs (
     note_id INTEGER
 );
 
+-- Workhorse's repository archive cache: the first archive made under a name is served again
+-- (whatever `exclude_paths` later asks for) until GitLab's hourly cleanup removes it.
+CREATE TABLE archive_cache (
+    project_id INTEGER NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    exclude TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (project_id, name)
+);
+
+-- `Repository#health` reports, as the repository cache keeps them (by full path and id).
+CREATE TABLE repository_health (
+    key TEXT PRIMARY KEY,
+    report TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+);
+
+CREATE TABLE users_star_projects (
+    user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    project_id INTEGER NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, project_id)
+);
+
+CREATE TABLE project_group_links (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+    group_id INTEGER NOT NULL REFERENCES namespaces (id) ON DELETE CASCADE,
+    group_access INTEGER NOT NULL,
+    expires_at TEXT,
+    created_at INTEGER NOT NULL,
+    UNIQUE (project_id, group_id)
+);
+
+CREATE TABLE project_avatars (
+    project_id INTEGER PRIMARY KEY REFERENCES projects (id) ON DELETE CASCADE,
+    filename TEXT NOT NULL,
+    data BLOB NOT NULL
+);
+
+-- `ProjectStatistics` as last refreshed (`ProjectCacheWorker`).
+CREATE TABLE project_statistics (
+    project_id INTEGER PRIMARY KEY REFERENCES projects (id) ON DELETE CASCADE,
+    commit_count INTEGER NOT NULL,
+    repository_size INTEGER NOT NULL,
+    lease_until INTEGER NOT NULL,
+    pending INTEGER NOT NULL
+);
+
+-- Git fetches over HTTP, for the daily fetch statistics.
+CREATE TABLE project_fetches (
+    project_id INTEGER NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+    at INTEGER NOT NULL
+);
+
 CREATE TABLE uploads (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     project_id INTEGER NOT NULL REFERENCES projects (id) ON DELETE CASCADE,

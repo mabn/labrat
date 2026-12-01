@@ -256,6 +256,23 @@ Known approximations:
   suggestion.
 - `root_repository_size` on namespaces is 0. GitLab reports the on-disk size of its Git
   storage, and labrat stores objects in SQLite, shared across projects.
+- Other on-disk measures are estimated as if every object reachable from the project's refs
+  were a loose object and every ref a loose file (what small pushes leave on GitLab): the
+  sizes in repository health and project statistics, and the files of a repository snapshot.
+  Counts and the shape of the answers match; byte sizes don't.
+- Archives (`.tar.gz`, `.tar.bz2`, `.zip`) and snapshots hold the same files, with the same
+  names, modes, times and contents, as GitLab's, but are compressed by different libraries,
+  so their bytes differ.
+- Project languages cover common languages by extension, file name and shebang, and go-enry's
+  rules for vendored, documentation, dot and generated files in their usual forms; license
+  detection knows the MIT license and calls any other license file `Other`.
+- `?format=txt` on the repositories API makes GitLab answer with Ruby's `inspect` of its
+  entities; labrat answers JSON.
+- Gitaly writes a corrupt tree when the commits API creates a file where a directory is (a
+  blob mode entry pointing at a tree); labrat replaces the directory with the file. An update
+  of a directory's path through the files API is emulated like Gitaly does it (a tree mode
+  entry pointing at a blob): listing the tree fails, paths below it aren't found, and later
+  commits on that branch fail with Gitaly's "13:reading tree" error.
 
 **Conformance suite**
 - **Scenarios:** each scenario is a sequence of API calls and git pushes, written once as a Rust
@@ -329,8 +346,13 @@ that the conformance suite catches.
   - private, internal and public visibility;
   - paths and full paths;
   - `:id` given as a number or a URL-encoded path.
-- Projects: create, read, update, delete, list with filters, and the `permissions` block on
-  `GET /projects/:id`.
+- Projects: create, read, update, delete, list with every filter, ordering and keyset
+  pagination (`/projects`, a user's own, starred and contributed projects), and the
+  `permissions` block. Every read endpoint of the projects API: statistics, license and
+  custom attributes on show, users, groups, share and transfer locations, invited groups,
+  forks (none), starrers, languages, storage, pages access, fetch statistics, the avatar and
+  the repository snapshot. The writes their data comes from: starring, sharing with groups
+  (which gives the group's members access) and uploading an avatar.
 - Project settings that affect MRs:
   - merge method: merge commit, merge commit with semi-linear history, or fast-forward;
   - squash option;
@@ -359,8 +381,14 @@ that the conformance suite catches.
 **Repository**
 - Clone, fetch, pull and push over smart HTTP, including GitLab's push messages ("To create a merge
   request for …, visit:").
-- Branches, tags (lightweight and annotated), files (get, raw, create, update, delete), tree, blobs,
-  compare and merge base.
+- The repositories API in full: tree (legacy, keyset and no pagination), blobs and raw
+  blobs, archives (every format, `path`, `exclude_paths`, `HEAD`, the archive cache,
+  hotlinking protection), compare, contributors, merge base, health, and changelogs
+  (generated from trailers with the configuration file's categories, template, date format
+  and tag regex, or committed into a changelog file).
+- The repository files API in full (get, head, raw, blame and its head, create, update,
+  delete) and the submodules API.
+- Branches and tags (lightweight and annotated).
 - Commits:
   - list, get, diff, refs, and the MRs a commit belongs to;
   - **create commits from file actions** (`POST /repository/commits`), so tests can build repos
@@ -759,8 +787,7 @@ Items marked **done** are implemented and covered by conformance scenarios.
 - Automatic rebase before merge. In 18.11 it's a beta behind the `rebase_on_merge_automatic` flag.
 - **Done:** Custom webhook headers, URL variables and templates. Auto-disabling failing hooks is
   off by default on self-managed GitLab, so hooks always report `executable`.
-- **Done:** The events API. Not done: notification settings, and archive downloads (tar.gz and
-  zip).
+- **Done:** The events API and archive downloads. Not done: notification settings.
 - **Done (added later):**
   - scheduled merges (`merge_after`);
   - commit discussions;

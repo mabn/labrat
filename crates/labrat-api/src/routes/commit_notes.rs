@@ -127,7 +127,7 @@ async fn create(req: Req) -> ApiResult {
                 break;
             }
         }
-        let now = time::now();
+        let now = req.app.db.now();
         let discussion = hex::encode(rand::random::<[u8; 20]>());
         let (kind, code, info) = match &found {
             Some((code, info)) => (Some("LegacyDiffNote"), Some(code.clone()), Some(info.to_string())),
@@ -389,7 +389,7 @@ async fn update_note(req: Req) -> ApiResult {
             return Err(Error::forbidden().into());
         }
         if let Some(b) = body.filter(|b| *b != n.note) {
-            let now = time::now();
+            let now = req.app.db.now();
             c.execute(
                 "UPDATE notes SET note = ?1, updated_at = ?2, last_edited_at = ?2, updated_by_id = ?3 WHERE id = ?4",
                 params![b, now, user.id, n.id],

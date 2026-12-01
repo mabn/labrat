@@ -1,6 +1,7 @@
 //! A small git implementation on SQLite: objects, packs, the smart HTTP protocol, diffs and
 //! merges. Only SHA-1 repositories are supported.
 
+pub mod archive;
 pub mod attributes;
 pub mod diff;
 pub mod merge;

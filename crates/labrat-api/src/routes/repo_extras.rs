@@ -214,6 +214,21 @@ async fn blame(req: Req) -> ApiResult {
     }
     let start = req.params.int("range[start]")?.or(req.params.map.get("range").and_then(|v| v.get("start")).and_then(|v| v.as_str().and_then(|s| s.parse().ok()).or(v.as_i64())));
     let end = req.params.int("range[end]")?.or(req.params.map.get("range").and_then(|v| v.get("end")).and_then(|v| v.as_str().and_then(|s| s.parse().ok()).or(v.as_i64())));
+    // `range` is an optional hash whose `start` and `end` are both required, from 1 up.
+    let given = req.params.map.contains_key("range[start]") || req.params.map.contains_key("range[end]") || req.params.map.contains_key("range");
+    if given {
+        let mut errors = vec![];
+        for (k, v) in [("start", start), ("end", end)] {
+            match v {
+                None => errors.push(format!("range[{k}] is missing, range[{k}] is empty")),
+                Some(n) if n < 1 => errors.push(format!("range[{k}] does not have a valid value")),
+                _ => {}
+            }
+        }
+        if !errors.is_empty() {
+            return Err(Error::Param(errors.join(", ")).into());
+        }
+    }
     if let (Some(s), Some(e)) = (start, end)
         && s > e
     {
@@ -232,7 +247,8 @@ async fn blame(req: Req) -> ApiResult {
         let mut out: Vec<Value> = vec![];
         let mut last: Option<Oid> = None;
         for i in from..to {
-            let line = Value::String(String::from_utf8_lossy(&lines[i]).into_owned());
+            // Blame text is re-encoded to UTF-8: invalid bytes and NULs are dropped.
+            let line = Value::String(String::from_utf8_lossy(&lines[i]).chars().filter(|c| *c != '\0' && *c != '\u{FFFD}').collect());
             if last == Some(owner[i]) {
                 out.last_mut().unwrap()["lines"].as_array_mut().unwrap().push(line);
             } else {
@@ -252,17 +268,18 @@ async fn blame(req: Req) -> ApiResult {
 /// `Repository#contributors`: up to 2000 non-merge commits of the ref, grouped by author email
 /// (the name of the newest commit), sorted by `order_by`.
 async fn contributors(req: Req) -> ApiResult {
-    let order_by = req.params.one_of("order_by", &["email", "name", "commits"])?.unwrap_or_else(|| "commits".into());
-    let sort = req.params.one_of("sort", &["asc", "desc"])?.unwrap_or_else(|| "asc".into());
     let app = req.app.clone();
     app.db.read(|c| {
-        let (p, _) = code_project(c, &req)?;
+        let (p, _) = crate::routes::repository::read_code_project(c, &req)?;
+        let order_by = req.params.one_of("order_by", &["email", "name", "commits"])?.unwrap_or_else(|| "commits".into());
+        let sort = req.params.one_of("sort", &["asc", "desc"])?.unwrap_or_else(|| "asc".into());
         let r = repo::repo(c, &p);
         let rf = req.params.str("ref").or(p.default_branch.clone()).unwrap_or_default();
-        let tip = r.resolve(&rf)?.ok_or(Error::not_found("404"))?;
+        // An unknown ref (or an empty repository) has no contributors.
+        let tips: Vec<_> = r.resolve(&rf)?.into_iter().collect();
         let mut groups: Vec<(String, String, i64)> = vec![];
         let mut n = 0;
-        for oid in labrat_git::walk::rev_list(&r, &[tip], &[])? {
+        for oid in labrat_git::walk::rev_list(&r, &tips, &[])? {
             let cm = r.commit(&oid)?;
             if cm.parents.len() > 1 {
                 continue;

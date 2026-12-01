@@ -299,7 +299,9 @@ pub fn execute(
             }
             "relabel" if admin && !labels::for_target(c, "MergeRequest", mr.id)?.is_empty() && labels::find_by_titles(c, p, &label_titles(args))?.is_empty() => {}
             "relabel" if admin && !labels::for_target(c, "MergeRequest", mr.id)?.is_empty() => {
-                let found = labels::find_or_create_by_titles(c, p, &label_titles(args), false)?;
+                let mut found = labels::find_or_create_by_titles(c, p, &label_titles(args), false)?;
+                // `LabelsFinder` returns them by title.
+                found.sort_by(|a, b| a.title.cmp(&b.title));
                 let ids: Vec<i64> = found.iter().map(|l| l.id).collect();
                 changes.insert("label_ids".into(), json!(ids));
                 upd.labels = Some(found.iter().map(|l| l.title.clone()).collect());

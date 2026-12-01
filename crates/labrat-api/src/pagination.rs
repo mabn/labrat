@@ -224,6 +224,30 @@ fn page_url(req: &Req, page: &Page, p: i64, defaults: &[(&str, &str)]) -> String
     format!("{}{}?{}", req.app.config.external_url, req.path, query)
 }
 
+/// `Keyset::HeaderBuilder#add_next_page_header`: the request's URL (with its declared
+/// defaults) on page 1 with `page_token` set.
+pub fn keyset_next_link(req: &Req, per_page: i64, defaults: &[(&str, &str)], token: &str) -> String {
+    keyset_next_link_with(req, per_page, defaults, "page_token", token)
+}
+
+/// `keyset_next_link` with another cursor parameter (`id_after` for projects).
+pub fn keyset_next_link_with(req: &Req, per_page: i64, defaults: &[(&str, &str)], cursor: &str, token: &str) -> String {
+    let mut d: Vec<(&str, &str)> = defaults.to_vec();
+    d.push((cursor, token));
+    let page = Page { page: 1, per_page };
+    let url = page_url(req, &page, 1, &d);
+    // A given `page_token` gives way to the new one.
+    let (base, query) = url.split_once('?').unwrap_or((&url, ""));
+    let mut pairs: Vec<(String, String)> = url::form_urlencoded::parse(query.as_bytes()).map(|(k, v)| (k.into_owned(), v.into_owned())).collect();
+    for (k, v) in pairs.iter_mut() {
+        if k == cursor {
+            *v = token.to_string();
+        }
+    }
+    let q = url::form_urlencoded::Serializer::new(String::new()).extend_pairs(pairs).finish();
+    format!("<{base}?{q}>; rel=\"next\"")
+}
+
 pub fn bad_param(name: &str) -> ApiError {
     Error::Param(format!("{name} is invalid")).into()
 }

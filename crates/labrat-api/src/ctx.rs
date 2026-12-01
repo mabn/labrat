@@ -26,6 +26,8 @@ pub struct Req {
     pub oauth: Option<labrat_core::services::oauth::AccessToken>,
     /// Set when the request authenticated with a token that failed (expired, revoked, ...).
     auth_error: Option<ApiError>,
+    /// The request body as sent (Workhorse hands some endpoints the body itself).
+    pub body: Vec<u8>,
 }
 
 impl Req {
@@ -44,6 +46,7 @@ impl Req {
             token: self.token.clone(),
             oauth: self.oauth.clone(),
             auth_error: None,
+            body: vec![],
         }
     }
 
@@ -320,6 +323,25 @@ impl FromRequest<Arc<App>> for Req {
         let query = parts.uri.query().unwrap_or("").to_string();
         let mut map = Map::new();
         parse_query(&query, &mut map);
+        // Grape's formatter takes `?format=` as the response format before anything else runs:
+        // JSON everywhere, plain text too where an API declares `content_type :txt` (of those
+        // labrat serves, only `lib/api/repositories.rb`, which then answers Ruby's `inspect`
+        // of its entities; labrat answers JSON).
+        let full = parts.extensions.get::<OriginalUri>().map(|u| u.0.path().to_string()).unwrap_or_else(|| parts.uri.path().to_string());
+        if let Some(f) = map.get("format").filter(|_| full.starts_with("/api/v4/")) {
+            let f = match f {
+                Value::String(s) => s.clone(),
+                other => other.to_string(),
+            };
+            let txt = repositories_api_path(&full);
+            if f != "json" && !(txt && f == "txt") {
+                return Err(ApiError {
+                    status: 406,
+                    body: json!({"error": format!("The requested format '{f}' is not supported.")}),
+                    headers: vec![],
+                });
+            }
+        }
         let mut files = vec![];
         // Omnibus nginx accepts bodies up to `client_max_body_size 250m`; axum's default (2 MB)
         // would turn a large commit or GraphQL document into a bare 400.
@@ -340,6 +362,8 @@ impl FromRequest<Arc<App>> for Req {
                     Ok(other) => {
                         map.insert("_json".into(), other);
                     }
+                    // Workhorse stores the body of a file write for Rails to read itself.
+                    Err(_) if files_write(&parts.method, &full) => {}
                     Err(_) => {
                         return Err(ApiError {
                             status: 400,
@@ -375,6 +399,7 @@ impl FromRequest<Arc<App>> for Req {
             token: None,
             oauth: None,
             auth_error: None,
+            body: if files_write(&parts.method, &full) { bytes.to_vec() } else { vec![] },
         };
         if let Some(crate::demo::InternalUser(id)) = parts.extensions.get::<crate::demo::InternalUser>() {
             // A request labrat makes to itself (demo data), acting as this user. Outside clients
@@ -644,4 +669,20 @@ impl Req {
             .into()),
         }
     }
+}
+
+/// Whether `path` (`/api/v4/...`) is one of `lib/api/repositories.rb`'s routes.
+fn repositories_api_path(path: &str) -> bool {
+    let Some(rest) = path.strip_prefix("/api/v4/projects/") else { return false };
+    let Some((_, rest)) = rest.split_once("/repository/") else { return false };
+    let first = rest.split('/').next().unwrap_or("");
+    let first = first.split('.').next().unwrap_or("");
+    matches!(first, "tree" | "blobs" | "archive" | "compare" | "health" | "contributors" | "merge_base" | "changelog")
+}
+
+/// `POST` and `PUT /projects/:id/repository/files/:file_path`, whose body Rails reads from
+/// the file Workhorse saved it to (`file_params_from_body_upload`).
+pub fn files_write(method: &Method, path: &str) -> bool {
+    (*method == Method::POST || *method == Method::PUT)
+        && path.strip_prefix("/api/v4/projects/").and_then(|r| r.split_once("/repository/files/")).is_some_and(|(_, f)| !f.is_empty() && !f.contains('/'))
 }

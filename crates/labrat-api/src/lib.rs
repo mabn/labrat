@@ -98,8 +98,12 @@ pub(crate) fn routes(app: Arc<App>) -> Router {
         .merge(routes::repo_extras::routes())
         .merge(routes::groups::routes())
         .merge(routes::projects::routes())
+        .merge(routes::project_extras::routes())
         .merge(routes::members::routes())
         .merge(routes::repository::routes())
+        .merge(routes::archive::routes())
+        .merge(routes::repo_health::routes())
+        .merge(routes::changelog::routes())
         .merge(routes::merge_requests::routes())
         .merge(routes::todos::routes())
         .merge(routes::notes::routes())
@@ -127,7 +131,118 @@ pub(crate) fn routes(app: Arc<App>) -> Router {
         .merge(graphql::routes())
         .fallback(fallback)
         .layer(axum::middleware::from_fn_with_state(app.clone(), kick_jobs))
+        .layer(axum::middleware::from_fn(path_traversal_check))
+        .layer(axum::middleware::from_fn(malformed_strings_check))
         .with_state(app)
+}
+
+/// `Gitlab::Middleware::HandleMalformedStrings`: a NUL byte or invalid UTF-8 in the path, the
+/// referer, the credentials or a parameter (three levels deep) is a plain 400.
+async fn malformed_strings_check(req: axum::extract::Request, next: axum::middleware::Next) -> axum::response::Response {
+    fn malformed(bytes: &[u8]) -> bool {
+        bytes.contains(&0) || std::str::from_utf8(bytes).is_err()
+    }
+    fn unescape(s: &[u8]) -> Vec<u8> {
+        let plus: Vec<u8> = s.iter().map(|&b| if b == b'+' { b' ' } else { b }).collect();
+        percent_encoding::percent_decode(&plus).collect()
+    }
+    fn value_malformed(v: &serde_json::Value, depth: usize) -> bool {
+        if depth > 2 {
+            return false;
+        }
+        match v {
+            serde_json::Value::String(s) => s.contains('\0'),
+            serde_json::Value::Object(m) => m.values().any(|v| value_malformed(v, depth + 1)),
+            serde_json::Value::Array(a) => a.iter().any(|v| value_malformed(v, depth + 1)),
+            _ => false,
+        }
+    }
+    let bad = || (StatusCode::BAD_REQUEST, [(axum::http::header::CONTENT_TYPE, "text/plain")], "Bad Request").into_response();
+    let (parts, body) = req.into_parts();
+    if malformed(&unescape(parts.uri.path().as_bytes())) {
+        return bad();
+    }
+    if let Some(r) = parts.headers.get(axum::http::header::REFERER)
+        && malformed(&unescape(r.as_bytes()))
+    {
+        return bad();
+    }
+    if let Some(a) = parts.headers.get(axum::http::header::AUTHORIZATION) {
+        let a = a.as_bytes();
+        let creds = match a.strip_prefix(b"Basic ") {
+            Some(b64) => {
+                use base64::Engine;
+                base64::engine::general_purpose::STANDARD.decode(b64).unwrap_or_default()
+            }
+            None => a.to_vec(),
+        };
+        if malformed(&creds) {
+            return bad();
+        }
+    }
+    // Query and form parameters (values only), and JSON bodies.
+    let pairs_malformed = |q: &[u8]| q.split(|&b| b == b'&').any(|pair| {
+        let v = pair.splitn(2, |&b| b == b'=').nth(1).unwrap_or(b"");
+        malformed(&unescape(v))
+    });
+    if pairs_malformed(parts.uri.query().unwrap_or("").as_bytes()) {
+        return bad();
+    }
+    let ctype = parts.headers.get(axum::http::header::CONTENT_TYPE).and_then(|v| v.to_str().ok()).unwrap_or("").to_string();
+    let form = ctype.starts_with("application/x-www-form-urlencoded");
+    let json = ctype.starts_with("application/json");
+    let body = if form || json {
+        let Ok(bytes) = axum::body::to_bytes(body, 250 * 1024 * 1024).await else { return bad() };
+        if form && pairs_malformed(&bytes) {
+            return bad();
+        }
+        if json && let Ok(v) = serde_json::from_slice::<serde_json::Value>(&bytes)
+            && let serde_json::Value::Object(m) = &v
+            && m.values().any(|v| value_malformed(v, 0))
+        {
+            return bad();
+        }
+        axum::body::Body::from(bytes)
+    } else {
+        body
+    };
+    next.run(axum::extract::Request::from_parts(parts, body)).await
+}
+
+/// `Gitlab::Middleware::PathTraversalCheck`: a request whose decoded path and query (less a
+/// few free-text parameters) contain `/../` and the like is refused before anything else.
+async fn path_traversal_check(req: axum::extract::Request, next: axum::middleware::Next) -> axum::response::Response {
+    const EXCLUDED: &[&str] = &["search", "search_title", "search_query", "term", "name", "filter", "filter_projects", "note", "body", "commit_message", "content", "description"];
+    let uri = req.uri();
+    let unescape = |s: &str| percent_encoding::percent_decode_str(&s.replace('+', " ")).decode_utf8_lossy().into_owned();
+    let mut full = unescape(uri.path());
+    if let Some(q) = uri.query() {
+        let kept: Vec<String> = q
+            .split('&')
+            .filter(|pair| !pair.is_empty())
+            .filter(|pair| {
+                let key = unescape(pair.split('=').next().unwrap_or(""));
+                let top = key.split('[').next().unwrap_or("");
+                !EXCLUDED.contains(&top)
+            })
+            .map(unescape)
+            .collect();
+        if !kept.is_empty() {
+            full.push('?');
+            full.push_str(&kept.join("&"));
+        }
+    }
+    static RE: std::sync::LazyLock<regex::Regex> =
+        std::sync::LazyLock::new(|| regex::Regex::new(r"\A\.{1,2}\z|\A\.\.[/\\]|[/\\]\.\.\z|[/\\]\.\.[/\\]").unwrap());
+    if RE.is_match(&full) {
+        return (
+            axum::http::StatusCode::BAD_REQUEST,
+            [(axum::http::header::CONTENT_TYPE, "text/plain")],
+            "Potential path traversal attempt detected. Feedback issue: https://gitlab.com/gitlab-org/gitlab/-/issues/520714.",
+        )
+            .into_response();
+    }
+    next.run(req).await
 }
 
 /// Wakes the job worker after every write request, so queued work (webhooks, MR jobs) runs.

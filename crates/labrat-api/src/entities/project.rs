@@ -84,8 +84,8 @@ pub fn basic_details(
         m.insert("readme_url".into(), readme);
         m.insert("forks_count".into(), json!(0));
     }
-    m.insert("avatar_url".into(), Value::Null);
-    m.insert("star_count".into(), json!(0));
+    m.insert("avatar_url".into(), avatar_url(c, p, ctx.config)?);
+    m.insert("star_count".into(), json!(labrat_core::services::project_social::star_count(c, p.id)?));
     m.insert(
         "last_activity_at".into(),
         json!(time::iso(p.last_activity_at)),
@@ -94,7 +94,14 @@ pub fn basic_details(
         "visibility".into(),
         json!(visibility::name(p.visibility_level)),
     );
-    m.insert("namespace".into(), namespace_basic(ns, ctx.config));
+    let mut nsv = namespace_basic(ns, ctx.config);
+    // A user's namespace shows the user's avatar.
+    if ns.is_user()
+        && let Some(owner) = ns.owner_id.and_then(|id| User::find(c, id).ok().flatten())
+    {
+        nsv["avatar_url"] = json!(owner.avatar_url());
+    }
+    m.insert("namespace".into(), nsv);
     if perms.admin {
         m.insert("repository_storage".into(), json!("default"));
     }
@@ -137,10 +144,10 @@ pub fn project(
     };
     let mut links = Map::new();
     links.insert("self".into(), json!(api("")));
-    if perms.feature(p, "issues", labrat_core::model::access::GUEST) {
+    if feature_available(perms, p, "issues") {
         links.insert("issues".into(), json!(api("/issues")));
     }
-    if perms.read_merge_request(p) {
+    if feature_available(perms, p, "merge_requests") {
         links.insert("merge_requests".into(), json!(api("/merge_requests")));
     }
     links.insert("repo_branches".into(), json!(api("/repository/branches")));
@@ -194,7 +201,7 @@ pub fn project(
         }),
     );
     m.insert("repository_object_format".into(), json!("sha1"));
-    let enabled = |f: &str| json!(perms.feature(p, f, labrat_core::model::access::REPORTER));
+    let enabled = |f: &str| json!(feature_available(perms, p, f));
     m.insert("issues_enabled".into(), enabled("issues"));
     m.insert("merge_requests_enabled".into(), enabled("merge_requests"));
     m.insert("wiki_enabled".into(), enabled("wiki"));
@@ -206,7 +213,7 @@ pub fn project(
     );
     m.insert("service_desk_enabled".into(), json!(false));
     // `admin_issue` (needed for the service desk address) is read-only in archived projects.
-    if perms.reporter() && marked.is_null() && !p.archived {
+    if perms.reporter() && marked.is_null() && !p.archived && p.feature_level("issues") != feature::DISABLED {
         m.insert("service_desk_address".into(), Value::Null);
     }
     m.insert(
@@ -373,7 +380,7 @@ pub fn project(
         );
     }
     m.insert("public_jobs".into(), setting_bool(p, "public_jobs", true));
-    m.insert("shared_with_groups".into(), json!([]));
+    m.insert("shared_with_groups".into(), shared_with_groups(c, p, ctx.user)?);
     m.insert(
         "only_allow_merge_if_pipeline_succeeds".into(),
         json!(p.only_allow_merge_if_pipeline_succeeds),
@@ -449,15 +456,19 @@ fn ee_fields(c: &Connection, p: &Project, perms: &ProjectPerms, m: &mut Map<Stri
     m.insert("external_authorization_classification_label".into(), Value::Null);
     m.insert("requirements_enabled".into(), json!(true));
     m.insert("requirements_access_level".into(), json!("enabled"));
-    m.insert("security_and_compliance_enabled".into(), json!(true));
-    m.insert("secret_push_protection_enabled".into(), json!(false));
-    m.insert("pre_receive_secret_detection_enabled".into(), json!(false));
+    // A private feature by default: any member.
+    m.insert("security_and_compliance_enabled".into(), json!(perms.admin || perms.level >= labrat_core::model::access::GUEST));
+    // Secret push protection settings show to developers and up.
+    if perms.developer() {
+        m.insert("secret_push_protection_enabled".into(), json!(false));
+        m.insert("pre_receive_secret_detection_enabled".into(), json!(false));
+    }
     m.insert("compliance_frameworks".into(), json!([]));
     // Each template shows only while its feature is available to the viewer.
     if perms.feature(p, "issues", labrat_core::model::access::GUEST) {
         m.insert("issues_template".into(), setting(p, "issues_template", Value::Null));
     }
-    if perms.feature(p, "merge_requests", labrat_core::model::access::GUEST) {
+    if perms.read_merge_request(p) {
         m.insert("merge_requests_template".into(), setting(p, "merge_requests_template", Value::Null));
     }
     if perms.admin_project() {
@@ -543,4 +554,45 @@ pub fn with_access(
     permissions.insert("group_access".into(), group_access);
     m.insert("permissions".into(), Value::Object(permissions));
     Ok(Value::Object(m))
+}
+
+/// `avatar_url` of a project with an uploaded avatar.
+pub fn avatar_url(c: &Connection, p: &Project, config: &labrat_core::Config) -> labrat_core::Result<Value> {
+    Ok(match labrat_core::services::project_social::avatar(c, p.id)? {
+        Some((name, _)) => json!(config.url(&format!("/uploads/-/system/project/avatar/{}/{name}", p.id))),
+        None => Value::Null,
+    })
+}
+
+/// `shared_with_groups`: the project's group links whose group the user can see.
+fn shared_with_groups(c: &Connection, p: &Project, user: Option<&User>) -> labrat_core::Result<Value> {
+    let mut out = vec![];
+    for l in labrat_core::services::project_social::group_links(c, p.id)? {
+        let Some(g) = Namespace::find(c, l.group_id)? else { continue };
+        if !labrat_core::perms::GroupPerms::load(c, user, &g)?.read_group() {
+            continue;
+        }
+        out.push(json!({"group_id": g.id, "group_name": g.name, "group_full_path": g.full_path, "group_access_level": l.group_access, "expires_at": l.expires_at}));
+    }
+    Ok(Value::Array(out))
+}
+
+/// `ProjectFeature#feature_available?`: a disabled feature for nobody, an enabled or public one
+/// for whoever sees the project, a private one for members from the feature's minimum role.
+pub fn feature_available(perms: &ProjectPerms, p: &Project, name: &str) -> bool {
+    use labrat_core::model::access;
+    if !perms.read_project() {
+        return false;
+    }
+    match p.feature_level(name) {
+        feature::DISABLED => false,
+        feature::PRIVATE => {
+            let min = match name {
+                "merge_requests" | "builds" | "container_registry" | "repository" => access::REPORTER,
+                _ => access::GUEST,
+            };
+            perms.admin || perms.level >= min
+        }
+        _ => true,
+    }
 }

@@ -173,6 +173,28 @@ pub fn rename_routes(
     Ok(())
 }
 
+/// `Projects::CreateService`: a project's path from its name, the name itself when it is a valid
+/// project path, else `String#parameterize`d.
+pub fn project_path_from_name(name: &str) -> String {
+    static RE: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r"^[a-zA-Z0-9_][a-zA-Z0-9_\-.]*$").unwrap()
+    });
+    if RE.is_match(name) && !name.ends_with(".git") && !name.ends_with(".atom") && !name.ends_with('.') {
+        return name.to_string();
+    }
+    // `parameterize`: runs of anything but letters, digits, `-` and `_` become one `-`,
+    // trimmed, lowercased.
+    let mut out = String::new();
+    for ch in name.chars() {
+        if ch.is_ascii_alphanumeric() || ch == '_' || ch == '-' {
+            out.push(ch.to_ascii_lowercase());
+        } else if !out.ends_with('-') {
+            out.push('-');
+        }
+    }
+    out.trim_matches('-').to_string()
+}
+
 /// Turns a name into a path the way GitLab's frontend and `Namespace.clean_path` do.
 pub fn path_from_name(name: &str) -> String {
     let mut out = String::new();

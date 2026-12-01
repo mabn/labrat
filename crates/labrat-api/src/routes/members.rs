@@ -44,18 +44,32 @@ pub fn routes() -> Router<Arc<App>> {
 async fn project_users(req: Req) -> ApiResult {
     let app = req.app.clone();
     app.db.read(|c| {
-        let s = source(c, &req, false)?;
+        let s = source_of(c, &req, false)?;
         let mut users = vec![];
         for m in all_members(c, &s)? {
             users.push(User::get(c, m.user_id)?);
+        }
+        // Members of the groups the project is shared with are on its team too.
+        if s.kind == "Project" {
+            for l in labrat_core::services::project_social::group_links(c, s.id)? {
+                for gid in labrat_core::model::Namespace::self_and_ancestor_ids(c, l.group_id)? {
+                    let mut st = c.prepare("SELECT user_id FROM members WHERE source_type = 'Namespace' AND source_id = ?1")?;
+                    let ids: Vec<i64> = st.query_map([gid], |r| r.get(0))?.collect::<rusqlite::Result<_>>().map_err(labrat_core::Error::from)?;
+                    for id in ids {
+                        if !users.iter().any(|u: &User| u.id == id) {
+                            users.push(User::get(c, id)?);
+                        }
+                    }
+                }
+            }
         }
         users.sort_by_key(|u| u.id);
         if let Some(q) = req.params.str("search") {
             let q = q.to_lowercase();
             users.retain(|u| u.username.to_lowercase().contains(&q) || u.name.to_lowercase().contains(&q) || u.email.to_lowercase() == q);
         }
-        if let Some(skip) = req.params.str("skip_users") {
-            let skip: Vec<i64> = skip.split(',').filter_map(|x| x.trim().parse().ok()).collect();
+        if let Some(skip) = req.params.list("skip_users") {
+            let skip: Vec<i64> = skip.iter().filter_map(|x| x.trim().parse().ok()).collect();
             users.retain(|u| !skip.contains(&u.id));
         }
         let ctx = Ctx { base_url: &req.app.config.external_url, ee: req.app.config.is_ee(), current_user: req.user.as_ref() };
@@ -80,6 +94,11 @@ struct Source {
 
 fn source(c: &Connection, req: &Req, group: bool) -> Result<Source, ApiError> {
     req.user()?;
+    source_of(c, req, group)
+}
+
+/// `source` without requiring a signed-in user (`GET /projects/:id/users` of a public project).
+fn source_of(c: &Connection, req: &Req, group: bool) -> Result<Source, ApiError> {
     let id = req.path_param("id").to_string();
     if group {
         let (g, perms): (Namespace, GroupPerms) = find::group(c, req, &id)?;

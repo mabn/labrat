@@ -325,6 +325,8 @@ fn advertise(app: &App, project: &Project, service: &str) -> Result<Response, Er
 
 fn upload_pack(app: &App, project: &Project, body: &[u8]) -> Result<Response, Error> {
     let body = maybe_gunzip(body);
+    // `GitHttpController#update_fetch_statistics`.
+    app.db.tx(|c| labrat_core::services::project_social::record_fetch(c, project.id))?;
     let out = app
         .db
         .read(|c| protocol::upload_pack(&repo::repo(c, project), &body).map_err(Error::from))?;

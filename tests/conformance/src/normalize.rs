@@ -10,6 +10,8 @@ static TIME: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2}| UTC| [+-]\d{4})").unwrap()
 });
 static GRAVATAR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"/avatar/[0-9a-f]{64}").unwrap());
+/// Hashed storage paths, from the SHA-256 of a project id.
+static HASHED: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"@hashed/[0-9a-f]{2}/[0-9a-f]{2}/[0-9a-f]{64}").unwrap());
 static PAT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"glpat-[A-Za-z0-9_\-.]+").unwrap());
 static SHA: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b[0-9a-f]{40}\b").unwrap());
 static SHORT_SHA: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b[0-9a-f]{7,12}\b").unwrap());
@@ -20,11 +22,11 @@ static SSH: LazyLock<Regex> =
 static RUNNERS: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"GR1348941[A-Za-z0-9_\-]{20}").unwrap());
 static API_ID: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"/(projects|groups|users|namespaces|members|all|access_tokens|personal_access_tokens|award_emoji|draft_notes|suggestions|notes|versions|hooks|todos|discussions|milestones|pipelines|uploads|statuses|resource_label_events|resource_state_events|resource_milestone_events|resource_state_events|resource_label_events|resource_milestone_events|approval_rules|blocks|jobs|applications|authorized_applications|impersonation_tokens)/(\d+)").unwrap()
+    Regex::new(r"/(projects|groups|users|namespaces|members|all|access_tokens|personal_access_tokens|award_emoji|draft_notes|suggestions|notes|versions|hooks|todos|discussions|milestones|pipelines|uploads|statuses|resource_label_events|resource_state_events|resource_milestone_events|resource_state_events|resource_label_events|resource_milestone_events|approval_rules|blocks|jobs|applications|authorized_applications|impersonation_tokens|share)/(\d+)").unwrap()
 });
 /// Query params holding user, project or pipeline ids, possibly inside `not[...]`.
 static QUERY_REF_ID: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"([?&]|%5B)(source_project_id|project_id|assignee_id|reviewer_id|author_id|merge_user_id|pipeline_id|job_id|user_id)((?:%5D)?)=(\d+)").unwrap()
+    Regex::new(r"([?&]|%5B)(source_project_id|project_id|assignee_id|reviewer_id|author_id|merge_user_id|pipeline_id|job_id|user_id|skip_users|skip_groups|id_after|id_before)((?:%5B%5D|%5D)?)=(\d+)").unwrap()
 });
 /// Upload secrets (`/uploads/<32 hex>/`) and project ids in upload paths.
 static UPLOAD_SECRET: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"/uploads/([0-9a-f]{32})/").unwrap());
@@ -33,10 +35,14 @@ static UPLOAD_PROJECT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"/-/projec
 static BOT_NAME: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(project|group)_(\d+)_bot_([0-9a-f]{32})").unwrap());
 static DIFF_ID: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"diff_id=(\d+)").unwrap());
 static USER_AVATAR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"/system/user/avatar/(\d+)/").unwrap());
+static PROJECT_AVATAR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"/system/project/avatar/(\d+)/").unwrap());
 /// `id=N` in query strings of URLs whose path names the resource kind.
 static QUERY_ID: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"/(projects|groups|users)/<(\w+):(\d+)>((?:[^?\s<>]|<\w+(?::\d+)?>)*)\?((?:[^<>\s]|<\w+>)*?)\bid=(\d+)").unwrap()
 });
+/// Project ids in messages, such as the compare API's "Target project id:N is not a fork of
+/// project id:M".
+static PROJECT_ID_TEXT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"project id:(\d+)").unwrap());
 static RUBY_OBJECT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"#<([\w:]+):0x[0-9a-f]{16}").unwrap());
 static DELETION: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"deletion_scheduled-\d+").unwrap());
 static QUERY_ID_PARAM: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"([?&])id=\d+").unwrap());
@@ -204,7 +210,7 @@ impl Normalizer {
     fn id(&mut self, kind: &str, value: i64) -> String {
         let kind = match kind {
             "projects" => "project",
-            "groups" | "namespaces" => "namespace",
+            "groups" | "namespaces" | "share" => "namespace",
             "users" => "user",
             k => k,
         };
@@ -236,6 +242,7 @@ impl Normalizer {
         out = TIME.replace_all(&out, "<TIME>").into_owned();
         out = out.replace(&self.today, "<TODAY>");
         out = GRAVATAR.replace_all(&out, "/avatar/<HASH>").into_owned();
+        out = HASHED.replace_all(&out, "@hashed/<HASHED>").into_owned();
         out = PAT.replace_all(&out, "<TOKEN>").into_owned();
         out = SSH.replace_all(&out, "<SSH>/").into_owned();
         out = RUNNERS.replace_all(&out, "<RUNNERS_TOKEN>").into_owned();
@@ -317,12 +324,14 @@ impl Normalizer {
             .map(|c| (c[0].to_string(), c[2].to_string(), c[4].parse().unwrap()))
             .collect();
         for (whole, key, id) in refs {
-            let kind = if key.ends_with("project_id") {
+            let kind = if key.ends_with("project_id") || key == "id_after" || key == "id_before" {
                 "project"
             } else if key == "pipeline_id" {
                 "pipeline"
             } else if key == "job_id" {
                 "job"
+            } else if key == "skip_groups" {
+                "namespace"
             } else {
                 "user"
             };
@@ -354,6 +363,16 @@ impl Normalizer {
             out = out.replacen(&format!("/-/project/{id}/"), &format!("/-/project/{ph}/"), 1);
         }
         // Uploaded user avatars (bot users): `/uploads/-/system/user/avatar/<user id>/`.
+        let project_ids: Vec<i64> = PROJECT_ID_TEXT.captures_iter(&out).map(|c| c[1].parse().unwrap()).collect();
+        for id in project_ids {
+            let ph = self.id("project", id);
+            out = out.replacen(&format!("project id:{id}"), &format!("project id:{ph}"), 1);
+        }
+        let project_avatars: Vec<i64> = PROJECT_AVATAR.captures_iter(&out).map(|c| c[1].parse().unwrap()).collect();
+        for id in project_avatars {
+            let ph = self.id("project", id);
+            out = out.replacen(&format!("/system/project/avatar/{id}/"), &format!("/system/project/avatar/{ph}/"), 1);
+        }
         let avatars: Vec<i64> = USER_AVATAR.captures_iter(&out).map(|c| c[1].parse().unwrap()).collect();
         for id in avatars {
             let ph = self.id("user", id);

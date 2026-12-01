@@ -10,7 +10,7 @@ use labrat_core::model::Project;
 use labrat_core::perms::ProjectPerms;
 use labrat_core::services::labels::{self, Label};
 use labrat_core::services::subscriptions;
-use labrat_core::{App, Error, time};
+use labrat_core::{App, Error};
 use rusqlite::{Connection, params};
 use serde_json::{Map, Value, json};
 use std::sync::Arc;
@@ -298,7 +298,7 @@ async fn do_update(req: Req, key: String) -> ApiResult {
         if !errs.is_empty() {
             return Err(Error::Validation(errs).into());
         }
-        let now = time::now();
+        let now = req.app.db.now();
         if let Some(n) = &new_name {
             c.execute("UPDATE labels SET title = ?1, updated_at = ?2 WHERE id = ?3", params![n.trim(), now, l.id])?;
         }

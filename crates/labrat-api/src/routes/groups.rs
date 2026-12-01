@@ -4,7 +4,7 @@ use crate::ctx::{ApiError, ApiResult, Req, Resp};
 use crate::entities::group as group_entity;
 use crate::find;
 use crate::pagination::paginate;
-use crate::routes::projects::{View, list_projects, project_value};
+use crate::routes::projects::{View, project_value};
 use axum::Router;
 use axum::routing::get;
 use labrat_core::model::{Namespace, Project, access, visibility};
@@ -428,10 +428,5 @@ async fn projects(req: Req) -> ApiResult {
         defaults.push(("with_security_reports", "false"));
         defaults.sort();
     }
-    list_projects(
-        req,
-        Some(ns_ids),
-        &defaults,
-    )
-    .await
+    crate::routes::projects::list_group_projects(req, ns_ids, &defaults).await
 }
